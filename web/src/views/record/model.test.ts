@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 
-import { CommitmentState, ComparisonOperator, OutcomeMode, RecordSchema } from "../../gen/horizon/v1/resources_pb";
+import { AllocationIntent, CommitmentState, ComparisonOperator, OutcomeMode, RecordSchema } from "../../gen/horizon/v1/resources_pb";
 import { conflicts, draftOf, patchOf, rebase, validate } from "./model";
 
 /** need is a value the spec expects present. */
@@ -131,5 +131,93 @@ describe("a commitment's period", () => {
     const iso = (t: { seconds?: bigint } | undefined) => new Date(Number(t?.seconds ?? 0n) * 1000).toISOString();
     expect(iso(period?.start)).toBe("2027-01-01T09:30:00.000Z");
     expect(iso(period?.end)).toBe("2027-06-30T00:00:00.000Z");
+  });
+});
+
+describe("a commitment's allocations", () => {
+  const active = create(RecordSchema, {
+    title: "Invest",
+    payload: {
+      case: "commitment",
+      value: {
+        state: CommitmentState.ACTIVE,
+        targetId: "T",
+        scope: "S",
+        authorityBasis: { explanation: "Decided" },
+        allocations: [{ id: "A1", resource: "agent-compute", amount: "1000", unit: "tokens", intent: AllocationIntent.LIMIT }],
+      },
+    },
+  });
+
+  it("keep their IDs when an amount is revised, and supply the basis again for an active commitment", () => {
+    const base = draftOf(active);
+    const c = need(base.commitment);
+    const changed = { ...base, commitment: { ...c, allocations: c.allocations.map((a) => ({ ...a, amount: "2000" })) } };
+    const p = need(patchOf(active, base, changed) ?? undefined);
+    expect(p.update).toEqual(["commitment.allocations", "commitment.authority_basis"]);
+    const v = p.patch.payload?.case === "commitment" ? p.patch.payload.value : undefined;
+    expect(v?.allocations?.[0]).toMatchObject({ id: "A1", amount: "2000", unit: "tokens" });
+    expect(v?.authorityBasis).toMatchObject({ explanation: "Decided" });
+  });
+
+  it("leave an empty amount unspecified, and catch a missing unit or a backward period", () => {
+    const base = draftOf(active);
+    const c = need(base.commitment);
+    const blank = { id: "", resource: "hosting", amount: "", unit: "USD", intent: AllocationIntent.LIMIT, periodStart: "", periodEnd: "", periodZone: "UTC" };
+    const p = need(patchOf(active, base, { ...base, commitment: { ...c, allocations: [...c.allocations, blank] } }) ?? undefined);
+    const v = p.patch.payload?.case === "commitment" ? p.patch.payload.value : undefined;
+    expect(v?.allocations?.[1]).not.toHaveProperty("amount");
+    expect(validate({ ...base, commitment: { ...c, allocations: [{ ...blank, unit: "" }] } })["commitment.allocations[0]"]).toMatch(/resource and its unit/);
+    expect(validate({ ...base, commitment: { ...c, allocations: [{ ...blank, periodStart: "2026-12-01T00:00", periodEnd: "2026-11-01T00:00" }] } })["commitment.allocations[0]"]).toMatch(/ends before/);
+    // Within one day, by the hour: valid.
+    expect(validate({ ...base, commitment: { ...c, allocations: [{ ...blank, periodStart: "2026-01-01T10:00", periodEnd: "2026-01-01T20:00" }] } })).toEqual({});
+    expect(validate({ ...base, commitment: { ...c, allocations: [{ ...blank, amount: "-3" }] } })["commitment.allocations[0]"]).toMatch(/nonnegative/);
+  });
+});
+
+describe("an allocation's period", () => {
+  const timed = create(RecordSchema, {
+    title: "Invest",
+    payload: {
+      case: "commitment",
+      value: {
+        state: CommitmentState.PROPOSED,
+        targetId: "T",
+        scope: "S",
+        allocations: [
+          {
+            id: "A1",
+            resource: "compute",
+            amount: "1",
+            unit: "tokens",
+            intent: AllocationIntent.LIMIT,
+            period: { start: timestampFromDate(new Date("2026-01-01T10:00:30Z")), end: timestampFromDate(new Date("2026-01-01T20:00:00Z")) },
+          },
+        ],
+      },
+    },
+  });
+
+  it("keeps its exact instants when only the amount changes, and is the zone's wall-clock time when edited", () => {
+    const base = draftOf(timed);
+    const c = need(base.commitment);
+    expect(c.allocations[0]).toMatchObject({ periodStart: "2026-01-01T10:00", periodEnd: "2026-01-01T20:00", periodZone: "UTC" });
+    const amount = need(patchOf(timed, base, { ...base, commitment: { ...c, allocations: c.allocations.map((a) => ({ ...a, amount: "2" })) } }) ?? undefined);
+    const kept = amount.patch.payload?.case === "commitment" ? amount.patch.payload.value.allocations?.[0]?.period : undefined;
+    expect(kept?.start).toEqual(timestampFromDate(new Date("2026-01-01T10:00:30Z")));
+
+    const berlin = need(
+      patchOf(timed, base, {
+        ...base,
+        commitment: { ...c, allocations: c.allocations.map((a) => ({ ...a, periodStart: "2026-11-01T00:00", periodEnd: "2026-12-01T00:00", periodZone: "Europe/Berlin" })) },
+      }) ?? undefined,
+    );
+    const moved = berlin.patch.payload?.case === "commitment" ? berlin.patch.payload.value.allocations?.[0]?.period : undefined;
+    expect(moved?.start).toEqual(timestampFromDate(new Date("2026-10-31T23:00:00Z")));
+    expect(moved?.end).toEqual(timestampFromDate(new Date("2026-11-30T23:00:00Z")));
+
+    // The same instants re-expressed in Berlin are no change.
+    const same = { ...base, commitment: { ...c, allocations: c.allocations.map((a) => ({ ...a, periodStart: "2026-01-01T11:00", periodEnd: "2026-01-01T21:00", periodZone: "Europe/Berlin" })) } };
+    expect(patchOf(timed, base, same)).toBeNull();
   });
 });

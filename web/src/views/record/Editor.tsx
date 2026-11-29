@@ -1,9 +1,13 @@
 import { useQuery } from "@connectrpc/connect-query";
 
-import { RecordKind } from "../../gen/horizon/v1/resources_pb";
 import { HorizonService } from "../../gen/horizon/v1/service_pb";
+import { AllocationIntent, RecordKind } from "../../gen/horizon/v1/resources_pb";
+import { instantOf, wallIn, zones } from "../../lib/zones";
 import { ActorKind, ComparisonOperator, OutcomeMode, OutcomeScale, type Draft } from "./model";
 import { ListEditor, Select, TextArea, TextField } from "./fields";
+
+/** zoneList is every zone a period can be authored in. */
+const zoneList = zones();
 
 /** Errors maps a field, as an update mask names it, to the server's word on it. */
 export type Errors = Partial<Record<string, string>>;
@@ -403,6 +407,100 @@ function CommitmentFields({ draft, set, errors }: KindProps) {
         onChange={(reviewCondition) => {
           set({ commitment: { ...c, reviewCondition } });
         }}
+      />
+      <ListEditor
+        label="Allocations"
+        hint="Declared, not reserved or enforced. Leave an amount empty when it is unspecified; that is not unlimited. A period is a start and an exclusive end, in the time zone named on its row; an allocation's own period overrides the commitment's."
+        rowError={(i) => errors[`commitment.allocations[${String(i)}]`]}
+        addLabel="Add an allocation"
+        items={c.allocations}
+        error={errors["commitment.allocations"]}
+        empty={() => ({ id: "", resource: "", amount: "", unit: "", intent: AllocationIntent.LIMIT, periodStart: "", periodEnd: "", periodZone: "UTC" })}
+        onChange={(allocations) => {
+          set({ commitment: { ...c, allocations } });
+        }}
+        row={(a, update, i, invalid) => (
+          <div className="allocation-row">
+            <input
+              className="input"
+              aria-invalid={invalid || undefined}
+              aria-label={`Allocation ${String(i + 1)} resource`}
+              placeholder="resource, such as agent-compute"
+              value={a.resource}
+              onChange={(e) => {
+                update({ ...a, resource: e.target.value });
+              }}
+            />
+            <input
+              className="input num narrow"
+              aria-label={`Allocation ${String(i + 1)} amount`}
+              inputMode="decimal"
+              placeholder="amount"
+              value={a.amount}
+              onChange={(e) => {
+                update({ ...a, amount: e.target.value });
+              }}
+            />
+            <input
+              className="input narrow"
+              aria-label={`Allocation ${String(i + 1)} unit`}
+              placeholder="unit"
+              value={a.unit}
+              onChange={(e) => {
+                update({ ...a, unit: e.target.value });
+              }}
+            />
+            <select
+              className="input"
+              aria-label={`Allocation ${String(i + 1)} intent`}
+              value={String(a.intent)}
+              onChange={(e) => {
+                update({ ...a, intent: e.target.value === String(AllocationIntent.TARGET) ? AllocationIntent.TARGET : AllocationIntent.LIMIT });
+              }}
+            >
+              <option value={String(AllocationIntent.LIMIT)}>a limit</option>
+              <option value={String(AllocationIntent.TARGET)}>a target</option>
+            </select>
+            <input
+              className="input"
+              type="datetime-local"
+              aria-label={`Allocation ${String(i + 1)} period starts`}
+              value={a.periodStart}
+              onChange={(e) => {
+                update({ ...a, periodStart: e.target.value });
+              }}
+            />
+            <input
+              className="input"
+              type="datetime-local"
+              aria-label={`Allocation ${String(i + 1)} period ends before`}
+              value={a.periodEnd}
+              onChange={(e) => {
+                update({ ...a, periodEnd: e.target.value });
+              }}
+            />
+            <select
+              className="input"
+              aria-label={`Allocation ${String(i + 1)} period time zone`}
+              value={a.periodZone}
+              onChange={(e) => {
+                // A new zone re-expresses the same instants, never moves them.
+                const zone = e.target.value;
+                const re = (wall: string) => {
+                  const at = wall ? instantOf(wall, a.periodZone) : undefined;
+                  return at ? wallIn(at, zone) : wall;
+                };
+                update({ ...a, periodStart: re(a.periodStart), periodEnd: re(a.periodEnd), periodZone: zone });
+              }}
+            >
+              {zoneList.map((z) => (
+                <option key={z} value={z}>
+                  {z}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       />
     </>
   );

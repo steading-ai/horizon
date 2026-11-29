@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Markdown } from "../components/Markdown";
 import { Loading, Problem } from "../components/RecordTable";
-import { ComparisonOperator, OutcomeMode, OutcomeScale, type Record as RecordMessage } from "../gen/horizon/v1/resources_pb";
+import { AllocationIntent, ComparisonOperator, OutcomeMode, OutcomeScale, type Record as RecordMessage } from "../gen/horizon/v1/resources_pb";
 import { HorizonService } from "../gen/horizon/v1/service_pb";
 import { failureOf, type Failure } from "../lib/errors";
 import { enumName, isDemo, isoOf, kindOf, operatorText, stateOf, when } from "../lib/format";
@@ -333,6 +333,7 @@ const labels: Record<Path, string> = {
   "commitment.owner": "Owner",
   "commitment.period": "Period",
   "commitment.review_condition": "Review condition",
+  "commitment.allocations": "Allocations",
 };
 
 
@@ -365,6 +366,16 @@ function Shown({ d, path }: { d: Draft; path: Path }) {
       return d.strategy?.assumptions.length ? <>{d.strategy.assumptions.map((a) => a.statement).join("; ")}</> : empty;
     case "strategy.review_conditions":
       return d.strategy?.reviewConditions.length ? <>{d.strategy.reviewConditions.join("; ")}</> : empty;
+    case "commitment.allocations":
+      return d.commitment?.allocations.length ? (
+        <>
+          {d.commitment.allocations
+            .map((a) => `${a.resource}: ${a.amount || "amount unspecified"} ${a.unit} (${enumName(AllocationIntent, a.intent)})`)
+            .join("; ")}
+        </>
+      ) : (
+        empty
+      );
     case "commitment.target_id":
       return d.commitment?.targetId ? <RecordTitle id={d.commitment.targetId} /> : empty;
     case "commitment.owner":

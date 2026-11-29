@@ -220,6 +220,12 @@ export function TransitionDialog({ record, to, onClose }: { record: RecordMessag
   const [basisKind, setBasisKind] = useState<AuthorityKind>(AuthorityKind.DIRECT_DECISION);
   const [explanation, setExplanation] = useState("");
   const [decisionId, setDecisionId] = useState("");
+  // An activation rests on a basis: the person's own decision, recorded in
+  // the same ChangeSet, or a decision or reference already recorded.
+  const [own, setOwn] = useState(true);
+  const [ownChoice, setOwnChoice] = useState(`Activate ${record.title}`);
+  const [ownRationale, setOwnRationale] = useState("");
+  const [refIds, setRefIds] = useState<string[]>([]);
   const [targets, setTargets] = useState<string[]>([]);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [key, setKey] = useState(() => crypto.randomUUID());
@@ -243,7 +249,8 @@ export function TransitionDialog({ record, to, onClose }: { record: RecordMessag
     });
   };
 
-  const decisions = useQuery(HorizonService.method.listDecisions, { pageSize: 100 }, { enabled: activating });
+  const decisions = useQuery(HorizonService.method.listDecisions, { pageSize: 200 }, { enabled: activating });
+  const references = useQuery(HorizonService.method.listReferences, { pageSize: 200 }, { enabled: activating && !own });
   const candidates = useQuery(
     HorizonService.method.listRecords,
     { kinds: [RecordKind.INQUIRY, RecordKind.OUTCOME, RecordKind.STRATEGY], pageSize: 200 },
@@ -274,6 +281,41 @@ export function TransitionDialog({ record, to, onClose }: { record: RecordMessag
             ...decisionMutation(note, [record.id]),
           ],
         });
+      } else if (activating) {
+        const refuse = (message: string) => {
+          setFailure({ message, reason: "", allowed: [], unconfirmed: false, conflict: false });
+        };
+        if (!maker.trim() || !explanation.trim()) {
+          refuse("Say who decided, and why the investment is authorized.");
+          return;
+        }
+        if (own ? !ownChoice.trim() : !decisionId && refIds.length === 0) {
+          refuse(own ? "Your decision needs its choice." : "An activation rests on a basis: record your decision here, or cite a recorded decision or reference.");
+          return;
+        }
+        const decisionMaker = { name: maker.trim(), kind: ActorKind.PERSON };
+        const basis = (ids: string[]) => ({ kind: basisKind, explanation, decisionIds: ids, referenceIds: own ? [] : refIds });
+        await apply.mutateAsync({
+          idempotencyKey: key,
+          mutations: [
+            ...(own
+              ? [
+                  {
+                    operation: {
+                      case: "recordDecision" as const,
+                      value: { alias: "basis", decision: { choice: ownChoice.trim(), rationale: ownRationale, affectedRecordIds: [record.id], decisionMaker } },
+                    },
+                  },
+                ]
+              : []),
+            {
+              operation: {
+                case: "transitionRecord" as const,
+                value: { recordId: record.id, expectedRevision, to, reason, decisionMaker, authorityBasis: basis(own ? ["basis"] : decisionId ? [decisionId] : []) },
+              },
+            },
+          ],
+        });
       } else if (adopting) {
         await adopt.mutateAsync({ idempotencyKey: key, mutation: { possibilityId: record.id, expectedRevision, targetIds: targets, reason } });
       } else {
@@ -284,12 +326,6 @@ export function TransitionDialog({ record, to, onClose }: { record: RecordMessag
             expectedRevision,
             to,
             reason,
-            ...(activating
-              ? {
-                  decisionMaker: { name: maker.trim(), kind: ActorKind.PERSON },
-                  authorityBasis: { kind: basisKind, explanation, decisionIds: decisionId ? [decisionId] : [] },
-                }
-              : {}),
           },
         });
       }
@@ -338,16 +374,55 @@ export function TransitionDialog({ record, to, onClose }: { record: RecordMessag
                 edited();
               }}
             />
-            <Select
-              label="The decision it rests on"
-              value={decisionId}
-              options={[{ value: "", label: "Choose a recorded decision" }, ...(decisions.data?.decisions.map((d) => ({ value: d.id, label: d.choice })) ?? [])]}
-              error={failure?.field?.includes("authority_basis") ? failure.message : undefined}
-              onChange={(v) => {
-                setDecisionId(v);
-                edited();
-              }}
-            />
+            <fieldset className="choice">
+              <legend>What it rests on</legend>
+              <label className="toggle">
+                <input type="radio" name={`${id}-basis`} checked={own} onChange={() => { setOwn(true); edited(); }} />
+                My decision, recorded now with the activation
+              </label>
+              <label className="toggle">
+                <input type="radio" name={`${id}-basis`} checked={!own} onChange={() => { setOwn(false); edited(); }} />
+                A decision or reference already recorded
+              </label>
+            </fieldset>
+            {own ? (
+              <>
+                <TextField label="The decision" required value={ownChoice} onChange={(v) => { setOwnChoice(v); edited(); }} />
+                <TextArea label="Its rationale" value={ownRationale} onChange={(v) => { setOwnRationale(v); edited(); }} />
+              </>
+            ) : (
+              <>
+                <Select
+                  label="A recorded decision"
+                  value={decisionId}
+                  options={[{ value: "", label: "None" }, ...(decisions.data?.decisions.map((d) => ({ value: d.id, label: d.choice })) ?? [])]}
+                  error={failure?.field?.includes("authority_basis") ? failure.message : undefined}
+                  onChange={(v) => {
+                    setDecisionId(v);
+                    edited();
+                  }}
+                />
+                <fieldset className="list-field">
+                  <legend>Recorded references</legend>
+                  {references.data?.references.length === 0 ? <p className="muted">No reference is recorded.</p> : null}
+                  <div className="checklist">
+                    {references.data?.references.map((r) => (
+                      <label key={r.id} className="toggle">
+                        <input
+                          type="checkbox"
+                          checked={refIds.includes(r.id)}
+                          onChange={(e) => {
+                            setRefIds(e.target.checked ? [...refIds, r.id] : refIds.filter((x) => x !== r.id));
+                            edited();
+                          }}
+                        />
+                        {r.label || r.uri}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              </>
+            )}
             <TextArea label="Why this is authorized" required value={explanation} onChange={(v) => { setExplanation(v); edited(); }} />
           </>
         ) : null}

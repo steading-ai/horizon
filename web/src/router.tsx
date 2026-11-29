@@ -9,11 +9,11 @@ import { Exploration } from "./views/Exploration";
 import { Inquiries } from "./views/Inquiries";
 import { Compare, compareSearchOf, type CompareSearch } from "./views/Compare";
 import { Overview } from "./views/Overview";
+import { Portfolio, portfolioSearchOf, type PortfolioSearch } from "./views/Portfolio";
 import { RecordPage } from "./views/RecordPage";
 import { Roadmap } from "./views/Roadmap";
 import { ReturnContext, sinceOf, type ContextViewSearch } from "./views/ReturnContext";
 import { History } from "./views/History";
-import { KindView } from "./views/KindView";
 import { SearchView } from "./views/SearchView";
 
 // Every view carries the scope in its URL, and moving between views keeps
@@ -44,9 +44,8 @@ const inquiries = createRoute({ getParentRoute: () => rootRoute, path: "/inquiri
 const portfolio = createRoute({
   getParentRoute: () => rootRoute,
   path: "/portfolio",
-  component: () => (
-    <KindView title="Portfolio" kinds={["commitment"]} purpose="Commitments: what has been chosen, and what is declared for it." />
-  ),
+  validateSearch: (raw: Record<string, unknown>): PortfolioSearch => portfolioSearchOf(raw),
+  component: Portfolio,
 });
 
 const history = createRoute({ getParentRoute: () => rootRoute, path: "/history", component: History });

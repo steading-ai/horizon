@@ -136,6 +136,7 @@ export function Select<T extends string | number>({
 export function ListEditor<T>({
   label,
   error,
+  hint,
   items,
   onChange,
   empty,
@@ -153,8 +154,13 @@ export function ListEditor<T>({
 }) {
   const id = useId();
   return (
-    <fieldset className="list-field" aria-describedby={error ? `${id}-error` : undefined}>
+    <fieldset className="list-field" aria-describedby={described(id, error, hint)}>
       <legend>{label}</legend>
+      {hint ? (
+        <p id={`${id}-hint`} className="field-hint">
+          {hint}
+        </p>
+      ) : null}
       {items.length === 0 ? <p className="muted">None.</p> : null}
       {items.map((item, i) => {
         const problem = rowError?.(i);

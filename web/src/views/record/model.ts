@@ -1,8 +1,11 @@
 import type { MessageInitShape } from "@bufbuild/protobuf";
-import { timestampDate, timestampFromDate } from "@bufbuild/protobuf/wkt";
+import { timestampDate, timestampFromDate, type Timestamp } from "@bufbuild/protobuf/wkt";
+
+import { instantOf, wallOf } from "../../lib/zones";
 
 import {
   ActorKind,
+  AllocationIntent,
   CommitmentState,
   ComparisonOperator,
   OutcomeMode,
@@ -52,7 +55,25 @@ export interface Draft {
     periodStart: string;
     periodEnd: string;
     reviewCondition: string;
+    allocations: AllocationDraft[];
   };
+}
+
+/**
+ * AllocationDraft is one allocation as the editor holds it: its amount as
+ * typed, its period as wall-clock times ("2026-11-01T00:00") in a named
+ * time zone, which saving turns into instants.
+ */
+export interface AllocationDraft {
+  /** id is the allocation's stable ID; empty for a new one, which the service names. */
+  id: string;
+  resource: string;
+  amount: string;
+  unit: string;
+  intent: AllocationIntent;
+  periodStart: string;
+  periodEnd: string;
+  periodZone: string;
 }
 
 /** dateOnly is a timestamp as a date input holds it, in UTC. */
@@ -106,6 +127,16 @@ export function draftOf(r: RecordMessage): Draft {
         periodStart: dateOnly(p.value.period?.start),
         periodEnd: dateOnly(p.value.period?.end),
         reviewCondition: p.value.reviewCondition ?? "",
+        allocations: p.value.allocations.map((a) => ({
+          id: a.id,
+          resource: a.resource,
+          amount: a.amount ?? "",
+          unit: a.unit,
+          intent: a.intent,
+          periodStart: a.period?.start ? wallOf(timestampDate(a.period.start)) : "",
+          periodEnd: a.period?.end ? wallOf(timestampDate(a.period.end)) : "",
+          periodZone: "UTC",
+        })),
       };
       break;
     default:
@@ -223,8 +254,45 @@ export function patchOf(rec: RecordMessage, base: Draft, draft: Draft): Patch | 
       v.period = { ...(start ? { start } : {}), ...(end ? { end } : {}) };
     }
     if (set("commitment.review_condition", b.reviewCondition !== d.reviewCondition, d.reviewCondition.trim() === "", true)) v.reviewCondition = d.reviewCondition;
+    // An allocation keeps its ID when it is revised; its period keeps the
+    // exact time on a side not edited, as the commitment's does.
+    // Allocations differ by what they declare: a period is compared by the
+    // instants it names, so re-expressing it in another zone is no change.
+    const meaning = (list: AllocationDraft[]) =>
+      JSON.stringify(
+        list.map((a) => ({ ...a, periodStart: instantOf(a.periodStart, a.periodZone)?.getTime() ?? a.periodStart, periodEnd: instantOf(a.periodEnd, a.periodZone)?.getTime() ?? a.periodEnd, periodZone: "" })),
+      );
+    const allocations = set("commitment.allocations", meaning(b.allocations) !== meaning(d.allocations), false, false);
+    if (allocations) {
+      const was = rec.payload.value.allocations;
+      v.allocations = d.allocations.map((a) => {
+        const old = was.find((x) => x.id === a.id && a.id !== "");
+        const before = b.allocations.find((x) => x.id === a.id && a.id !== "");
+        // A side left as it was keeps its exact instant; one edited, or one
+        // whose zone changed, is that wall-clock time in the zone named.
+        const unchanged = (edited: string, prior: string | undefined) =>
+          prior !== undefined && before !== undefined && edited !== "" && instantOf(edited, a.periodZone)?.getTime() === instantOf(prior, before.periodZone)?.getTime();
+        const side = (edited: string, prior: string | undefined, ts: Timestamp | undefined) => {
+          if (unchanged(edited, prior) && ts) return ts;
+          const at = edited ? instantOf(edited, a.periodZone) : undefined;
+          return at ? timestampFromDate(at) : undefined;
+        };
+        const start = side(a.periodStart, before?.periodStart, old?.period?.start);
+        const end = side(a.periodEnd, before?.periodEnd, old?.period?.end);
+        return {
+          id: a.id,
+          resource: a.resource.trim(),
+          ...(a.amount.trim() ? { amount: a.amount.trim() } : {}),
+          unit: a.unit.trim(),
+          intent: a.intent,
+          ...(start || end ? { period: { ...(start ? { start } : {}), ...(end ? { end } : {}) } } : {}),
+        };
+      });
+    }
     const investing = [CommitmentState.ACTIVE, CommitmentState.PAUSED].includes(rec.payload.value.state);
-    if ((target || scope) && investing && rec.payload.value.authorityBasis) {
+    // Revising what an investing commitment invests in, or how much,
+    // supplies its authority basis again (docs/domain-model.md §4).
+    if ((target || scope || allocations) && investing && rec.payload.value.authorityBasis) {
       update.push("commitment.authority_basis");
       v.authorityBasis = rec.payload.value.authorityBasis;
     }
@@ -261,6 +329,19 @@ export function validate(d: Draft): Problems {
       out[key] = `${value} is not a plain number; write it like 30 or 1.5.`;
     }
   });
+  d.commitment?.allocations.forEach((a, i) => {
+    const key = `commitment.allocations[${i}]`;
+    const amount = a.amount.trim();
+    if (a.resource.trim() === "" || a.unit.trim() === "") {
+      out[key] = "An allocation names its resource and its unit, such as agent-compute in tokens.";
+    } else if (amount !== "" && !decimal.test(amount)) {
+      out[key] = `${amount} is not a plain, nonnegative number; write it like 3000000 or 0.10. Leave it empty if the amount is unspecified.`;
+    } else if ((a.periodStart && !instantOf(a.periodStart, a.periodZone)) || (a.periodEnd && !instantOf(a.periodEnd, a.periodZone))) {
+      out[key] = `Give the period's start and end as a date and time that occurs in ${a.periodZone}; a time the clocks skip does not.`;
+    } else if (a.periodStart && a.periodEnd && (instantOf(a.periodEnd, a.periodZone)?.getTime() ?? 0) <= (instantOf(a.periodStart, a.periodZone)?.getTime() ?? 0)) {
+      out[key] = "The period ends before it starts; the end is exclusive, so it must be later.";
+    }
+  });
   return out;
 }
 
@@ -286,6 +367,7 @@ export const paths = [
   "commitment.owner",
   "commitment.period",
   "commitment.review_condition",
+  "commitment.allocations",
 ] as const;
 
 /** Path is one field of a draft. */
@@ -313,6 +395,7 @@ const fieldsOf: Record<Path, [keyof Draft | null, string[]]> = {
   "commitment.owner": ["commitment", ["ownerName", "ownerKind"]],
   "commitment.period": ["commitment", ["periodStart", "periodEnd"]],
   "commitment.review_condition": ["commitment", ["reviewCondition"]],
+  "commitment.allocations": ["commitment", ["allocations"]],
 };
 
 /** fieldValue is a field's value in a draft, for comparing. */
