@@ -1,0 +1,68 @@
+// How each procedure surfaces in horizon's CLI and MCP server. Both are
+// derived at runtime from the compiled contract, so a procedure cannot exist
+// in one client and not another (docs/adrs/010-clients-derived-from-the-contract.md).
+// Reads are marked with the standard idempotency_level NO_SIDE_EFFECTS,
+// which also makes MCP annotate them read-only.
+
+syntax = "proto3";
+
+package horizon.v1;
+
+import "google/protobuf/descriptor.proto";
+
+option go_package = "github.com/steading-ai/horizon/gen/horizon/v1;horizonv1";
+
+// CliCommand is one CLI command line that calls a procedure. Every request
+// field is reachable from --file: the whole request as JSON, its
+// idempotency key included, or - for stdin. The scalar fields of the
+// request, and of its mutation for a mutation procedure, also become flags
+// named after them in kebab case, which override what --file gives.
+message CliCommand {
+  // path is the command's words after horizon, such as "record get".
+  string path = 1;
+  // args are the request field paths, in order, that positional arguments
+  // fill, such as "ref.id".
+  repeated string args = 2;
+  // flags maps an extra flag name to the request field path it sets, such
+  // as "area" to "scope.area.area_id".
+  map<string, string> flags = 3;
+  // fixed maps request field paths to values the command always sets, such
+  // as "ref.type" to "record".
+  map<string, string> fixed = 4;
+}
+
+// MethodSurface is how one procedure appears outside Connect.
+message MethodSurface {
+  // cli are the commands that call the procedure; the first is its
+  // canonical command, and the rest are conveniences.
+  repeated CliCommand cli = 1;
+  // mcp_exclude leaves the procedure out of the MCP tools, for one whose
+  // result an agent never needs whole, such as the logical export.
+  bool mcp_exclude = 2;
+}
+
+// Extends a procedure with its client surface.
+extend google.protobuf.MethodOptions {
+  // surface is how the procedure appears in the CLI and as an MCP tool.
+  MethodSurface surface = 50701;
+}
+
+// FieldBehavior is what a request may, or must, do with a field, in a form
+// a derived client can read: the CLI marks a required flag, and an MCP
+// input schema lists required properties and leaves output-only ones out.
+enum FieldBehavior {
+  // FIELD_BEHAVIOR_UNSPECIFIED is an optional input.
+  FIELD_BEHAVIOR_UNSPECIFIED = 0;
+  // FIELD_BEHAVIOR_REQUIRED must be set; the server rejects a request
+  // without it.
+  FIELD_BEHAVIOR_REQUIRED = 1;
+  // FIELD_BEHAVIOR_OUTPUT_ONLY is assigned by the server and ignored in a
+  // request.
+  FIELD_BEHAVIOR_OUTPUT_ONLY = 2;
+}
+
+// Extends a field with its behavior.
+extend google.protobuf.FieldOptions {
+  // field_behavior is what a request does with the field.
+  FieldBehavior field_behavior = 50702;
+}

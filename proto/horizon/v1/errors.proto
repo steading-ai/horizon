@@ -1,0 +1,151 @@
+// The structured detail every horizon error carries, so no useful fact
+// exists only in prose (docs/api.md §6,
+// docs/adrs/004-wire-formats-and-error-details.md).
+
+syntax = "proto3";
+
+package horizon.v1;
+
+import "horizon/v1/resources.proto";
+
+option go_package = "github.com/steading-ai/horizon/gen/horizon/v1;horizonv1";
+
+// ErrorReason is the closed set of machine-readable reasons a request
+// fails. Reasons are part of the public API.
+enum ErrorReason {
+  // ERROR_REASON_UNSPECIFIED is the zero value and is never sent.
+  ERROR_REASON_UNSPECIFIED = 0;
+  // ERROR_REASON_INVALID_FIELD is a field that breaks a rule: missing,
+  // malformed, out of range, or an unspecified enum where a choice is
+  // required. Code invalid_argument.
+  ERROR_REASON_INVALID_FIELD = 1;
+  // ERROR_REASON_INVALID_MASK is an update or clear mask naming an unknown
+  // or read-only path, the two masks overlapping, or a required field
+  // cleared. Code invalid_argument.
+  ERROR_REASON_INVALID_MASK = 2;
+  // ERROR_REASON_INVALID_ALIAS is a duplicate, undeclared, or malformed
+  // request-local alias. Code invalid_argument.
+  ERROR_REASON_INVALID_ALIAS = 3;
+  // ERROR_REASON_INVALID_ENDPOINT is a relation endpoint the relation kind
+  // does not allow. Code invalid_argument.
+  ERROR_REASON_INVALID_ENDPOINT = 4;
+  // ERROR_REASON_INVALID_PAGE_TOKEN is a page token that is malformed or
+  // was issued for a different query. Code invalid_argument.
+  ERROR_REASON_INVALID_PAGE_TOKEN = 5;
+  // ERROR_REASON_CONFLICTING_MUTATIONS is two mutations in one ChangeSet
+  // writing the same field of the same resource. Code invalid_argument.
+  ERROR_REASON_CONFLICTING_MUTATIONS = 6;
+  // ERROR_REASON_NOT_FOUND is a resource that does not exist. Code
+  // not_found.
+  ERROR_REASON_NOT_FOUND = 7;
+  // ERROR_REASON_FOREIGN_INSTANCE is a resource URI naming another
+  // instance. Code not_found.
+  ERROR_REASON_FOREIGN_INSTANCE = 8;
+  // ERROR_REASON_DUPLICATE_EXTERNAL_KEY is an external key already attached
+  // to another resource of the type; resource names it. Code
+  // already_exists.
+  ERROR_REASON_DUPLICATE_EXTERNAL_KEY = 9;
+  // ERROR_REASON_DUPLICATE_RELATION is an active relation of the same kind
+  // between the same endpoints; resource names it. Code already_exists.
+  ERROR_REASON_DUPLICATE_RELATION = 10;
+  // ERROR_REASON_DUPLICATE_PLACEMENT is a placement that already exists
+  // for the subject and scope, created without an expected revision;
+  // resource names it. Code already_exists.
+  ERROR_REASON_DUPLICATE_PLACEMENT = 11;
+  // ERROR_REASON_IDEMPOTENCY_KEY_REUSED is an idempotency key already used
+  // for a different request. Do not retry with changed content under that
+  // key. Code already_exists.
+  ERROR_REASON_IDEMPOTENCY_KEY_REUSED = 12;
+  // ERROR_REASON_REVISION_CONFLICT is a stale expected revision; the
+  // detail carries the expected and current revisions. Reread and merge
+  // deliberately. Code aborted.
+  ERROR_REASON_REVISION_CONFLICT = 13;
+  // ERROR_REASON_CYCLE is a change that would create a cycle of area
+  // parents, supersession, or precedence. Code failed_precondition.
+  ERROR_REASON_CYCLE = 14;
+  // ERROR_REASON_INVALID_TRANSITION is a lifecycle transition the kind's
+  // rules do not permit, or a state its guards forbid, such as achieved in
+  // maintain mode. Code failed_precondition.
+  ERROR_REASON_INVALID_TRANSITION = 15;
+  // ERROR_REASON_MISSING_AUTHORITY_BASIS is an active or paused commitment
+  // without an attributable authority basis and decision-maker. Code
+  // failed_precondition.
+  ERROR_REASON_MISSING_AUTHORITY_BASIS = 16;
+  // ERROR_REASON_INVALID_PLACEMENT is a placement whose subject is not in
+  // its area or the area's descendants, or an organizational change that
+  // would strand one; affected names them. Code failed_precondition.
+  ERROR_REASON_INVALID_PLACEMENT = 17;
+  // ERROR_REASON_INVALID_ANCHOR is a before or after sibling that is not a
+  // current sibling under the chosen parent or scope. Code
+  // failed_precondition.
+  ERROR_REASON_INVALID_ANCHOR = 18;
+  // ERROR_REASON_ARCHIVED is an operation an archived resource does not
+  // allow, such as making an archived area a new parent. Code
+  // failed_precondition.
+  ERROR_REASON_ARCHIVED = 19;
+  // ERROR_REASON_ALREADY_SUPERSEDED is a contribution, decision, or
+  // assessment that already has a replacement. Code failed_precondition.
+  ERROR_REASON_ALREADY_SUPERSEDED = 20;
+  // ERROR_REASON_INVARIANT_VIOLATED is any other domain invariant the final
+  // state would break; field_path and affected say which. Code
+  // failed_precondition.
+  ERROR_REASON_INVARIANT_VIOLATED = 21;
+  // ERROR_REASON_CURSOR_EXPIRED is a change cursor or snapshot that can no
+  // longer be served; resynchronize from the current head. Code
+  // failed_precondition.
+  ERROR_REASON_CURSOR_EXPIRED = 22;
+  // ERROR_REASON_LIMIT_EXCEEDED is a request or response budget exceeded;
+  // limit_name and limit say which and what is supported. Narrow or
+  // paginate. Code resource_exhausted.
+  ERROR_REASON_LIMIT_EXCEEDED = 23;
+  // ERROR_REASON_UNAUTHENTICATED is a caller the transport could not
+  // identify. Code unauthenticated.
+  ERROR_REASON_UNAUTHENTICATED = 24;
+  // ERROR_REASON_PERMISSION_DENIED is a caller not permitted the
+  // operation. Code permission_denied.
+  ERROR_REASON_PERMISSION_DENIED = 25;
+  // ERROR_REASON_UNAVAILABLE is a transient problem, such as the database
+  // being unreachable. Retry a mutation with its original idempotency key.
+  // Code unavailable.
+  ERROR_REASON_UNAVAILABLE = 26;
+  // ERROR_REASON_MISSING_ADOPTION_TARGET is a possibility made adopted with
+  // no adoption target. Code failed_precondition.
+  ERROR_REASON_MISSING_ADOPTION_TARGET = 27;
+  // ERROR_REASON_MISSING_REPLACEMENT is a strategy made superseded with no
+  // strategy linked to it by a supersedes relation. Code
+  // failed_precondition.
+  ERROR_REASON_MISSING_REPLACEMENT = 28;
+  // ERROR_REASON_LOCAL_ID_REUSED is a criterion, assumption, or open
+  // question given an ID an earlier revision used for something else, or
+  // two in one list given the same ID. Code invalid_argument.
+  ERROR_REASON_LOCAL_ID_REUSED = 29;
+}
+
+// ErrorDetail is attached to every horizon error.
+message ErrorDetail {
+  // reason is the machine-readable reason.
+  ErrorReason reason = 1;
+  // resource is the resource the error concerns: the one not found, the
+  // stale one, or the existing one a duplicate collides with.
+  ResourceRef resource = 2;
+  // mutation_index is the index of the failing mutation within a
+  // ChangeSet.
+  optional int32 mutation_index = 3;
+  // field_path is the path of the field at fault, relative to the request
+  // or, within a ChangeSet, to the failing mutation.
+  string field_path = 4;
+  // expected_revision is the revision the request expected.
+  optional int64 expected_revision = 5;
+  // current_revision is the resource's current revision.
+  optional int64 current_revision = 6;
+  // affected are other resources involved, such as the areas of a cycle or
+  // the placements an organizational change would strand.
+  repeated ResourceRef affected = 7;
+  // limit_name names the limit exceeded, such as max_page_size.
+  string limit_name = 8;
+  // limit is the supported bound of that limit.
+  optional int64 limit = 9;
+  // allowed lists the legal values where a field takes one of a set, such
+  // as the states a transition may reach.
+  repeated string allowed = 10;
+}

@@ -1,0 +1,2214 @@
+// The horizon.v1 service: one contract for the web UI, the CLI, the MCP
+// server, and every future client (docs/api.md). Each procedure's
+// horizon.v1.surface option says how it appears in the CLI and as an MCP
+// tool; reads carry idempotency_level NO_SIDE_EFFECTS.
+//
+// Idempotency. Every mutation request carries an idempotency_key, scoped to
+// the authenticated writer and the procedure and bound to the canonical
+// request. An exact replay returns the original result and writes nothing;
+// the same key with a different request fails with idempotency_key_reused.
+// Retry an uncertain request with its original key; a new key is a new
+// request.
+//
+// Pagination. Lists take page_size (50 by default, at most 200) and an
+// opaque page_token bound to the query and to a snapshot watermark, so
+// later pages see the resource versions the first one did. A token used
+// with a different query is rejected.
+//
+// Errors carry a horizon.v1.ErrorDetail (errors.proto).
+
+syntax = "proto3";
+
+package horizon.v1;
+
+import "google/protobuf/timestamp.proto";
+import "horizon/v1/errors.proto";
+import "horizon/v1/mutations.proto";
+import "horizon/v1/options.proto";
+import "horizon/v1/resources.proto";
+
+option go_package = "github.com/steading-ai/horizon/gen/horizon/v1;horizonv1";
+
+// HorizonService is horizon's whole public API.
+service HorizonService {
+  // GetCapabilities returns the API and build versions, the instance, the
+  // supported resources and mutations, and the request and output bounds.
+  rpc GetCapabilities(GetCapabilitiesRequest) returns (GetCapabilitiesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {path: "capabilities"}
+    };
+  }
+  // GetResource returns one resource by typed ID or resource URI, current or
+  // at a revision or snapshot, with its structural links.
+  rpc GetResource(GetResourceRequest) returns (GetResourceResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "get"
+        args: "uri"
+      }
+      cli: {
+        path: "area get"
+        args: "ref.id"
+        fixed: {
+          key: "ref.type"
+          value: "area"
+        }
+      }
+      cli: {
+        path: "record get"
+        args: "ref.id"
+        fixed: {
+          key: "ref.type"
+          value: "record"
+        }
+      }
+      cli: {
+        path: "reference get"
+        args: "ref.id"
+        fixed: {
+          key: "ref.type"
+          value: "reference"
+        }
+      }
+      cli: {
+        path: "contribution get"
+        args: "ref.id"
+        fixed: {
+          key: "ref.type"
+          value: "contribution"
+        }
+      }
+      cli: {
+        path: "decision get"
+        args: "ref.id"
+        fixed: {
+          key: "ref.type"
+          value: "decision"
+        }
+      }
+      cli: {
+        path: "assessment get"
+        args: "ref.id"
+        fixed: {
+          key: "ref.type"
+          value: "assessment"
+        }
+      }
+      cli: {
+        path: "relation get"
+        args: "ref.id"
+        fixed: {
+          key: "ref.type"
+          value: "relation"
+        }
+      }
+      cli: {
+        path: "placement get"
+        args: "ref.id"
+        fixed: {
+          key: "ref.type"
+          value: "placement"
+        }
+      }
+      cli: {
+        path: "allocation get"
+        args: "ref.id"
+        fixed: {
+          key: "ref.type"
+          value: "allocation"
+        }
+      }
+      cli: {
+        path: "changeset get"
+        args: "ref.id"
+        fixed: {
+          key: "ref.type"
+          value: "changeset"
+        }
+      }
+    };
+  }
+  // LookupExternalKey returns the resource holding an exact namespaced
+  // external key, and an allocation's commitment.
+  rpc LookupExternalKey(LookupExternalKeyRequest) returns (LookupExternalKeyResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "lookup"
+        args: "type"
+        args: "namespace"
+        args: "key"
+      }
+    };
+  }
+  // ListAreas pages through areas in server-assigned sibling order.
+  rpc ListAreas(ListAreasRequest) returns (ListAreasResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {path: "area list"}
+    };
+  }
+  // ListRecords pages through records by scope, kind, state, tags, archive
+  // status, and update time.
+  rpc ListRecords(ListRecordsRequest) returns (ListRecordsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "record list"
+        flags: {
+          key: "area"
+          value: "scope.area.area_id"
+        }
+        flags: {
+          key: "descendants"
+          value: "scope.area.include_descendants"
+        }
+        flags: {
+          key: "global"
+          value: "scope.global"
+        }
+        flags: {
+          key: "unassigned"
+          value: "scope.unassigned"
+        }
+      }
+    };
+  }
+  // ListReferences pages through stored references, including ones whose
+  // targets are unavailable.
+  rpc ListReferences(ListReferencesRequest) returns (ListReferencesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {path: "reference list"}
+    };
+  }
+  // ListRelations lists the relations at an endpoint and, on request, its
+  // structural links.
+  rpc ListRelations(ListRelationsRequest) returns (ListRelationsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "relation list"
+        flags: {
+          key: "type"
+          value: "endpoint.type"
+        }
+        flags: {
+          key: "id"
+          value: "endpoint.id"
+        }
+      }
+    };
+  }
+  // ListContributions pages through contributions by record, kind, tags, and
+  // source time, across a scope.
+  rpc ListContributions(ListContributionsRequest) returns (ListContributionsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "contribution list"
+        flags: {
+          key: "area"
+          value: "scope.area.area_id"
+        }
+        flags: {
+          key: "descendants"
+          value: "scope.area.include_descendants"
+        }
+        flags: {
+          key: "global"
+          value: "scope.global"
+        }
+        flags: {
+          key: "unassigned"
+          value: "scope.unassigned"
+        }
+      }
+    };
+  }
+  // ListDecisions pages through decisions by affected record and scope.
+  rpc ListDecisions(ListDecisionsRequest) returns (ListDecisionsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "decision list"
+        flags: {
+          key: "area"
+          value: "scope.area.area_id"
+        }
+        flags: {
+          key: "descendants"
+          value: "scope.area.include_descendants"
+        }
+        flags: {
+          key: "global"
+          value: "scope.global"
+        }
+        flags: {
+          key: "unassigned"
+          value: "scope.unassigned"
+        }
+      }
+    };
+  }
+  // ListAssessments pages through an outcome's assessments by as-of time.
+  rpc ListAssessments(ListAssessmentsRequest) returns (ListAssessmentsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "assessment list"
+        args: "outcome_id"
+      }
+    };
+  }
+  // Search runs a lexical full-text query with typed filters and a scope,
+  // returning bounded excerpts. Rank is relevance, never priority.
+  rpc Search(SearchRequest) returns (SearchResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "search"
+        args: "query"
+        flags: {
+          key: "area"
+          value: "scope.area.area_id"
+        }
+        flags: {
+          key: "descendants"
+          value: "scope.area.include_descendants"
+        }
+        flags: {
+          key: "global"
+          value: "scope.global"
+        }
+        flags: {
+          key: "unassigned"
+          value: "scope.unassigned"
+        }
+      }
+    };
+  }
+  // Traverse walks the graph breadth-first from start resources within
+  // depth, node, and link limits, and reports truncation.
+  rpc Traverse(TraverseRequest) returns (TraverseResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {path: "traverse"}
+    };
+  }
+  // GetContext assembles stored facts and interpretations for a scope or
+  // focus from one snapshot, within content budgets, without inference.
+  rpc GetContext(GetContextRequest) returns (GetContextResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "context"
+        flags: {
+          key: "area"
+          value: "scope.area.area_id"
+        }
+        flags: {
+          key: "descendants"
+          value: "scope.area.include_descendants"
+        }
+        flags: {
+          key: "global"
+          value: "scope.global"
+        }
+        flags: {
+          key: "unassigned"
+          value: "scope.unassigned"
+        }
+      }
+    };
+  }
+  // GetRoadmap projects a scope's outcomes and strategies with their
+  // effective placements: exact scope, then global fallback, then
+  // unscheduled.
+  rpc GetRoadmap(GetRoadmapRequest) returns (GetRoadmapResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "roadmap show"
+        flags: {
+          key: "area"
+          value: "scope.area.area_id"
+        }
+        flags: {
+          key: "descendants"
+          value: "scope.area.include_descendants"
+        }
+        flags: {
+          key: "global"
+          value: "scope.global"
+        }
+        flags: {
+          key: "unassigned"
+          value: "scope.unassigned"
+        }
+      }
+    };
+  }
+  // GetPortfolio projects distinct commitments in a scope and their
+  // declared allocations, totalled by resource, unit, intent, state, and
+  // effective period.
+  rpc GetPortfolio(GetPortfolioRequest) returns (GetPortfolioResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "portfolio show"
+        flags: {
+          key: "area"
+          value: "scope.area.area_id"
+        }
+        flags: {
+          key: "descendants"
+          value: "scope.area.include_descendants"
+        }
+        flags: {
+          key: "global"
+          value: "scope.global"
+        }
+        flags: {
+          key: "unassigned"
+          value: "scope.unassigned"
+        }
+      }
+    };
+  }
+  // GetResourceHistory pages through a resource's revisions with their
+  // before and after states and ChangeSet attribution.
+  rpc GetResourceHistory(GetResourceHistoryRequest) returns (GetResourceHistoryResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "history"
+        flags: {
+          key: "type"
+          value: "ref.type"
+        }
+        flags: {
+          key: "id"
+          value: "ref.id"
+        }
+      }
+    };
+  }
+  // GetChangeSet returns one committed ChangeSet.
+  rpc GetChangeSet(GetChangeSetRequest) returns (GetChangeSetResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "changes get"
+        args: "id"
+      }
+    };
+  }
+  // GetChangeHead returns the current change cursor.
+  rpc GetChangeHead(GetChangeHeadRequest) returns (GetChangeHeadResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {path: "changes head"}
+    };
+  }
+  // ListChanges returns complete committed ChangeSets after a cursor, in
+  // commit order.
+  rpc ListChanges(ListChangesRequest) returns (ListChangesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {path: "changes list"}
+    };
+  }
+  // ExportSnapshot pages through a coherent logical export of every domain
+  // resource and its history at one snapshot. It excludes secrets and
+  // idempotency receipts and is not an operator backup.
+  rpc ExportSnapshot(ExportSnapshotRequest) returns (ExportSnapshotResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {path: "export"}
+      mcp_exclude: true
+    };
+  }
+  // CreateArea creates an area, appended after its siblings unless a position
+  // says otherwise.
+  rpc CreateArea(CreateAreaRequest) returns (CreateAreaResponse) {
+    option (horizon.v1.surface) = {
+      cli: {path: "area create"}
+    };
+  }
+  // UpdateArea edits an area's name or description under its expected
+  // revision.
+  rpc UpdateArea(UpdateAreaRequest) returns (UpdateAreaResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "area update"
+        args: "mutation.area_id"
+      }
+    };
+  }
+  // MoveArea reparents an area, or makes it a root. Cycles, invalid anchors,
+  // and stranded placements reject the whole move.
+  rpc MoveArea(MoveAreaRequest) returns (MoveAreaResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "area move"
+        args: "mutation.area_id"
+      }
+    };
+  }
+  // ReorderArea moves an area before or after a sibling, or to the end. The
+  // server assigns the rank.
+  rpc ReorderArea(ReorderAreaRequest) returns (ReorderAreaResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "area reorder"
+        args: "mutation.area_id"
+      }
+    };
+  }
+  // ArchiveArea hides an area from default navigation; its children and
+  // records are untouched.
+  rpc ArchiveArea(ArchiveAreaRequest) returns (ArchiveAreaResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "area archive"
+        args: "mutation.area_id"
+      }
+    };
+  }
+  // RestoreArea reverses ArchiveArea.
+  rpc RestoreArea(RestoreAreaRequest) returns (RestoreAreaResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "area restore"
+        args: "mutation.area_id"
+      }
+    };
+  }
+  // CreateRecord creates a record of any kind with only its minimum content,
+  // returning every effective default. It never activates investment or claims
+  // achievement by default.
+  rpc CreateRecord(CreateRecordRequest) returns (CreateRecordResponse) {
+    option (horizon.v1.surface) = {
+      cli: {path: "record create"}
+    };
+  }
+  // UpdateRecord edits a record's content through update and clear masks.
+  // Fields outside the masks are unchanged.
+  rpc UpdateRecord(UpdateRecordRequest) returns (UpdateRecordResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "record update"
+        args: "mutation.record_id"
+      }
+    };
+  }
+  // TransitionRecord moves a record to another permitted state. Nothing
+  // cascades. Activating a commitment requires an authority basis and
+  // decision-maker.
+  rpc TransitionRecord(TransitionRecordRequest) returns (TransitionRecordResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "record transition"
+        args: "mutation.record_id"
+      }
+    };
+  }
+  // ArchiveRecord hides a record from default navigation without changing its
+  // state.
+  rpc ArchiveRecord(ArchiveRecordRequest) returns (ArchiveRecordResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "record archive"
+        args: "mutation.record_id"
+      }
+    };
+  }
+  // RestoreRecord reverses ArchiveRecord.
+  rpc RestoreRecord(RestoreRecordRequest) returns (RestoreRecordResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "record restore"
+        args: "mutation.record_id"
+      }
+    };
+  }
+  // SetRecordAreas replaces a record's area memberships. A placement the
+  // change would strand rejects it unless the same ChangeSet resolves the
+  // placement.
+  rpc SetRecordAreas(SetRecordAreasRequest) returns (SetRecordAreasResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "record set-areas"
+        args: "mutation.record_id"
+      }
+    };
+  }
+  // AdoptPossibility links a possibility to the records it becomes and marks
+  // it adopted. It creates no commitment or work.
+  rpc AdoptPossibility(AdoptPossibilityRequest) returns (AdoptPossibilityResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "record adopt"
+        args: "mutation.possibility_id"
+      }
+    };
+  }
+  // CreateReference records an external source by URI. Nothing is fetched.
+  rpc CreateReference(CreateReferenceRequest) returns (CreateReferenceResponse) {
+    option (horizon.v1.surface) = {
+      cli: {path: "reference create"}
+    };
+  }
+  // UpdateReference edits a reference's descriptive fields; its URI and
+  // locator never change.
+  rpc UpdateReference(UpdateReferenceRequest) returns (UpdateReferenceResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "reference update"
+        args: "mutation.reference_id"
+      }
+    };
+  }
+  // ArchiveReference hides a reference from default lists.
+  rpc ArchiveReference(ArchiveReferenceRequest) returns (ArchiveReferenceResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "reference archive"
+        args: "mutation.reference_id"
+      }
+    };
+  }
+  // RestoreReference reverses ArchiveReference.
+  rpc RestoreReference(RestoreReferenceRequest) returns (RestoreReferenceResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "reference restore"
+        args: "mutation.reference_id"
+      }
+    };
+  }
+  // CreateRelation connects two resources with a typed relation. A duplicate
+  // of an active relation is rejected with its identity.
+  rpc CreateRelation(CreateRelationRequest) returns (CreateRelationResponse) {
+    option (horizon.v1.surface) = {
+      cli: {path: "relation create"}
+    };
+  }
+  // UpdateRelation edits a relation's rationale or provenance; kind and
+  // endpoints are immutable.
+  rpc UpdateRelation(UpdateRelationRequest) returns (UpdateRelationResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "relation update"
+        args: "mutation.relation_id"
+      }
+    };
+  }
+  // RemoveRelation retracts a relation, keeping it in history.
+  rpc RemoveRelation(RemoveRelationRequest) returns (RemoveRelationResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "relation remove"
+        args: "mutation.relation_id"
+      }
+    };
+  }
+  // AddContribution appends a finding, observation, question, reflection, or
+  // synthesis to a record without conflicting with edits of its body.
+  rpc AddContribution(AddContributionRequest) returns (AddContributionResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "contribution add"
+        args: "mutation.record_id"
+      }
+    };
+  }
+  // SupersedeContribution corrects a contribution by appending its
+  // replacement; the original stays inspectable.
+  rpc SupersedeContribution(SupersedeContributionRequest) returns (SupersedeContributionResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "contribution supersede"
+        args: "mutation.contribution_id"
+      }
+    };
+  }
+  // RecordDecision records an attributable choice, its rationale, and its
+  // affected records. No approval is asked for.
+  rpc RecordDecision(RecordDecisionRequest) returns (RecordDecisionResponse) {
+    option (horizon.v1.surface) = {
+      cli: {path: "decision record"}
+    };
+  }
+  // SupersedeDecision records a decision that replaces an earlier one, which
+  // stays inspectable.
+  rpc SupersedeDecision(SupersedeDecisionRequest) returns (SupersedeDecisionResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "decision supersede"
+        args: "mutation.decision_id"
+      }
+    };
+  }
+  // RecordAssessment records a dated judgment of an outcome revision with its
+  // evidence. It changes no state.
+  rpc RecordAssessment(RecordAssessmentRequest) returns (RecordAssessmentResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "assessment record"
+        args: "mutation.outcome_id"
+      }
+    };
+  }
+  // SupersedeAssessment corrects an assessment by appending its replacement;
+  // the original stays inspectable.
+  rpc SupersedeAssessment(SupersedeAssessmentRequest) returns (SupersedeAssessmentResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "assessment supersede"
+        args: "mutation.assessment_id"
+      }
+    };
+  }
+  // SetPlanningPlacement creates or edits one subject's placement in one
+  // scope, under its revision or create_if_absent.
+  rpc SetPlanningPlacement(SetPlanningPlacementRequest) returns (SetPlanningPlacementResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "roadmap place"
+        args: "mutation.subject_id"
+      }
+    };
+  }
+  // RemovePlanningPlacement removes a placement; in an area, the global
+  // placement becomes the fallback again.
+  rpc RemovePlanningPlacement(RemovePlanningPlacementRequest) returns (RemovePlanningPlacementResponse) {
+    option (horizon.v1.surface) = {
+      cli: {
+        path: "roadmap unplace"
+        args: "mutation.placement_id"
+      }
+    };
+  }
+  // ApplyChangeSet applies up to 100 typed mutations atomically: every one
+  // commits, or none does and nothing is recorded.
+  rpc ApplyChangeSet(ApplyChangeSetRequest) returns (ApplyChangeSetResponse) {
+    option (horizon.v1.surface) = {
+      cli: {path: "changes apply"}
+    };
+  }
+  // ValidateChangeSet checks a proposed ChangeSet without writing anything
+  // or reserving state.
+  rpc ValidateChangeSet(ValidateChangeSetRequest) returns (ValidateChangeSetResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (horizon.v1.surface) = {
+      cli: {path: "changes validate"}
+    };
+  }
+}
+
+// CreateAreaRequest is the request of CreateArea.
+message CreateAreaRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  CreateAreaMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// CreateAreaResponse is the response of CreateArea.
+message CreateAreaResponse {
+  // result is the committed or replayed result; its one resource is the
+  // area's canonical state.
+  MutationResult result = 1;
+}
+
+// UpdateAreaRequest is the request of UpdateArea.
+message UpdateAreaRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  UpdateAreaMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// UpdateAreaResponse is the response of UpdateArea.
+message UpdateAreaResponse {
+  // result is the committed or replayed result; its one resource is the
+  // area's canonical state.
+  MutationResult result = 1;
+}
+
+// MoveAreaRequest is the request of MoveArea.
+message MoveAreaRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  MoveAreaMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// MoveAreaResponse is the response of MoveArea.
+message MoveAreaResponse {
+  // result is the committed or replayed result; its one resource is the
+  // area's canonical state.
+  MutationResult result = 1;
+}
+
+// ReorderAreaRequest is the request of ReorderArea.
+message ReorderAreaRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  ReorderAreaMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// ReorderAreaResponse is the response of ReorderArea.
+message ReorderAreaResponse {
+  // result is the committed or replayed result; its one resource is the
+  // area's canonical state.
+  MutationResult result = 1;
+}
+
+// ArchiveAreaRequest is the request of ArchiveArea.
+message ArchiveAreaRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  ArchiveAreaMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// ArchiveAreaResponse is the response of ArchiveArea.
+message ArchiveAreaResponse {
+  // result is the committed or replayed result; its one resource is the
+  // area's canonical state.
+  MutationResult result = 1;
+}
+
+// RestoreAreaRequest is the request of RestoreArea.
+message RestoreAreaRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  RestoreAreaMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// RestoreAreaResponse is the response of RestoreArea.
+message RestoreAreaResponse {
+  // result is the committed or replayed result; its one resource is the
+  // area's canonical state.
+  MutationResult result = 1;
+}
+
+// CreateRecordRequest is the request of CreateRecord.
+message CreateRecordRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  CreateRecordMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// CreateRecordResponse is the response of CreateRecord.
+message CreateRecordResponse {
+  // result is the committed or replayed result; its one resource is the
+  // record's canonical state.
+  MutationResult result = 1;
+}
+
+// UpdateRecordRequest is the request of UpdateRecord.
+message UpdateRecordRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  UpdateRecordMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// UpdateRecordResponse is the response of UpdateRecord.
+message UpdateRecordResponse {
+  // result is the committed or replayed result; its one resource is the
+  // record's canonical state.
+  MutationResult result = 1;
+}
+
+// TransitionRecordRequest is the request of TransitionRecord.
+message TransitionRecordRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  TransitionRecordMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// TransitionRecordResponse is the response of TransitionRecord.
+message TransitionRecordResponse {
+  // result is the committed or replayed result; its one resource is the
+  // record's canonical state.
+  MutationResult result = 1;
+}
+
+// ArchiveRecordRequest is the request of ArchiveRecord.
+message ArchiveRecordRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  ArchiveRecordMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// ArchiveRecordResponse is the response of ArchiveRecord.
+message ArchiveRecordResponse {
+  // result is the committed or replayed result; its one resource is the
+  // record's canonical state.
+  MutationResult result = 1;
+}
+
+// RestoreRecordRequest is the request of RestoreRecord.
+message RestoreRecordRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  RestoreRecordMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// RestoreRecordResponse is the response of RestoreRecord.
+message RestoreRecordResponse {
+  // result is the committed or replayed result; its one resource is the
+  // record's canonical state.
+  MutationResult result = 1;
+}
+
+// SetRecordAreasRequest is the request of SetRecordAreas.
+message SetRecordAreasRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  SetRecordAreasMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// SetRecordAreasResponse is the response of SetRecordAreas.
+message SetRecordAreasResponse {
+  // result is the committed or replayed result; its one resource is the
+  // record's canonical state.
+  MutationResult result = 1;
+}
+
+// AdoptPossibilityRequest is the request of AdoptPossibility.
+message AdoptPossibilityRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  AdoptPossibilityMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// AdoptPossibilityResponse is the response of AdoptPossibility.
+message AdoptPossibilityResponse {
+  // result is the committed or replayed result; its one resource is the
+  // record's canonical state.
+  MutationResult result = 1;
+}
+
+// CreateReferenceRequest is the request of CreateReference.
+message CreateReferenceRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  CreateReferenceMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// CreateReferenceResponse is the response of CreateReference.
+message CreateReferenceResponse {
+  // result is the committed or replayed result; its one resource is the
+  // reference's canonical state.
+  MutationResult result = 1;
+}
+
+// UpdateReferenceRequest is the request of UpdateReference.
+message UpdateReferenceRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  UpdateReferenceMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// UpdateReferenceResponse is the response of UpdateReference.
+message UpdateReferenceResponse {
+  // result is the committed or replayed result; its one resource is the
+  // reference's canonical state.
+  MutationResult result = 1;
+}
+
+// ArchiveReferenceRequest is the request of ArchiveReference.
+message ArchiveReferenceRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  ArchiveReferenceMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// ArchiveReferenceResponse is the response of ArchiveReference.
+message ArchiveReferenceResponse {
+  // result is the committed or replayed result; its one resource is the
+  // reference's canonical state.
+  MutationResult result = 1;
+}
+
+// RestoreReferenceRequest is the request of RestoreReference.
+message RestoreReferenceRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  RestoreReferenceMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// RestoreReferenceResponse is the response of RestoreReference.
+message RestoreReferenceResponse {
+  // result is the committed or replayed result; its one resource is the
+  // reference's canonical state.
+  MutationResult result = 1;
+}
+
+// CreateRelationRequest is the request of CreateRelation.
+message CreateRelationRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  CreateRelationMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// CreateRelationResponse is the response of CreateRelation.
+message CreateRelationResponse {
+  // result is the committed or replayed result; its one resource is the
+  // relation's canonical state.
+  MutationResult result = 1;
+}
+
+// UpdateRelationRequest is the request of UpdateRelation.
+message UpdateRelationRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  UpdateRelationMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// UpdateRelationResponse is the response of UpdateRelation.
+message UpdateRelationResponse {
+  // result is the committed or replayed result; its one resource is the
+  // relation's canonical state.
+  MutationResult result = 1;
+}
+
+// RemoveRelationRequest is the request of RemoveRelation.
+message RemoveRelationRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  RemoveRelationMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// RemoveRelationResponse is the response of RemoveRelation.
+message RemoveRelationResponse {
+  // result is the committed or replayed result; its one resource is the
+  // relation's canonical state.
+  MutationResult result = 1;
+}
+
+// AddContributionRequest is the request of AddContribution.
+message AddContributionRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  AddContributionMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// AddContributionResponse is the response of AddContribution.
+message AddContributionResponse {
+  // result is the committed or replayed result; its one resource is the
+  // contribution's canonical state.
+  MutationResult result = 1;
+}
+
+// SupersedeContributionRequest is the request of SupersedeContribution.
+message SupersedeContributionRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  SupersedeContributionMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// SupersedeContributionResponse is the response of SupersedeContribution.
+message SupersedeContributionResponse {
+  // result is the committed or replayed result; its one resource is the
+  // contribution's canonical state.
+  MutationResult result = 1;
+}
+
+// RecordDecisionRequest is the request of RecordDecision.
+message RecordDecisionRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  RecordDecisionMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// RecordDecisionResponse is the response of RecordDecision.
+message RecordDecisionResponse {
+  // result is the committed or replayed result; its one resource is the
+  // decision's canonical state.
+  MutationResult result = 1;
+}
+
+// SupersedeDecisionRequest is the request of SupersedeDecision.
+message SupersedeDecisionRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  SupersedeDecisionMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// SupersedeDecisionResponse is the response of SupersedeDecision.
+message SupersedeDecisionResponse {
+  // result is the committed or replayed result; its one resource is the
+  // decision's canonical state.
+  MutationResult result = 1;
+}
+
+// RecordAssessmentRequest is the request of RecordAssessment.
+message RecordAssessmentRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  RecordAssessmentMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// RecordAssessmentResponse is the response of RecordAssessment.
+message RecordAssessmentResponse {
+  // result is the committed or replayed result; its one resource is the
+  // assessment's canonical state.
+  MutationResult result = 1;
+}
+
+// SupersedeAssessmentRequest is the request of SupersedeAssessment.
+message SupersedeAssessmentRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  SupersedeAssessmentMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// SupersedeAssessmentResponse is the response of SupersedeAssessment.
+message SupersedeAssessmentResponse {
+  // result is the committed or replayed result; its one resource is the
+  // assessment's canonical state.
+  MutationResult result = 1;
+}
+
+// SetPlanningPlacementRequest is the request of SetPlanningPlacement.
+message SetPlanningPlacementRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  SetPlanningPlacementMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// SetPlanningPlacementResponse is the response of SetPlanningPlacement.
+message SetPlanningPlacementResponse {
+  // result is the committed or replayed result; its one resource is the
+  // placement's canonical state.
+  MutationResult result = 1;
+}
+
+// RemovePlanningPlacementRequest is the request of RemovePlanningPlacement.
+message RemovePlanningPlacementRequest {
+  // idempotency_key identifies this intended action. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // mutation is the operation. Required.
+  RemovePlanningPlacementMutation mutation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why, and is recorded on the ChangeSet.
+  string rationale = 3;
+  // sources optionally cite the change's basis, recorded on the ChangeSet.
+  repeated SourceAssociation sources = 4;
+}
+
+// RemovePlanningPlacementResponse is the response of RemovePlanningPlacement.
+message RemovePlanningPlacementResponse {
+  // result is the committed or replayed result; its one resource is the
+  // placement's canonical state.
+  MutationResult result = 1;
+}
+
+// ArchiveFilter says whether archived resources are included.
+enum ArchiveFilter {
+  // ARCHIVE_FILTER_UNSPECIFIED is the default, exclude.
+  ARCHIVE_FILTER_UNSPECIFIED = 0;
+  // ARCHIVE_FILTER_EXCLUDE leaves archived resources out.
+  ARCHIVE_FILTER_EXCLUDE = 1;
+  // ARCHIVE_FILTER_INCLUDE includes archived resources.
+  ARCHIVE_FILTER_INCLUDE = 2;
+  // ARCHIVE_FILTER_ONLY returns archived resources alone.
+  ARCHIVE_FILTER_ONLY = 3;
+}
+
+// Direction is which way along links a read follows.
+enum Direction {
+  // DIRECTION_UNSPECIFIED is the default, both.
+  DIRECTION_UNSPECIFIED = 0;
+  // DIRECTION_OUTGOING follows links from the resource.
+  DIRECTION_OUTGOING = 1;
+  // DIRECTION_INCOMING follows links to the resource.
+  DIRECTION_INCOMING = 2;
+  // DIRECTION_BOTH follows links either way.
+  DIRECTION_BOTH = 3;
+}
+
+// RecordSort orders a list of records. Every order breaks ties by ID.
+enum RecordSort {
+  // RECORD_SORT_UNSPECIFIED is the default, most recently updated first.
+  RECORD_SORT_UNSPECIFIED = 0;
+  // RECORD_SORT_UPDATED_DESC is most recently updated first.
+  RECORD_SORT_UPDATED_DESC = 1;
+  // RECORD_SORT_CREATED_ASC is oldest first.
+  RECORD_SORT_CREATED_ASC = 2;
+  // RECORD_SORT_TITLE_ASC is by title.
+  RECORD_SORT_TITLE_ASC = 3;
+}
+
+// RecordView is how much of each record a list returns.
+enum RecordView {
+  // RECORD_VIEW_UNSPECIFIED is the default, full.
+  RECORD_VIEW_UNSPECIFIED = 0;
+  // RECORD_VIEW_FULL is every field.
+  RECORD_VIEW_FULL = 1;
+  // RECORD_VIEW_SUMMARY omits the body, provenance sources, and the long
+  // typed fields, keeping identity, title, kind, state, areas, and dates.
+  RECORD_VIEW_SUMMARY = 2;
+}
+
+// PlacementSource says where a roadmap entry's effective placement came
+// from.
+enum PlacementSource {
+  // PLACEMENT_SOURCE_UNSPECIFIED is the zero value and is never sent.
+  PLACEMENT_SOURCE_UNSPECIFIED = 0;
+  // PLACEMENT_SOURCE_EXACT is a placement for exactly the requested scope.
+  PLACEMENT_SOURCE_EXACT = 1;
+  // PLACEMENT_SOURCE_GLOBAL_FALLBACK is the global placement, used because
+  // the area has none.
+  PLACEMENT_SOURCE_GLOBAL_FALLBACK = 2;
+  // PLACEMENT_SOURCE_UNSCHEDULED is no placement at all.
+  PLACEMENT_SOURCE_UNSCHEDULED = 3;
+}
+
+// ContextSection is one section GetContext can assemble.
+enum ContextSection {
+  // CONTEXT_SECTION_UNSPECIFIED is the zero value and is rejected.
+  CONTEXT_SECTION_UNSPECIFIED = 0;
+  // CONTEXT_SECTION_OUTCOMES is current outcomes and their criteria.
+  CONTEXT_SECTION_OUTCOMES = 1;
+  // CONTEXT_SECTION_STRATEGIES is selected and proposed strategies.
+  CONTEXT_SECTION_STRATEGIES = 2;
+  // CONTEXT_SECTION_COMMITMENTS is active, paused, and proposed
+  // commitments.
+  CONTEXT_SECTION_COMMITMENTS = 3;
+  // CONTEXT_SECTION_INQUIRIES is open and paused inquiries.
+  CONTEXT_SECTION_INQUIRIES = 4;
+  // CONTEXT_SECTION_POSSIBILITIES is open and set-aside possibilities.
+  CONTEXT_SECTION_POSSIBILITIES = 5;
+  // CONTEXT_SECTION_INTERESTS is active and dormant interests.
+  CONTEXT_SECTION_INTERESTS = 6;
+  // CONTEXT_SECTION_DECISIONS is recent decisions.
+  CONTEXT_SECTION_DECISIONS = 7;
+  // CONTEXT_SECTION_ASSESSMENTS is the latest assessments of the outcomes.
+  CONTEXT_SECTION_ASSESSMENTS = 8;
+  // CONTEXT_SECTION_SYNTHESES is stored synthesis contributions, with
+  // their authors, dates, sources, and supersession.
+  CONTEXT_SECTION_SYNTHESES = 9;
+  // CONTEXT_SECTION_REFERENCES is the references the other sections cite.
+  CONTEXT_SECTION_REFERENCES = 10;
+  // CONTEXT_SECTION_CHANGES is the changes since a cursor.
+  CONTEXT_SECTION_CHANGES = 11;
+}
+
+// AreaScope is one area, with or without its descendants.
+message AreaScope {
+  // area_id is the area.
+  string area_id = 1;
+  // include_descendants also selects records in the area's descendants,
+  // each once.
+  bool include_descendants = 2;
+}
+
+// Scope selects records by membership: globally, in one area, or with no
+// area at all. It never changes their state or authorization.
+message Scope {
+  // scope is the selection. Absent means global.
+  oneof scope {
+    // global selects every record.
+    Unit global = 1;
+    // area selects an area's records.
+    AreaScope area = 2;
+    // unassigned selects records with no area.
+    Unit unassigned = 3;
+  }
+}
+
+// Limits are the request and output bounds the server enforces. A request
+// beyond one fails with limit_exceeded rather than returning a silently
+// incomplete result.
+message Limits {
+  // default_page_size is the page size when a request gives none.
+  int32 default_page_size = 1;
+  // max_page_size is the largest page size.
+  int32 max_page_size = 2;
+  // default_traverse_depth is the traversal depth when a request gives
+  // none.
+  int32 default_traverse_depth = 3;
+  // max_traverse_depth is the deepest traversal.
+  int32 max_traverse_depth = 4;
+  // max_traverse_nodes is the most nodes one traversal returns.
+  int32 max_traverse_nodes = 5;
+  // max_traverse_links is the most links one traversal returns.
+  int32 max_traverse_links = 6;
+  // max_changeset_mutations is the most mutations in one ChangeSet.
+  int32 max_changeset_mutations = 7;
+  // max_excerpt_chars is the longest excerpt a search or context returns.
+  int32 max_excerpt_chars = 8;
+  // max_context_chars is the largest total content budget of a context.
+  int32 max_context_chars = 9;
+  // max_request_bytes is the largest request body.
+  int64 max_request_bytes = 10;
+}
+
+// GetCapabilitiesRequest is the request of GetCapabilities.
+message GetCapabilitiesRequest {}
+
+// GetCapabilitiesResponse describes what this server supports. It names no
+// model or inference setting, because there is none.
+message GetCapabilitiesResponse {
+  // api_version is the contract's version, horizon.v1.
+  string api_version = 1;
+  // build_version is the server binary's version.
+  string build_version = 2;
+  // instance_id is the instance's ULID, which resource URIs name.
+  string instance_id = 3;
+  // resource_types are the resource types the server holds.
+  repeated ResourceType resource_types = 4;
+  // record_kinds are the record kinds the server holds.
+  repeated RecordKind record_kinds = 5;
+  // mutations are the names of the Mutation operations ApplyChangeSet
+  // accepts.
+  repeated string mutations = 6;
+  // limits are the enforced bounds.
+  Limits limits = 7;
+}
+
+// GetResourceRequest is the request of GetResource.
+message GetResourceRequest {
+  // selector names the resource.
+  oneof selector {
+    // ref is the resource's type and ID.
+    ResourceRef ref = 1;
+    // uri is the resource's URI; one naming another instance is refused.
+    string uri = 2;
+  }
+  // revision selects a historical revision; the current one when absent.
+  optional int64 revision = 3;
+  // snapshot reads the resource as of a watermark; the latest when absent.
+  optional int64 snapshot = 4;
+}
+
+// GetResourceResponse is the response of GetResource.
+message GetResourceResponse {
+  // resource is the resource as selected.
+  Resource resource = 1;
+  // owner is the commitment that owns an allocation.
+  Record owner = 2;
+  // links are the resource's structural links and active relations, both
+  // ways.
+  repeated Link links = 3;
+  // snapshot is the committed state the read saw.
+  Snapshot snapshot = 4;
+}
+
+// LookupExternalKeyRequest is the request of LookupExternalKey.
+message LookupExternalKeyRequest {
+  // type is the resource type the key belongs to.
+  ResourceType type = 1;
+  // namespace is the key's namespace.
+  string namespace = 2;
+  // key is the key.
+  string key = 3;
+}
+
+// LookupExternalKeyResponse is the response of LookupExternalKey; a key
+// with no match fails with not_found.
+message LookupExternalKeyResponse {
+  // resource is the resource holding the key.
+  Resource resource = 1;
+  // owner is the commitment that owns an allocation.
+  Record owner = 2;
+  // snapshot is the committed state the read saw.
+  Snapshot snapshot = 3;
+}
+
+// AreaEntry is one area in hierarchy order, with where it sits.
+message AreaEntry {
+  // area is the area.
+  Area area = 1;
+  // depth is how many ancestors the area has.
+  int32 depth = 2;
+  // ancestor_ids are the area's ancestors, root first.
+  repeated string ancestor_ids = 3;
+  // archived_ancestor is true when an ancestor is archived, so an active
+  // area under it stays reachable and visibly so.
+  bool archived_ancestor = 4;
+}
+
+// ListAreasRequest is the request of ListAreas. With no parent filter it
+// lists the whole tree depth-first, each area after its parent, siblings
+// in rank order.
+message ListAreasRequest {
+  // parent restricts the list to one level.
+  oneof parent {
+    // parent_id lists this area's children.
+    string parent_id = 1;
+    // roots lists root areas.
+    Unit roots = 2;
+  }
+  // archive says whether archived areas are listed.
+  ArchiveFilter archive = 3;
+  // page_size is the most areas to return.
+  int32 page_size = 4;
+  // page_token continues a previous list.
+  string page_token = 5;
+}
+
+// ListAreasResponse is the response of ListAreas.
+message ListAreasResponse {
+  // areas are the areas, in hierarchy order.
+  repeated AreaEntry areas = 1;
+  // next_page_token continues the list; empty on the last page.
+  string next_page_token = 2;
+  // snapshot is the committed state every page sees.
+  Snapshot snapshot = 3;
+  // archived_excluded reports that archived areas were left out.
+  bool archived_excluded = 4;
+}
+
+// ListRecordsRequest is the request of ListRecords.
+message ListRecordsRequest {
+  // scope selects records by membership; global when absent.
+  Scope scope = 1;
+  // kinds restricts the list to these kinds.
+  repeated RecordKind kinds = 2;
+  // states restricts the list to these states.
+  repeated RecordState states = 3;
+  // archive says whether archived records are listed.
+  ArchiveFilter archive = 4;
+  // tags restricts the list to records carrying every one of these tags.
+  repeated string tags = 5;
+  // updated_after keeps records updated at or after this instant.
+  google.protobuf.Timestamp updated_after = 6;
+  // updated_before keeps records updated before this instant.
+  google.protobuf.Timestamp updated_before = 7;
+  // external_key keeps the one record holding this key.
+  ExternalKey external_key = 8;
+  // sort orders the list.
+  RecordSort sort = 9;
+  // view is how much of each record to return.
+  RecordView view = 10;
+  // page_size is the most records to return.
+  int32 page_size = 11;
+  // page_token continues a previous list.
+  string page_token = 12;
+}
+
+// ListRecordsResponse is the response of ListRecords.
+message ListRecordsResponse {
+  // records are the matching records, each once.
+  repeated Record records = 1;
+  // next_page_token continues the list; empty on the last page.
+  string next_page_token = 2;
+  // snapshot is the committed state every page sees.
+  Snapshot snapshot = 3;
+  // archived_excluded reports that archived records were left out.
+  bool archived_excluded = 4;
+}
+
+// ListReferencesRequest is the request of ListReferences.
+message ListReferencesRequest {
+  // uri keeps references with exactly this URI.
+  string uri = 1;
+  // uri_prefix keeps references whose URI starts with this.
+  string uri_prefix = 2;
+  // locator keeps references with exactly this locator.
+  string locator = 3;
+  // type_hint keeps references with this type hint.
+  string type_hint = 4;
+  // archive says whether archived references are listed.
+  ArchiveFilter archive = 5;
+  // page_size is the most references to return.
+  int32 page_size = 6;
+  // page_token continues a previous list.
+  string page_token = 7;
+}
+
+// ListReferencesResponse is the response of ListReferences.
+message ListReferencesResponse {
+  // references are the matching references.
+  repeated Reference references = 1;
+  // next_page_token continues the list; empty on the last page.
+  string next_page_token = 2;
+  // snapshot is the committed state every page sees.
+  Snapshot snapshot = 3;
+  // archived_excluded reports that archived references were left out.
+  bool archived_excluded = 4;
+}
+
+// ListRelationsRequest is the request of ListRelations.
+message ListRelationsRequest {
+  // endpoint is the resource whose relations to list.
+  ResourceRef endpoint = 1;
+  // direction is which way to look from the endpoint.
+  Direction direction = 2;
+  // kinds restricts the list to these relation kinds.
+  repeated RelationKind kinds = 3;
+  // include_removed also lists retracted relations.
+  bool include_removed = 4;
+  // include_structural also returns the endpoint's structural links.
+  bool include_structural = 5;
+  // page_size is the most relations to return.
+  int32 page_size = 6;
+  // page_token continues a previous list.
+  string page_token = 7;
+}
+
+// ListRelationsResponse is the response of ListRelations.
+message ListRelationsResponse {
+  // relations are the matching relations.
+  repeated Relation relations = 1;
+  // structural are the endpoint's structural links, when requested; on the
+  // first page only.
+  repeated Link structural = 2;
+  // next_page_token continues the list; empty on the last page.
+  string next_page_token = 3;
+  // snapshot is the committed state every page sees.
+  Snapshot snapshot = 4;
+  // removed_excluded reports that retracted relations were left out.
+  bool removed_excluded = 5;
+}
+
+// ListContributionsRequest is the request of ListContributions.
+message ListContributionsRequest {
+  // record_id keeps contributions to this record.
+  string record_id = 1;
+  // scope keeps contributions whose record is in the scope.
+  Scope scope = 2;
+  // kinds keeps contributions of these kinds.
+  repeated ContributionKind kinds = 3;
+  // tags keeps contributions carrying every one of these tags.
+  repeated string tags = 4;
+  // source_after keeps contributions citing a source time at or after this
+  // instant.
+  google.protobuf.Timestamp source_after = 5;
+  // source_before keeps contributions citing a source time before this
+  // instant.
+  google.protobuf.Timestamp source_before = 6;
+  // include_superseded also lists contributions that were replaced.
+  bool include_superseded = 7;
+  // page_size is the most contributions to return.
+  int32 page_size = 8;
+  // page_token continues a previous list.
+  string page_token = 9;
+}
+
+// ListContributionsResponse is the response of ListContributions, newest
+// first.
+message ListContributionsResponse {
+  // contributions are the matching contributions.
+  repeated Contribution contributions = 1;
+  // next_page_token continues the list; empty on the last page.
+  string next_page_token = 2;
+  // snapshot is the committed state every page sees.
+  Snapshot snapshot = 3;
+  // superseded_excluded reports that replaced contributions were left out.
+  bool superseded_excluded = 4;
+}
+
+// ListDecisionsRequest is the request of ListDecisions.
+message ListDecisionsRequest {
+  // affected_record_id keeps decisions affecting this record.
+  string affected_record_id = 1;
+  // scope keeps decisions affecting a record in the scope.
+  Scope scope = 2;
+  // decision_maker_name keeps decisions attributed to an actor of this
+  // name.
+  string decision_maker_name = 3;
+  // include_superseded also lists decisions that were replaced.
+  bool include_superseded = 4;
+  // page_size is the most decisions to return.
+  int32 page_size = 5;
+  // page_token continues a previous list.
+  string page_token = 6;
+}
+
+// ListDecisionsResponse is the response of ListDecisions, newest first.
+message ListDecisionsResponse {
+  // decisions are the matching decisions.
+  repeated Decision decisions = 1;
+  // next_page_token continues the list; empty on the last page.
+  string next_page_token = 2;
+  // snapshot is the committed state every page sees.
+  Snapshot snapshot = 3;
+  // superseded_excluded reports that replaced decisions were left out.
+  bool superseded_excluded = 4;
+}
+
+// ListAssessmentsRequest is the request of ListAssessments.
+message ListAssessmentsRequest {
+  // outcome_id is the outcome whose assessments to list.
+  string outcome_id = 1;
+  // as_of_after keeps assessments as of this instant or later.
+  google.protobuf.Timestamp as_of_after = 2;
+  // as_of_before keeps assessments as of before this instant.
+  google.protobuf.Timestamp as_of_before = 3;
+  // include_superseded also lists assessments that were replaced.
+  bool include_superseded = 4;
+  // page_size is the most assessments to return.
+  int32 page_size = 5;
+  // page_token continues a previous list.
+  string page_token = 6;
+}
+
+// ListAssessmentsResponse is the response of ListAssessments, latest as-of
+// first.
+message ListAssessmentsResponse {
+  // assessments are the matching assessments.
+  repeated Assessment assessments = 1;
+  // next_page_token continues the list; empty on the last page.
+  string next_page_token = 2;
+  // snapshot is the committed state every page sees.
+  Snapshot snapshot = 3;
+  // superseded_excluded reports that replaced assessments were left out.
+  bool superseded_excluded = 4;
+}
+
+// SearchRequest is the request of Search.
+message SearchRequest {
+  // query is the full-text query. Required.
+  string query = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // scope keeps matches in or about records in the scope.
+  Scope scope = 2;
+  // types keeps matches of these resource types; records, contributions,
+  // references, decisions, and assessments are searched when empty.
+  repeated ResourceType types = 3;
+  // kinds keeps record matches of these kinds.
+  repeated RecordKind kinds = 4;
+  // states keeps record matches in these states.
+  repeated RecordState states = 5;
+  // archive says whether archived resources match.
+  ArchiveFilter archive = 6;
+  // excerpt_chars bounds each excerpt.
+  int32 excerpt_chars = 7;
+  // page_size is the most hits to return.
+  int32 page_size = 8;
+  // page_token continues a previous search.
+  string page_token = 9;
+}
+
+// SearchMatch is where in a resource a query matched.
+message SearchMatch {
+  // field is the matching field, such as title or outcome.desired_condition.
+  string field = 1;
+  // excerpt is a bounded excerpt around the match.
+  string excerpt = 2;
+}
+
+// SearchHit is one matching resource.
+message SearchHit {
+  // resource is the matching resource.
+  ResourceRef resource = 1;
+  // title is the resource's title, or its record's title for a
+  // contribution.
+  string title = 2;
+  // kind is the record kind, for a record.
+  RecordKind kind = 3;
+  // state is the record state, for a record.
+  RecordState state = 4;
+  // matches are the matching fields.
+  repeated SearchMatch matches = 5;
+  // rank is lexical relevance to the query, and nothing else.
+  double rank = 6;
+}
+
+// SearchResponse is the response of Search.
+message SearchResponse {
+  // hits are the matches, most relevant first.
+  repeated SearchHit hits = 1;
+  // next_page_token continues the search; empty on the last page.
+  string next_page_token = 2;
+  // snapshot is the committed state every page sees.
+  Snapshot snapshot = 3;
+  // archived_excluded reports that archived resources were left out.
+  bool archived_excluded = 4;
+}
+
+// TraverseRequest is the request of Traverse.
+message TraverseRequest {
+  // start are the resources to walk from; at least one.
+  repeated ResourceRef start = 1;
+  // direction is which way along links to walk.
+  Direction direction = 2;
+  // relation_kinds are the semantic relations to follow; all when both
+  // kinds lists are empty.
+  repeated RelationKind relation_kinds = 3;
+  // structural_kinds are the structural links to follow.
+  repeated StructuralKind structural_kinds = 4;
+  // max_depth is the deepest level, 2 by default.
+  int32 max_depth = 5;
+  // max_nodes is the most resources to return.
+  int32 max_nodes = 6;
+  // max_links is the most links to return.
+  int32 max_links = 7;
+  // area_boundary keeps the walk to records in this scope, reporting what
+  // it excluded.
+  Scope area_boundary = 8;
+  // include_removed also follows retracted relations.
+  bool include_removed = 9;
+  // snapshot walks the graph as of a watermark; the latest when absent.
+  optional int64 snapshot = 10;
+}
+
+// TraversalNode is one resource a traversal reached.
+message TraversalNode {
+  // resource is the resource, summarized for a record.
+  Resource resource = 1;
+  // depth is how many links from a start resource it was reached.
+  int32 depth = 2;
+}
+
+// Truncation reports what a bounded read left out and how to continue.
+message Truncation {
+  // truncated is true when anything was left out.
+  bool truncated = 1;
+  // limits_reached names the limits that cut the result short, such as
+  // max_nodes.
+  repeated string limits_reached = 2;
+  // excluded_neighbors counts neighbors left out, when known.
+  int32 excluded_neighbors = 3;
+  // boundary_excluded counts neighbors the area boundary left out.
+  int32 boundary_excluded = 4;
+  // frontier are reached resources whose links were not followed; start a
+  // new traversal from them to continue.
+  repeated ResourceRef frontier = 5;
+}
+
+// TraverseResponse is the response of Traverse. A limited traversal never
+// claims to be the whole graph.
+message TraverseResponse {
+  // nodes are the resources reached, in breadth-first order.
+  repeated TraversalNode nodes = 1;
+  // links are the links followed.
+  repeated Link links = 2;
+  // truncation reports what the limits left out.
+  Truncation truncation = 3;
+  // snapshot is the committed state the walk saw.
+  Snapshot snapshot = 4;
+}
+
+// ContextBudget bounds a context read, in records and characters rather
+// than tokens.
+message ContextBudget {
+  // max_items_per_section is the most items in one section.
+  int32 max_items_per_section = 1;
+  // max_chars_per_item bounds each item's longest text fields.
+  int32 max_chars_per_item = 2;
+  // max_total_chars bounds the whole response's text.
+  int32 max_total_chars = 3;
+}
+
+// GetContextRequest is the request of GetContext.
+message GetContextRequest {
+  // scope is the scope to assemble; global when absent.
+  Scope scope = 1;
+  // focus are resources to center the context on, with their
+  // neighborhoods.
+  repeated ResourceRef focus = 2;
+  // sections are the sections to assemble; every section but changes when
+  // empty.
+  repeated ContextSection sections = 3;
+  // since_cursor is an earlier change cursor; the changes section lists
+  // what changed after it.
+  optional int64 since_cursor = 4;
+  // budget bounds the response.
+  ContextBudget budget = 5;
+}
+
+// ContextItem is one stored fact or interpretation in a context section.
+message ContextItem {
+  // resource is the resource, with text fields within the budget.
+  Resource resource = 1;
+  // clipped names the fields shortened to fit the budget.
+  repeated string clipped = 2;
+}
+
+// ContextSectionResult is one assembled section.
+message ContextSectionResult {
+  // section is which section this is.
+  ContextSection section = 1;
+  // items are the section's items, in a deterministic order.
+  repeated ContextItem items = 2;
+  // omitted counts items left out by the budget.
+  int32 omitted = 3;
+}
+
+// GetContextResponse is the response of GetContext: stored facts and
+// attributed interpretations, never a generated narrative.
+message GetContextResponse {
+  // snapshot is the one committed state every section was read from.
+  Snapshot snapshot = 1;
+  // scope is the scope assembled.
+  Scope scope = 2;
+  // focus are the focus resources in full.
+  repeated Resource focus = 3;
+  // sections are the assembled sections, in request order.
+  repeated ContextSectionResult sections = 4;
+  // changes are the ChangeSets after since_cursor, when requested.
+  repeated ChangeSet changes = 5;
+  // truncation reports what the budget left out.
+  Truncation truncation = 6;
+}
+
+// GetRoadmapRequest is the request of GetRoadmap.
+message GetRoadmapRequest {
+  // scope is the roadmap: global, or an area with or without descendants.
+  // An unassigned scope has no roadmap.
+  Scope scope = 1;
+  // kinds restricts the roadmap to outcomes or strategies; both when
+  // empty.
+  repeated RecordKind kinds = 2;
+  // archive says whether archived subjects appear.
+  ArchiveFilter archive = 3;
+  // page_size is the most entries to return.
+  int32 page_size = 4;
+  // page_token continues a previous roadmap read.
+  string page_token = 5;
+}
+
+// RoadmapEntry is one subject on a roadmap.
+message RoadmapEntry {
+  // subject is the outcome or strategy, with its dates and state.
+  Record subject = 1;
+  // placement is the effective placement; absent when unscheduled.
+  PlanningPlacement placement = 2;
+  // source says whether placement is the scope's own, the global fallback,
+  // or none.
+  PlacementSource source = 3;
+}
+
+// GetRoadmapResponse is the response of GetRoadmap, entries in effective
+// order: pinned first, then by placement rank, then unscheduled.
+message GetRoadmapResponse {
+  // entries are the subjects, each once.
+  repeated RoadmapEntry entries = 1;
+  // sequencing are the advisory precedes and the advances relations with
+  // at least one end among this page's entries; an end on another page is
+  // named by its ID, so no link is lost to pagination.
+  repeated Link sequencing = 2;
+  // snapshot is the committed state every page sees.
+  Snapshot snapshot = 3;
+  // next_page_token continues the roadmap; empty on the last page.
+  string next_page_token = 4;
+}
+
+// EffectiveAllocation is an allocation with the period that applies to it.
+message EffectiveAllocation {
+  // allocation is the allocation as declared.
+  Allocation allocation = 1;
+  // effective_period is the allocation's period, else its commitment's;
+  // absent when neither has one.
+  Period effective_period = 2;
+}
+
+// PortfolioCommitment is one commitment in a portfolio.
+message PortfolioCommitment {
+  // commitment is the commitment record.
+  Record commitment = 1;
+  // target is the commitment's target, summarized.
+  Record target = 2;
+  // allocations are the commitment's allocations with effective periods.
+  repeated EffectiveAllocation allocations = 3;
+}
+
+// AllocationTotal is the sum of declared amounts that are directly
+// comparable: one state, resource, unit, intent, and identical effective
+// period. Nothing is prorated or converted.
+message AllocationTotal {
+  // state is the commitments' state.
+  CommitmentState state = 1;
+  // resource is what is invested.
+  string resource = 2;
+  // unit is the unit summed.
+  string unit = 3;
+  // intent is target or limit.
+  AllocationIntent intent = 4;
+  // effective_period is the shared period; absent for the
+  // unspecified-period bucket.
+  Period effective_period = 5;
+  // amount is the decimal sum of the specified amounts.
+  string amount = 6;
+  // unspecified_count counts allocations in the bucket with no amount,
+  // which add nothing and are never unlimited.
+  int32 unspecified_count = 7;
+  // commitment_ids are the distinct commitments counted.
+  repeated string commitment_ids = 8;
+}
+
+// GetPortfolioRequest is the request of GetPortfolio.
+message GetPortfolioRequest {
+  // scope selects commitments by membership; global when absent.
+  Scope scope = 1;
+  // states keeps commitments in these states; proposed, active, and paused
+  // when empty.
+  repeated CommitmentState states = 2;
+  // page_size is the most commitments to return.
+  int32 page_size = 3;
+  // page_token continues a previous portfolio read.
+  string page_token = 4;
+}
+
+// GetPortfolioResponse is the response of GetPortfolio. Each commitment
+// counts once, however many areas of the scope it belongs to, and archived
+// active commitments still count.
+message GetPortfolioResponse {
+  // commitments are this page's distinct commitments.
+  repeated PortfolioCommitment commitments = 1;
+  // totals are the comparable sums over every selected commitment, not
+  // only this page's; every page repeats them.
+  repeated AllocationTotal totals = 2;
+  // snapshot is the committed state every page sees.
+  Snapshot snapshot = 3;
+  // next_page_token continues the portfolio; empty on the last page.
+  string next_page_token = 4;
+}
+
+// HistoryEntry is one revision of a resource.
+message HistoryEntry {
+  // revision is the revision.
+  int64 revision = 1;
+  // changeset is the ChangeSet that wrote it.
+  ChangeSet changeset = 2;
+  // before is the previous revision; absent for revision 1.
+  Resource before = 3;
+  // after is this revision.
+  Resource after = 4;
+  // changed_fields are the paths that differ between before and after.
+  repeated string changed_fields = 5;
+}
+
+// GetResourceHistoryRequest is the request of GetResourceHistory.
+message GetResourceHistoryRequest {
+  // ref is the resource.
+  ResourceRef ref = 1;
+  // from_revision is the first revision to return.
+  optional int64 from_revision = 2;
+  // to_revision is the last revision to return.
+  optional int64 to_revision = 3;
+  // page_size is the most revisions to return.
+  int32 page_size = 4;
+  // page_token continues a previous list.
+  string page_token = 5;
+}
+
+// GetResourceHistoryResponse is the response of GetResourceHistory, newest
+// revision first.
+message GetResourceHistoryResponse {
+  // entries are the revisions.
+  repeated HistoryEntry entries = 1;
+  // next_page_token continues the list; empty on the last page.
+  string next_page_token = 2;
+  // snapshot is the committed state every page sees.
+  Snapshot snapshot = 3;
+}
+
+// GetChangeSetRequest is the request of GetChangeSet.
+message GetChangeSetRequest {
+  // id is the ChangeSet's ULID.
+  string id = 1;
+}
+
+// GetChangeSetResponse is the response of GetChangeSet.
+message GetChangeSetResponse {
+  // changeset is the ChangeSet.
+  ChangeSet changeset = 1;
+  // resources are the revisions it wrote.
+  repeated Resource resources = 2;
+}
+
+// GetChangeHeadRequest is the request of GetChangeHead.
+message GetChangeHeadRequest {}
+
+// GetChangeHeadResponse is the response of GetChangeHead.
+message GetChangeHeadResponse {
+  // cursor is the sequence of the latest committed ChangeSet; 0 when there
+  // is none.
+  int64 cursor = 1;
+  // observed_at is when the head was read.
+  google.protobuf.Timestamp observed_at = 2;
+}
+
+// ListChangesRequest is the request of ListChanges.
+message ListChangesRequest {
+  // after_cursor returns ChangeSets with a greater sequence.
+  int64 after_cursor = 1;
+  // page_size is the most ChangeSets to return.
+  int32 page_size = 2;
+}
+
+// ListChangesResponse is the response of ListChanges. Its order is commit
+// order and never skips a committed ChangeSet.
+message ListChangesResponse {
+  // changesets are the ChangeSets, in commit order.
+  repeated ChangeSet changesets = 1;
+  // next_cursor is the cursor to pass next time.
+  int64 next_cursor = 2;
+  // has_more is true when more ChangeSets follow next_cursor now.
+  bool has_more = 3;
+}
+
+// ExportManifest identifies a logical export and says what it holds.
+message ExportManifest {
+  // format_version is the export format's version, 1.
+  int32 format_version = 1;
+  // export_id identifies this export.
+  string export_id = 2;
+  // instance_id is the exported instance.
+  string instance_id = 3;
+  // snapshot is the watermark every page is read at.
+  int64 snapshot = 4;
+  // exported_at is when the export began.
+  google.protobuf.Timestamp exported_at = 5;
+  // included names the resource and history categories exported.
+  repeated string included = 6;
+  // excluded names what is deliberately left out: server secrets,
+  // operational credentials, and idempotency receipts.
+  repeated string excluded = 7;
+}
+
+// ExportItem is one exported line: one revision of a resource, or one
+// ChangeSet.
+message ExportItem {
+  // item is the exported item.
+  oneof item {
+    // resource is one revision of a resource, as of the export's snapshot.
+    Resource resource = 1;
+    // changeset is one committed ChangeSet.
+    ChangeSet changeset = 2;
+  }
+}
+
+// ExportCompletion closes an export with counts a client checks to detect
+// an incomplete one.
+message ExportCompletion {
+  // counts are the items exported per category.
+  map<string, int64> counts = 1;
+  // total is the number of items exported.
+  int64 total = 2;
+}
+
+// ExportSnapshotRequest is the request of ExportSnapshot.
+message ExportSnapshotRequest {
+  // page_token continues an export; absent to begin one.
+  string page_token = 1;
+  // page_size is the most items in a page.
+  int32 page_size = 2;
+}
+
+// ExportSnapshotResponse is one page of an export. The CLI writes the
+// manifest, every item, and the completion as JSON Lines.
+message ExportSnapshotResponse {
+  // manifest is the export's manifest, on the first page.
+  ExportManifest manifest = 1;
+  // items are this page's items.
+  repeated ExportItem items = 2;
+  // next_page_token continues the export; empty on the last page.
+  string next_page_token = 3;
+  // completion closes the export, on the last page.
+  ExportCompletion completion = 4;
+}
+
+// ApplyChangeSetRequest is the request of ApplyChangeSet.
+message ApplyChangeSetRequest {
+  // idempotency_key identifies this intended change. Required; reuse it to
+  // retry.
+  string idempotency_key = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale optionally says why the change is made.
+  string rationale = 2;
+  // sources optionally cite the change's basis.
+  repeated SourceAssociation sources = 3;
+  // mutations are the operations, in order; at most 100.
+  repeated Mutation mutations = 4;
+  // preconditions are facts about resources the ChangeSet does not write
+  // that must hold for it to apply, such as a cited record's revision.
+  repeated Precondition preconditions = 5;
+}
+
+// ApplyChangeSetResponse is the response of ApplyChangeSet.
+message ApplyChangeSetResponse {
+  // result is the committed or replayed result.
+  MutationResult result = 1;
+}
+
+// ValidateChangeSetRequest is the request of ValidateChangeSet.
+message ValidateChangeSetRequest {
+  // rationale optionally says why the change would be made.
+  string rationale = 1;
+  // sources optionally cite the change's basis.
+  repeated SourceAssociation sources = 2;
+  // mutations are the operations, in order; at most 100.
+  repeated Mutation mutations = 3;
+  // preconditions are facts that must hold, as for ApplyChangeSet.
+  repeated Precondition preconditions = 4;
+}
+
+// ValidateChangeSetResponse is the response of ValidateChangeSet. It
+// reserves nothing; a later apply is checked again.
+message ValidateChangeSetResponse {
+  // valid is true when the ChangeSet would apply now.
+  bool valid = 1;
+  // violation is the first reason it would not, exactly as ApplyChangeSet
+  // would report it.
+  ErrorDetail violation = 2;
+}

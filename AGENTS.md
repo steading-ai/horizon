@@ -31,7 +31,7 @@ Work in your own worktree on your own branch (`git worktree add ../horizon-<alia
 ```text
 cmd/horizon/       the binary: client commands, `horizon serve`, `horizon mcp`, `admin`, `doctor`
 proto/horizon/v1/  the Connect-RPC contract; the proto is the shape, docs/api.md the semantics
-gen/               generated Go, committed
+gen/               generated Go, committed; web/src/gen/ holds the generated TypeScript
 internal/
   domain/          rules and use cases; never writes SQL
   store/           all SQL: sqlc queries, embedded .sql files, goose migrations, the schema dump
@@ -41,6 +41,7 @@ internal/
   cli/             the cobra command tree
   mcptools/        MCP tool definitions over the client
   codec/           the JSON codec with short enum names
+  protodoc/        the contract's comments at runtime, from a committed descriptor set
   testsupport/     the PostgreSQL harness for specs
 web/               the React application, built into the binary
 fixtures/          the fictional demo seed and the example conversation

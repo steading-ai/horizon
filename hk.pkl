@@ -62,7 +62,7 @@ local linters = new Mapping<String, Step> {
     // sqlc reads, and the generator configuration are each a reason to check
     // that the generated tree is current.
     ["generated"] {
-        glob = List("proto/**", "gen/**", "internal/store/**/*.sql", "internal/store/**/*.gen.go", "sqlc.yaml", "buf.yaml", "buf.gen.yaml", "buf.lock", "Makefile")
+        glob = List("proto/**", "gen/**", "web/src/gen/**", "web/package.json", "web/pnpm-lock.yaml", "internal/protodoc/descriptors.binpb", "internal/store/**/*.sql", "internal/store/**/*.gen.go", "sqlc.yaml", "buf.yaml", "buf.gen.yaml", "buf.lock", "Makefile")
         check = new CommandSpec {
             command = "make --no-print-directory check-generated"
             effect = "read"

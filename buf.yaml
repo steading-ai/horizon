@@ -1,0 +1,18 @@
+# Proto module configuration. The proto is the shape of horizon's public API;
+# docs/api.md is its semantics.
+version: v2
+modules:
+  - path: proto
+lint:
+  use:
+    - STANDARD
+    # Every message, field, enum, value, and procedure states its meaning,
+    # which is also the help the CLI prints and the description each MCP
+    # tool carries (docs/adrs/010-clients-derived-from-the-contract.md).
+    - COMMENTS
+# The API is public, so a change that breaks it must be deliberate. FILE is
+# buf's strictest set: it covers the binary wire and generated code alike,
+# and the JSON wire's field and enum names too.
+breaking:
+  use:
+    - FILE

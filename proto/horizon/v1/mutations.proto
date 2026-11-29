@@ -1,0 +1,755 @@
+// The horizon.v1 mutation vocabulary. Every standalone mutation procedure
+// and ApplyChangeSet use the same messages and the same domain handlers, so
+// they cannot diverge in validation, history, or authorization
+// (docs/api.md §2, §4).
+//
+// Revisions. A mutation of an existing mutable resource carries the
+// revision the caller read as expected_revision; a stale one fails with
+// revision_conflict and changes nothing. Within one ChangeSet, every
+// expected revision of a resource names its committed revision before the
+// ChangeSet, and the ChangeSet writes at most one new revision of it. A
+// resource created in the same ChangeSet has no committed revision, so a
+// mutation that names it by alias gives expected_revision 0.
+//
+// Aliases. A creation may declare an alias: a request-local name, unique
+// within the request, that is not ULID-shaped. Any ID field of any mutation
+// in the same ChangeSet may name a declared alias in place of an ID,
+// before or after the declaring mutation. The response maps each alias to
+// the ID assigned. Aliases never outlive the request.
+//
+// Masks. An update carries a patch, an update_mask, and a clear_mask, each
+// mask in paths relative to the patch message ("title",
+// "outcome.target_date"). Paths in update_mask take the patch's value,
+// including an explicit empty string, zero, or false; paths in clear_mask
+// lose their optional value; anything else is unchanged. The masks may not
+// overlap, and a required field may not be cleared. A repeated field in
+// update_mask is replaced whole.
+
+syntax = "proto3";
+
+package horizon.v1;
+
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "horizon/v1/options.proto";
+import "horizon/v1/resources.proto";
+
+option go_package = "github.com/steading-ai/horizon/gen/horizon/v1;horizonv1";
+
+// SiblingPosition is where a resource goes among its siblings. The server
+// validates the anchor and assigns the rank; clients never invent ranks.
+message SiblingPosition {
+  // position is the relative placement.
+  oneof position {
+    // before_id places the resource immediately before this sibling.
+    string before_id = 1;
+    // after_id places the resource immediately after this sibling.
+    string after_id = 2;
+    // end places the resource after every sibling.
+    Unit end = 3;
+  }
+}
+
+// CreateAreaMutation creates an area. It is appended after its siblings
+// unless a position says otherwise.
+message CreateAreaMutation {
+  // alias is an optional request-local name for the new area.
+  string alias = 1;
+  // name is the area's name. Required.
+  string name = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // description explains the area.
+  string description = 3;
+  // parent_id is the parent area; absent for a root area.
+  optional string parent_id = 4;
+  // position is where the area goes among its siblings; the end by
+  // default.
+  SiblingPosition position = 5;
+  // external_keys are namespaced keys for the new area.
+  repeated ExternalKey external_keys = 6;
+}
+
+// AreaPatch holds an area's editable descriptive fields.
+message AreaPatch {
+  // name is the area's name; it cannot be cleared.
+  string name = 1;
+  // description explains the area.
+  string description = 2;
+}
+
+// UpdateAreaMutation edits an area's name or description. Parentage and
+// order change only through MoveArea and ReorderArea.
+message UpdateAreaMutation {
+  // area_id is the area to edit. Required.
+  string area_id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // expected_revision is the area's revision as last read, or 0 for one
+  // created by alias in the same ChangeSet.
+  int64 expected_revision = 2;
+  // patch holds the new values. Required.
+  AreaPatch patch = 3 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // update_mask names the patch fields to assign.
+  google.protobuf.FieldMask update_mask = 4;
+  // clear_mask names the patch fields to clear.
+  google.protobuf.FieldMask clear_mask = 5;
+}
+
+// MoveAreaMutation moves an area under a new parent, or to the root. The cycle
+// check is transactional, and an area-scoped placement the move would
+// strand fails the move unless the same ChangeSet resolves it.
+message MoveAreaMutation {
+  // area_id is the area to move. Required.
+  string area_id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // expected_revision is the area's revision as last read, or 0 for one
+  // created by alias in the same ChangeSet.
+  int64 expected_revision = 2;
+  // destination is the new parent.
+  oneof destination {
+    // parent_id makes the area a child of this area.
+    string parent_id = 3;
+    // root makes the area a root area.
+    Unit root = 4;
+  }
+  // position is where the area goes among its new siblings; the end by
+  // default.
+  SiblingPosition position = 5;
+}
+
+// ReorderAreaMutation moves an area among its current siblings. It changes
+// presentation order only.
+message ReorderAreaMutation {
+  // area_id is the area to reorder. Required.
+  string area_id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // expected_revision is the area's revision as last read, or 0 for one
+  // created by alias in the same ChangeSet.
+  int64 expected_revision = 2;
+  // position is where the area goes. Required.
+  SiblingPosition position = 3 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+}
+
+// ArchiveAreaMutation hides an area from default navigation. It archives
+// neither its children nor its records.
+message ArchiveAreaMutation {
+  // area_id is the area to archive. Required.
+  string area_id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // expected_revision is the area's revision as last read, or 0 for one
+  // created by alias in the same ChangeSet.
+  int64 expected_revision = 2;
+}
+
+// RestoreAreaMutation reverses ArchiveAreaMutation.
+message RestoreAreaMutation {
+  // area_id is the area to restore. Required.
+  string area_id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // expected_revision is the area's revision as last read, or 0 for one
+  // created by alias in the same ChangeSet.
+  int64 expected_revision = 2;
+}
+
+// CreateRecordMutation creates a record of the kind its payload names.
+// Only the title and the kind's minimum content are required; every
+// effective default is returned. An initial state other than the default
+// must satisfy that state's guards.
+message CreateRecordMutation {
+  // alias is an optional request-local name for the new record.
+  string alias = 1;
+  // record is the new record. Required. Output-only fields are ignored;
+  // area_ids, tags, provenance, and external_keys may be set.
+  Record record = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+}
+
+// InterestPatch holds an interest's editable typed fields.
+message InterestPatch {
+  // focus adds detail to the title and body.
+  string focus = 1;
+}
+
+// InquiryPatch holds an inquiry's editable typed fields.
+message InquiryPatch {
+  // question is the main question; it cannot be cleared.
+  string question = 1;
+  // open_questions replaces the subsidiary questions. An ID that appeared
+  // in an earlier revision keeps its meaning.
+  repeated OpenQuestion open_questions = 2;
+}
+
+// OutcomePatch holds an outcome's editable typed fields. A mode change that
+// would leave an achieved outcome in maintain mode needs a compatible
+// transition in the same ChangeSet.
+message OutcomePatch {
+  // mode is achieve or maintain.
+  OutcomeMode mode = 1;
+  // scale is the presentation label.
+  OutcomeScale scale = 2;
+  // desired_condition is the desired condition; it cannot be cleared.
+  string desired_condition = 3;
+  // criteria replaces the success criteria. A criterion that changes what
+  // it measures takes a new ID; earlier revisions keep the old one.
+  repeated Criterion criteria = 4;
+  // target_date is a calendar date, YYYY-MM-DD.
+  string target_date = 5;
+  // review_condition says when to reconsider.
+  string review_condition = 6;
+}
+
+// StrategyPatch holds a strategy's editable typed fields.
+message StrategyPatch {
+  // approach is the approach; it cannot be cleared.
+  string approach = 1;
+  // assumptions replaces the assumptions.
+  repeated Assumption assumptions = 2;
+  // review_conditions replaces the review conditions.
+  repeated string review_conditions = 3;
+}
+
+// CommitmentPatch holds a commitment's editable typed fields. Revising the
+// target, scope, or allocations of an active or paused commitment requires
+// authority_basis in the same update, which is revalidated; the earlier
+// basis stays in history.
+message CommitmentPatch {
+  // target_id retargets the commitment; it cannot be cleared.
+  string target_id = 1;
+  // scope says what the investment covers; it cannot be cleared.
+  string scope = 2;
+  // owner is the responsible actor.
+  Actor owner = 3;
+  // decision_maker is the deciding actor.
+  Actor decision_maker = 4;
+  // authority_basis is the basis for the revised investment.
+  AuthorityBasis authority_basis = 5;
+  // allocations replaces the allocations. An allocation given with its
+  // existing ID is revised in place and keeps its external keys; one
+  // without an ID is new; one left out is removed.
+  repeated Allocation allocations = 6;
+  // period is the period the investment applies to.
+  Period period = 7;
+  // review_condition says when to reconsider.
+  string review_condition = 8;
+}
+
+// RecordPatch holds a record's editable fields. Kind, lifecycle state,
+// area membership, and archive status are not here: they change through
+// TransitionRecord, SetRecordAreas, ArchiveRecord, and RestoreRecord.
+message RecordPatch {
+  // title is the record's title; it cannot be cleared.
+  string title = 1;
+  // body is the record's body.
+  string body = 2;
+  // tags replaces the record's tags.
+  repeated string tags = 3;
+  // provenance replaces the record's provenance.
+  Provenance provenance = 4;
+  // payload holds typed fields of the record's own kind.
+  oneof payload {
+    // interest holds interest fields.
+    InterestPatch interest = 5;
+    // inquiry holds inquiry fields.
+    InquiryPatch inquiry = 6;
+    // outcome holds outcome fields.
+    OutcomePatch outcome = 7;
+    // strategy holds strategy fields.
+    StrategyPatch strategy = 8;
+    // commitment holds commitment fields.
+    CommitmentPatch commitment = 9;
+  }
+}
+
+// UpdateRecordMutation edits a record's content.
+message UpdateRecordMutation {
+  // record_id is the record to edit. Required.
+  string record_id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // expected_revision is the record's revision as last read, or 0 for one
+  // created by alias in the same ChangeSet.
+  int64 expected_revision = 2;
+  // patch holds the new values. Required.
+  RecordPatch patch = 3 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // update_mask names the patch fields to assign.
+  google.protobuf.FieldMask update_mask = 4;
+  // clear_mask names the patch fields to clear.
+  google.protobuf.FieldMask clear_mask = 5;
+}
+
+// TransitionRecordMutation moves a record to another lifecycle state, as
+// docs/domain-model.md §5 permits. It cascades to nothing. Reopening and
+// reconsidering are transitions like any other, never automatic.
+message TransitionRecordMutation {
+  // record_id is the record to transition. Required.
+  string record_id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // expected_revision is the record's revision as last read, or 0 for one
+  // created by alias in the same ChangeSet.
+  int64 expected_revision = 2;
+  // to is the new state, in the enum of the record's kind. Required.
+  RecordState to = 3 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // reason optionally says why.
+  string reason = 4;
+  // authority_basis is the basis for activating or resuming a commitment.
+  // Given, it replaces the record's basis, whose earlier value stays in
+  // history; absent, the record's own basis must satisfy the guard.
+  AuthorityBasis authority_basis = 5;
+  // decision_maker is who decided the transition of a commitment. Given,
+  // it replaces the record's decision-maker; absent, the record's own must
+  // satisfy the guard.
+  Actor decision_maker = 6;
+}
+
+// ArchiveRecordMutation hides a record from default navigation without
+// changing its state. An archived active commitment still counts as
+// active.
+message ArchiveRecordMutation {
+  // record_id is the record to archive. Required.
+  string record_id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // expected_revision is the record's revision as last read, or 0 for one
+  // created by alias in the same ChangeSet.
+  int64 expected_revision = 2;
+}
+
+// RestoreRecordMutation reverses ArchiveRecordMutation.
+message RestoreRecordMutation {
+  // record_id is the record to restore. Required.
+  string record_id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // expected_revision is the record's revision as last read, or 0 for one
+  // created by alias in the same ChangeSet.
+  int64 expected_revision = 2;
+}
+
+// SetRecordAreasMutation replaces a record's area memberships. An
+// area-scoped placement the change would strand fails it unless the same
+// ChangeSet rehomes or removes the placement.
+message SetRecordAreasMutation {
+  // record_id is the record to reorganize. Required.
+  string record_id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // expected_revision is the record's revision as last read, or 0 for one
+  // created by alias in the same ChangeSet.
+  int64 expected_revision = 2;
+  // area_ids are the record's new areas; empty leaves it unassigned.
+  repeated string area_ids = 3;
+}
+
+// AdoptPossibilityMutation adopts a possibility as one or more inquiries,
+// outcomes, or strategies, which may be created in the same ChangeSet. The
+// possibility keeps its identity; no commitment or work is created.
+message AdoptPossibilityMutation {
+  // possibility_id is the possibility to adopt. Required.
+  string possibility_id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // expected_revision is the possibility's revision as last read, or 0 for one
+  // created by alias in the same ChangeSet.
+  int64 expected_revision = 2;
+  // target_ids are the records the possibility becomes; at least one. They
+  // are added to any earlier adoption targets, which are kept.
+  repeated string target_ids = 3;
+  // reason optionally says why.
+  string reason = 4;
+}
+
+// CreateReferenceMutation records an external source. Nothing is fetched.
+message CreateReferenceMutation {
+  // alias is an optional request-local name for the new reference.
+  string alias = 1;
+  // reference is the new reference. Output-only fields are ignored. Required.
+  Reference reference = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+}
+
+// ReferencePatch holds a reference's editable descriptive fields. Its uri
+// and locator are its identity and never change.
+message ReferencePatch {
+  // label is the human-readable name.
+  string label = 1;
+  // type_hint suggests what the source is.
+  string type_hint = 2;
+  // excerpt is a bounded quotation.
+  string excerpt = 3;
+  // source_time is when the source was produced.
+  google.protobuf.Timestamp source_time = 4;
+  // pinned_version pins the source.
+  string pinned_version = 5;
+  // provenance replaces the reference's provenance.
+  Provenance provenance = 6;
+}
+
+// UpdateReferenceMutation edits a reference's descriptive fields. Earlier
+// source associations keep the revision they cited.
+message UpdateReferenceMutation {
+  // reference_id is the reference to edit. Required.
+  string reference_id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // expected_revision is the reference's revision as last read, or 0 for one
+  // created by alias in the same ChangeSet.
+  int64 expected_revision = 2;
+  // patch holds the new values. Required.
+  ReferencePatch patch = 3 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // update_mask names the patch fields to assign.
+  google.protobuf.FieldMask update_mask = 4;
+  // clear_mask names the patch fields to clear.
+  google.protobuf.FieldMask clear_mask = 5;
+}
+
+// ArchiveReferenceMutation hides a reference from default lists. Citations
+// of it remain readable.
+message ArchiveReferenceMutation {
+  // reference_id is the reference to archive. Required.
+  string reference_id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // expected_revision is the reference's revision as last read, or 0 for one
+  // created by alias in the same ChangeSet.
+  int64 expected_revision = 2;
+}
+
+// RestoreReferenceMutation reverses ArchiveReferenceMutation.
+message RestoreReferenceMutation {
+  // reference_id is the reference to restore. Required.
+  string reference_id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // expected_revision is the reference's revision as last read, or 0 for one
+  // created by alias in the same ChangeSet.
+  int64 expected_revision = 2;
+}
+
+// CreateRelationMutation connects two resources. A duplicate of an active
+// relation fails with duplicate_relation naming it; one matching only a
+// removed relation creates a new relation with a new ID.
+message CreateRelationMutation {
+  // alias is an optional request-local name for the new relation.
+  string alias = 1;
+  // relation is the new relation: kind, source, target, rationale,
+  // provenance, and external keys. Required.
+  Relation relation = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+}
+
+// RelationPatch holds a relation's editable fields. Kind and endpoints are
+// immutable.
+message RelationPatch {
+  // rationale says why the relation holds.
+  string rationale = 1;
+  // provenance replaces the relation's provenance.
+  Provenance provenance = 2;
+}
+
+// UpdateRelationMutation edits a relation's rationale or provenance.
+message UpdateRelationMutation {
+  // relation_id is the relation to edit. Required.
+  string relation_id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // expected_revision is the relation's revision as last read, or 0 for one
+  // created by alias in the same ChangeSet.
+  int64 expected_revision = 2;
+  // patch holds the new values. Required.
+  RelationPatch patch = 3 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // update_mask names the patch fields to assign.
+  google.protobuf.FieldMask update_mask = 4;
+  // clear_mask names the patch fields to clear.
+  google.protobuf.FieldMask clear_mask = 5;
+}
+
+// RemoveRelationMutation retracts a relation. It stays readable by ID and
+// in history, and nothing cascades.
+message RemoveRelationMutation {
+  // relation_id is the relation to retract. Required.
+  string relation_id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // expected_revision is the relation's revision as last read, or 0 for one
+  // created by alias in the same ChangeSet.
+  int64 expected_revision = 2;
+  // reason optionally says why.
+  string reason = 3;
+}
+
+// ContributionDraft is the content of a new or replacement contribution.
+message ContributionDraft {
+  // kind is what the contribution adds. Required.
+  ContributionKind kind = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // body is the contribution's content. Required.
+  string body = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // provenance is the attribution and sources.
+  Provenance provenance = 3;
+  // tags are caller-defined labels such as mode:explore.
+  repeated string tags = 4;
+  // external_keys are namespaced keys for the new contribution.
+  repeated ExternalKey external_keys = 5;
+}
+
+// AddContributionMutation appends a contribution to a record. It does not
+// conflict with an unrelated edit of the record unless the caller asks it
+// to, by giving expected_record_revision.
+message AddContributionMutation {
+  // alias is an optional request-local name for the new contribution.
+  string alias = 1;
+  // record_id is the primary record. Required.
+  string record_id = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // expected_record_revision, when given, requires the record to be at
+  // this revision.
+  optional int64 expected_record_revision = 3;
+  // contribution is the content. Required.
+  ContributionDraft contribution = 4 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+}
+
+// SupersedeContributionMutation replaces a contribution with a corrected
+// one on the same record. The original stays inspectable.
+message SupersedeContributionMutation {
+  // alias is an optional request-local name for the replacement.
+  string alias = 1;
+  // contribution_id is the contribution replaced. It must not already
+  // have a replacement.
+  string contribution_id = 2;
+  // replacement is the corrected content. Required.
+  ContributionDraft replacement = 3 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // reason optionally says why.
+  string reason = 4;
+}
+
+// DecisionDraft is the content of a new or replacement decision.
+message DecisionDraft {
+  // choice is what was chosen. Required.
+  string choice = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // rationale is why.
+  string rationale = 2;
+  // affected_record_ids are the records the decision affects; at least
+  // one.
+  repeated string affected_record_ids = 3;
+  // decision_maker is the actor the decision is attributed to.
+  Actor decision_maker = 4;
+  // provenance is the origin and the source basis.
+  Provenance provenance = 5;
+  // decided_at is when the decision was made, if known.
+  google.protobuf.Timestamp decided_at = 6;
+  // external_keys are namespaced keys for the new decision.
+  repeated ExternalKey external_keys = 7;
+}
+
+// RecordDecisionMutation records an attributable choice. It is a record of
+// the choice, not a required container for edits, and asks no one for
+// approval.
+message RecordDecisionMutation {
+  // alias is an optional request-local name for the new decision.
+  string alias = 1;
+  // decision is the content. Required.
+  DecisionDraft decision = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+}
+
+// SupersedeDecisionMutation records a decision that replaces an earlier
+// one, which stays inspectable.
+message SupersedeDecisionMutation {
+  // alias is an optional request-local name for the replacement.
+  string alias = 1;
+  // decision_id is the decision replaced. It must not already have a
+  // replacement.
+  string decision_id = 2;
+  // replacement is the new decision. Required.
+  DecisionDraft replacement = 3 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // reason optionally says why.
+  string reason = 4;
+}
+
+// AssessmentDraft is the content of a new or replacement assessment.
+message AssessmentDraft {
+  // outcome_revision is the outcome revision assessed; the current one when
+  // absent. A historical revision is legitimate evidence, not a conflict.
+  optional int64 outcome_revision = 1;
+  // as_of is the time the judgment describes. Required.
+  google.protobuf.Timestamp as_of = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // judgment is the caller's explicit judgment. Required.
+  AssessmentJudgment judgment = 3 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // observations are the evidence.
+  repeated Observation observations = 4;
+  // provenance is the attribution and the evidence references.
+  Provenance provenance = 5;
+  // external_keys are namespaced keys for the new assessment.
+  repeated ExternalKey external_keys = 6;
+}
+
+// RecordAssessmentMutation records an assessment of an outcome. It changes
+// no state.
+message RecordAssessmentMutation {
+  // alias is an optional request-local name for the new assessment.
+  string alias = 1;
+  // outcome_id is the outcome assessed. Required.
+  string outcome_id = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // assessment is the content. Required.
+  AssessmentDraft assessment = 3 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+}
+
+// SupersedeAssessmentMutation replaces an assessment with a corrected one
+// of the same outcome. The original stays inspectable.
+message SupersedeAssessmentMutation {
+  // alias is an optional request-local name for the replacement.
+  string alias = 1;
+  // assessment_id is the assessment replaced. It must not already have a
+  // replacement.
+  string assessment_id = 2;
+  // replacement is the corrected content. Required.
+  AssessmentDraft replacement = 3 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // reason optionally says why.
+  string reason = 4;
+}
+
+// SetPlanningPlacementMutation creates or edits the one placement of a
+// subject in a scope. It never silently overwrites: it carries the
+// existing placement's revision, or create_if_absent.
+message SetPlanningPlacementMutation {
+  // alias is an optional request-local name for a created placement.
+  string alias = 1;
+  // subject_id is the outcome or strategy placed. Required.
+  string subject_id = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // scope is the roadmap to place it on. Required.
+  PlacementScope scope = 3 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // precondition guards against overwriting a placement the caller has not
+  // seen.
+  oneof precondition {
+    // expected_revision is the existing placement's revision as last read.
+    int64 expected_revision = 4;
+    // create_if_absent creates the placement, and fails with
+    // duplicate_placement if a current one exists. A removed placement does
+    // not count: a new one has a new ID.
+    Unit create_if_absent = 5;
+  }
+  // horizon is the label to show the subject under; absent means
+  // unscheduled.
+  optional string horizon = 6;
+  // pinned keeps the subject prominent.
+  bool pinned = 7;
+  // position is where the subject goes among the scope's placements; its
+  // before_id or after_id is another current placement's ID in the same
+  // scope. Absent, a new placement goes at the end and an existing one
+  // keeps its place.
+  SiblingPosition position = 8;
+  // external_keys are namespaced keys for a created placement.
+  repeated ExternalKey external_keys = 9;
+}
+
+// RemovePlanningPlacementMutation removes a placement. In an area scope,
+// the global placement becomes the fallback again.
+message RemovePlanningPlacementMutation {
+  // placement_id is the placement to remove. Required.
+  string placement_id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // expected_revision is the placement's revision as last read, or 0 for one
+  // created by alias in the same ChangeSet.
+  int64 expected_revision = 2;
+}
+
+// Mutation is one operation of a ChangeSet: exactly one of the standalone
+// mutations.
+message Mutation {
+  // operation is the mutation.
+  oneof operation {
+    // create_area creates an area.
+    CreateAreaMutation create_area = 1;
+    // update_area edits an area.
+    UpdateAreaMutation update_area = 2;
+    // move_area reparents an area.
+    MoveAreaMutation move_area = 3;
+    // reorder_area reorders an area among its siblings.
+    ReorderAreaMutation reorder_area = 4;
+    // archive_area archives an area.
+    ArchiveAreaMutation archive_area = 5;
+    // restore_area restores an area.
+    RestoreAreaMutation restore_area = 6;
+    // create_record creates a record.
+    CreateRecordMutation create_record = 7;
+    // update_record edits a record.
+    UpdateRecordMutation update_record = 8;
+    // transition_record changes a record's state.
+    TransitionRecordMutation transition_record = 9;
+    // archive_record archives a record.
+    ArchiveRecordMutation archive_record = 10;
+    // restore_record restores a record.
+    RestoreRecordMutation restore_record = 11;
+    // set_record_areas replaces a record's areas.
+    SetRecordAreasMutation set_record_areas = 12;
+    // adopt_possibility adopts a possibility.
+    AdoptPossibilityMutation adopt_possibility = 13;
+    // create_reference records a source.
+    CreateReferenceMutation create_reference = 14;
+    // update_reference edits a source.
+    UpdateReferenceMutation update_reference = 15;
+    // archive_reference archives a source.
+    ArchiveReferenceMutation archive_reference = 16;
+    // restore_reference restores a source.
+    RestoreReferenceMutation restore_reference = 17;
+    // create_relation connects two resources.
+    CreateRelationMutation create_relation = 18;
+    // update_relation edits a relation.
+    UpdateRelationMutation update_relation = 19;
+    // remove_relation retracts a relation.
+    RemoveRelationMutation remove_relation = 20;
+    // add_contribution appends a contribution.
+    AddContributionMutation add_contribution = 21;
+    // supersede_contribution corrects a contribution.
+    SupersedeContributionMutation supersede_contribution = 22;
+    // record_decision records a decision.
+    RecordDecisionMutation record_decision = 23;
+    // supersede_decision replaces a decision.
+    SupersedeDecisionMutation supersede_decision = 24;
+    // record_assessment records an assessment.
+    RecordAssessmentMutation record_assessment = 25;
+    // supersede_assessment corrects an assessment.
+    SupersedeAssessmentMutation supersede_assessment = 26;
+    // set_planning_placement creates or edits a placement.
+    SetPlanningPlacementMutation set_planning_placement = 27;
+    // remove_planning_placement removes a placement.
+    RemovePlanningPlacementMutation remove_planning_placement = 28;
+  }
+}
+
+// AliasMapping maps one request-local alias to the resource created under
+// it.
+message AliasMapping {
+  // alias is the alias the request declared.
+  string alias = 1;
+  // resource is the resource created.
+  ResourceRef resource = 2;
+}
+
+// MutatedResource is one resource a request wrote, or would have written.
+message MutatedResource {
+  // mutation_indexes are the indexes, in the request, of the mutations that
+  // wrote the resource; always 0 for a standalone procedure.
+  repeated int32 mutation_indexes = 1;
+  // resource is the resource's canonical state after the request.
+  Resource resource = 2;
+}
+
+// MutationResult is what every successful mutation returns: the canonical
+// persisted resources, their revisions, and where the change sits in the
+// change log, so a client can continue without rereading.
+message MutationResult {
+  // changed is false when the request made no effective change; then no
+  // ChangeSet was written, changeset_id is empty, and resources hold the
+  // existing revisions.
+  bool changed = 1;
+  // changeset_id is the ChangeSet written.
+  string changeset_id = 2;
+  // cursor is the change cursor after the request: the ChangeSet's
+  // sequence, or the current head when nothing changed.
+  int64 cursor = 3;
+  // resources are every resource the request wrote, in the order the
+  // mutations first wrote them.
+  repeated MutatedResource resources = 4;
+  // aliases map each declared alias to the resource created.
+  repeated AliasMapping aliases = 5;
+  // replayed is true when the request was an exact replay of an earlier
+  // one under the same idempotency key, and this is its original result.
+  bool replayed = 6;
+}
+
+// RevisionPrecondition requires a resource the ChangeSet does not write to
+// be at a revision, such as a record a decision cites.
+message RevisionPrecondition {
+  // resource is the resource.
+  ResourceRef resource = 1;
+  // revision is the revision it must be at.
+  int64 revision = 2;
+}
+
+// ExternalKeyAbsentPrecondition requires no resource of a type to hold an
+// external key.
+message ExternalKeyAbsentPrecondition {
+  // type is the resource type.
+  ResourceType type = 1;
+  // key is the key that must be unused.
+  ExternalKey key = 2;
+}
+
+// Precondition is a fact that must hold for a ChangeSet to apply. A failed
+// one fails the ChangeSet with revision_conflict or duplicate_external_key
+// and writes nothing.
+message Precondition {
+  // condition is the fact.
+  oneof condition {
+    // revision requires a resource to be at a revision.
+    RevisionPrecondition revision = 1;
+    // external_key_absent requires an external key to be unused.
+    ExternalKeyAbsentPrecondition external_key_absent = 2;
+  }
+}

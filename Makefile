@@ -33,7 +33,7 @@ COMPOSE := podman compose
 # Silence podman's "executing external compose provider" banner.
 export PODMAN_COMPOSE_WARNING_LOGS = false
 
-.PHONY: all build version test test-unit test-db lint check-generated generate clean db-up db-down
+.PHONY: all build version test test-unit test-db lint check-generated generate web-deps clean db-up db-down
 
 all: build
 
@@ -69,18 +69,21 @@ lint:
 	hk check --all $(HK_FLAGS) 2>&1
 
 # Generated code is committed, so a consumer needs no proto or SQL toolchain.
-# Proto output is regenerated into a scratch directory and compared against
-# the tree; sqlc compares its own output in place. Either lagging its source
-# fails the build. Each generator runs only once its configuration exists.
-check-generated:
-	@if [ -f buf.gen.yaml ]; then \
-	  tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && \
+# The proto's Go and TypeScript output and the descriptor set
+# internal/protodoc reads are regenerated into a scratch directory and
+# compared against the tree; sqlc compares its own output in place. Either
+# lagging its source fails the build. Specs living beside generated
+# packages are hand-written and excluded from the comparison.
+check-generated: web-deps
+	@tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && \
 	  buf generate -o "$$tmp" && \
-	  if ! diff -r --exclude='*_test.go' "$$tmp/gen" gen; then \
+	  buf build --as-file-descriptor-set -o "$$tmp/descriptors.binpb" && \
+	  if ! diff -r --exclude='*_test.go' "$$tmp/gen" gen || \
+	     ! diff -r "$$tmp/web/src/gen" web/src/gen || \
+	     ! cmp -s "$$tmp/descriptors.binpb" internal/protodoc/descriptors.binpb; then \
 	    echo "lint: generated code is stale relative to proto/; run make generate"; \
 	    exit 1; \
-	  fi; \
-	fi
+	  fi
 	@if [ -f sqlc.yaml ] && ! sqlc diff; then \
 	  echo "lint: generated code is stale relative to internal/store/queries/; run make generate"; \
 	  exit 1; \
@@ -88,10 +91,16 @@ check-generated:
 
 # Code generators. Each is deterministic: running twice leaves the tree
 # unchanged, which check-generated relies on.
-generate:
+generate: web-deps
 	go generate ./...
-	@if [ -f buf.gen.yaml ]; then buf generate; fi
+	@find gen web/src/gen -type f ! -name '*_test.go' -delete 2>/dev/null || true
+	buf generate
+	buf build --as-file-descriptor-set -o internal/protodoc/descriptors.binpb
 	@if [ -f sqlc.yaml ]; then sqlc generate; fi
+
+# The frontend's packages, from its lockfile, including protoc-gen-es.
+web-deps:
+	pnpm --dir web install --frozen-lockfile --silent
 
 clean:
 	rm -f $(BINARY)

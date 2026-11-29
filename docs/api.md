@@ -169,7 +169,7 @@ Client adapters must not turn conflicts into unconditional overwrites. A UI pres
 
 ## 7. CLI as a complete client
 
-The executable is both client and server, consistent with Steading. The command groups are `area`, `record`, `reference`, `relation`, `contribution`, `decision`, `assessment`, `roadmap`, `portfolio`, `context`, `search`, `traverse`, `history`, `changes`, `export`, and `demo`; `serve`, `mcp`, `doctor`, and `admin` handle serving, MCP transport, diagnosis, and operations. Kind-specific aliases may improve ergonomics without changing semantics.
+The executable is both client and server, consistent with Steading. The command groups are `area`, `record`, `reference`, `relation`, `contribution`, `decision`, `assessment`, `roadmap`, `portfolio`, `context`, `search`, `traverse`, `history`, `changes`, `export`, and `demo`, with `capabilities`, `get`, and `lookup` for discovery and exact lookup; `serve`, `mcp`, `doctor`, and `admin` handle serving, MCP transport, diagnosis, and operations. Kind-specific aliases may improve ergonomics without changing semantics.
 
 Every authoring capability is available without direct SQL. The CLI supports `--address`, the stack's configuration precedence and credential conventions, human-readable output, and stable `-o json`. Exit status distinguishes success from failure, and JSON failures include the same structured reason as the API. Exact numeric assignments must be documented before release; agents must not parse decorative terminal text.
 
@@ -180,18 +180,18 @@ horizon context --area AREA_ID --descendants -o json
 horizon record get RECORD_ID -o json
 horizon record create --file outcome.json -o json
 horizon changes apply --file changeset.json -o json
-horizon history --resource RECORD_ID -o json
-horizon export --file horizon-export.jsonl
+horizon history --type record --id RECORD_ID -o json
+horizon export --output horizon-export.jsonl
 horizon mcp --address SERVICE_ADDRESS
 ```
 
-The CLI's own help is the authoritative grammar; examples, documentation, and tests stay aligned with it. Seeding/import uses these public authoring operations with deterministic external keys, not an alternate SQL loader.
+The CLI's own help is the authoritative grammar; examples, documentation, and tests stay aligned with it. Its commands, flags, and help are derived from the contract, each procedure's `horizon.v1.surface` option and comments, so every procedure is reachable from it ([ADR-010](adrs/010-clients-derived-from-the-contract.md)). Seeding/import uses these public authoring operations with deterministic external keys, not an alternate SQL loader.
 
 ## 8. MCP as an agent-oriented adapter
 
 MCP stdio is the baseline through the CLI. A hosted transport can follow the suite's conventions later; the first version has none ([ADR-008](adrs/008-what-the-first-version-leaves-out.md)). The adapter is a Connect-RPC client, even when packaged with the server; it cannot bypass revisions, audit, or permissions.
 
-Tools should expose focused operations with useful descriptions and typed schemas: search, get, context, traverse, roadmap, portfolio, author/update records, transition state, organize areas, contribute, decide, assess, relate, place, inspect history, and apply an atomic ChangeSet. Avoid making an agent repeatedly fetch whole records to discover simple constraints, or requiring a generic tool to invent every payload shape from prose.
+Each procedure is one tool, with an input schema derived from its request message and descriptions from the contract's comments ([ADR-010](adrs/010-clients-derived-from-the-contract.md)). Tools should expose focused operations with useful descriptions and typed schemas: search, get, context, traverse, roadmap, portfolio, author/update records, transition state, organize areas, contribute, decide, assess, relate, place, inspect history, and apply an atomic ChangeSet. Avoid making an agent repeatedly fetch whole records to discover simple constraints, or requiring a generic tool to invent every payload shape from prose.
 
 Each mutation tool describes what it changes, which values remain unchanged, revision requirements, idempotency behavior, and any activation guard. A transition tool does not perform inference about the user's intent. A tool that creates a proposed commitment must not activate it by default. Context tools report truncation, snapshot time, and source provenance.
 

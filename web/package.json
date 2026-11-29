@@ -1,0 +1,12 @@
+{
+  "name": "horizon-web",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "devDependencies": {
+    "@bufbuild/protoc-gen-es": "2.17.0"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "2.17.0"
+  }
+}

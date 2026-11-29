@@ -1,0 +1,1050 @@
+// The horizon.v1 resources: every persisted thing horizon holds, and the
+// shared types they are built from. docs/domain-model.md is the authority on
+// what each field means; docs/api.md on how clients operate on them.
+//
+// Wire conventions (docs/adrs/004-wire-formats-and-error-details.md): JSON
+// uses these proto field names and short lowercase enum names; decimal
+// quantities are strings such as "2000000" or "30.50", never floats; calendar
+// dates are "YYYY-MM-DD" strings; instants are Timestamps. Identifiers are
+// ULIDs and resource URIs are horizon:<instance>/<type>/<id>
+// (docs/adrs/006-identifiers-and-resource-uris.md).
+//
+// Fields marked "Output only." are assigned by the server and ignored when a
+// request carries them.
+
+syntax = "proto3";
+
+package horizon.v1;
+
+import "google/protobuf/timestamp.proto";
+import "horizon/v1/options.proto";
+
+option go_package = "github.com/steading-ai/horizon/gen/horizon/v1;horizonv1";
+
+// ResourceType names every kind of persisted resource, as it appears in a
+// resource URI and a typed reference.
+enum ResourceType {
+  // RESOURCE_TYPE_UNSPECIFIED is the zero value and names nothing.
+  RESOURCE_TYPE_UNSPECIFIED = 0;
+  // RESOURCE_TYPE_AREA is an organizational scope.
+  RESOURCE_TYPE_AREA = 1;
+  // RESOURCE_TYPE_RECORD is one of the six record kinds.
+  RESOURCE_TYPE_RECORD = 2;
+  // RESOURCE_TYPE_REFERENCE is an external source or resource.
+  RESOURCE_TYPE_REFERENCE = 3;
+  // RESOURCE_TYPE_CONTRIBUTION is a finding, observation, question,
+  // reflection, or synthesis attached to a record.
+  RESOURCE_TYPE_CONTRIBUTION = 4;
+  // RESOURCE_TYPE_DECISION is an attributable choice and its rationale.
+  RESOURCE_TYPE_DECISION = 5;
+  // RESOURCE_TYPE_ASSESSMENT is a dated interpretation of outcome evidence.
+  RESOURCE_TYPE_ASSESSMENT = 6;
+  // RESOURCE_TYPE_RELATION is a typed semantic connection.
+  RESOURCE_TYPE_RELATION = 7;
+  // RESOURCE_TYPE_PLACEMENT is a scoped roadmap placement.
+  RESOURCE_TYPE_PLACEMENT = 8;
+  // RESOURCE_TYPE_ALLOCATION is a declared investment within a commitment.
+  RESOURCE_TYPE_ALLOCATION = 9;
+  // RESOURCE_TYPE_CHANGESET is one committed, atomic mutation.
+  RESOURCE_TYPE_CHANGESET = 10;
+}
+
+// RecordKind is a record's immutable kind, derived from its typed payload.
+enum RecordKind {
+  // RECORD_KIND_UNSPECIFIED is the zero value and names no kind.
+  RECORD_KIND_UNSPECIFIED = 0;
+  // RECORD_KIND_INTEREST is an enduring or emerging focus of curiosity.
+  RECORD_KIND_INTEREST = 1;
+  // RECORD_KIND_INQUIRY is a question being investigated.
+  RECORD_KIND_INQUIRY = 2;
+  // RECORD_KIND_POSSIBILITY is something that could be pursued.
+  RECORD_KIND_POSSIBILITY = 3;
+  // RECORD_KIND_OUTCOME is a desired condition to achieve or maintain.
+  RECORD_KIND_OUTCOME = 4;
+  // RECORD_KIND_STRATEGY is an approach to one or more outcomes.
+  RECORD_KIND_STRATEGY = 5;
+  // RECORD_KIND_COMMITMENT is a decision to invest in a target.
+  RECORD_KIND_COMMITMENT = 6;
+}
+
+// InterestState is a person's recorded relationship to an interest. It is
+// never inferred from recent activity.
+enum InterestState {
+  // INTEREST_STATE_UNSPECIFIED is the zero value; on creation it means the
+  // default, active.
+  INTEREST_STATE_UNSPECIFIED = 0;
+  // INTEREST_STATE_ACTIVE is a live interest.
+  INTEREST_STATE_ACTIVE = 1;
+  // INTEREST_STATE_DORMANT is an interest set aside for now.
+  INTEREST_STATE_DORMANT = 2;
+  // INTEREST_STATE_RETIRED is an interest no longer held.
+  INTEREST_STATE_RETIRED = 3;
+}
+
+// InquiryState is where an inquiry's main question stands.
+enum InquiryState {
+  // INQUIRY_STATE_UNSPECIFIED is the zero value; on creation it means the
+  // default, open.
+  INQUIRY_STATE_UNSPECIFIED = 0;
+  // INQUIRY_STATE_OPEN is being investigated.
+  INQUIRY_STATE_OPEN = 1;
+  // INQUIRY_STATE_PAUSED is set aside, to be returned to.
+  INQUIRY_STATE_PAUSED = 2;
+  // INQUIRY_STATE_ANSWERED records a judgment that the main question has
+  // been answered; its open questions may remain unresolved.
+  INQUIRY_STATE_ANSWERED = 3;
+  // INQUIRY_STATE_CLOSED is no longer worth pursuing.
+  INQUIRY_STATE_CLOSED = 4;
+}
+
+// PossibilityState is what has become of a possibility.
+enum PossibilityState {
+  // POSSIBILITY_STATE_UNSPECIFIED is the zero value; on creation it means
+  // the default, open.
+  POSSIBILITY_STATE_UNSPECIFIED = 0;
+  // POSSIBILITY_STATE_OPEN is under consideration.
+  POSSIBILITY_STATE_OPEN = 1;
+  // POSSIBILITY_STATE_SET_ASIDE is kept, but not under consideration now.
+  POSSIBILITY_STATE_SET_ASIDE = 2;
+  // POSSIBILITY_STATE_ADOPTED has adoption targets: the inquiries,
+  // outcomes, or strategies it became. It is not a commitment.
+  POSSIBILITY_STATE_ADOPTED = 3;
+  // POSSIBILITY_STATE_REJECTED was considered and declined.
+  POSSIBILITY_STATE_REJECTED = 4;
+}
+
+// OutcomeState is the recorded state of a desired condition.
+enum OutcomeState {
+  // OUTCOME_STATE_UNSPECIFIED is the zero value; on creation it means the
+  // default, proposed.
+  OUTCOME_STATE_UNSPECIFIED = 0;
+  // OUTCOME_STATE_PROPOSED is desired but not yet pursued.
+  OUTCOME_STATE_PROPOSED = 1;
+  // OUTCOME_STATE_PURSUING is being pursued or, in maintain mode, held.
+  OUTCOME_STATE_PURSUING = 2;
+  // OUTCOME_STATE_PAUSED is set aside, to be returned to.
+  OUTCOME_STATE_PAUSED = 3;
+  // OUTCOME_STATE_ACHIEVED has been brought about. Achieve mode only.
+  OUTCOME_STATE_ACHIEVED = 4;
+  // OUTCOME_STATE_RETIRED is no longer desired.
+  OUTCOME_STATE_RETIRED = 5;
+}
+
+// StrategyState is the recorded preference for an approach. Selecting one
+// allocates nothing and authorizes nothing.
+enum StrategyState {
+  // STRATEGY_STATE_UNSPECIFIED is the zero value; on creation it means the
+  // default, proposed.
+  STRATEGY_STATE_UNSPECIFIED = 0;
+  // STRATEGY_STATE_PROPOSED is an approach under consideration.
+  STRATEGY_STATE_PROPOSED = 1;
+  // STRATEGY_STATE_SELECTED is a preferred approach. Several may be
+  // selected at once.
+  STRATEGY_STATE_SELECTED = 2;
+  // STRATEGY_STATE_SUPERSEDED has a replacement strategy linked to it by a
+  // supersedes relation.
+  STRATEGY_STATE_SUPERSEDED = 3;
+  // STRATEGY_STATE_RETIRED is no longer considered.
+  STRATEGY_STATE_RETIRED = 4;
+}
+
+// CommitmentState is the lifecycle of an investment decision.
+enum CommitmentState {
+  // COMMITMENT_STATE_UNSPECIFIED is the zero value; on creation it means the
+  // default, proposed.
+  COMMITMENT_STATE_UNSPECIFIED = 0;
+  // COMMITMENT_STATE_PROPOSED is a potential investment, not counted as
+  // active.
+  COMMITMENT_STATE_PROPOSED = 1;
+  // COMMITMENT_STATE_ACTIVE is an authorized investment; it requires an
+  // authority basis and a decision-maker.
+  COMMITMENT_STATE_ACTIVE = 2;
+  // COMMITMENT_STATE_PAUSED is an authorized investment on hold.
+  COMMITMENT_STATE_PAUSED = 3;
+  // COMMITMENT_STATE_FULFILLED is complete. Terminal.
+  COMMITMENT_STATE_FULFILLED = 4;
+  // COMMITMENT_STATE_WITHDRAWN was ended without fulfillment. Terminal.
+  COMMITMENT_STATE_WITHDRAWN = 5;
+}
+
+// OutcomeMode says whether an outcome is something to bring about or
+// something to keep true.
+enum OutcomeMode {
+  // OUTCOME_MODE_UNSPECIFIED is the zero value; on creation it means the
+  // default, achieve.
+  OUTCOME_MODE_UNSPECIFIED = 0;
+  // OUTCOME_MODE_ACHIEVE is a condition to bring about, which can be marked
+  // achieved.
+  OUTCOME_MODE_ACHIEVE = 1;
+  // OUTCOME_MODE_MAINTAIN is a standing condition to keep true, assessed
+  // over time and never achieved.
+  OUTCOME_MODE_MAINTAIN = 2;
+}
+
+// OutcomeScale is an optional presentation label. It imposes no hierarchy.
+enum OutcomeScale {
+  // OUTCOME_SCALE_UNSPECIFIED means no scale label.
+  OUTCOME_SCALE_UNSPECIFIED = 0;
+  // OUTCOME_SCALE_AMBITION is a broad, long-range outcome.
+  OUTCOME_SCALE_AMBITION = 1;
+  // OUTCOME_SCALE_GOAL is a concrete outcome.
+  OUTCOME_SCALE_GOAL = 2;
+  // OUTCOME_SCALE_OBJECTIVE is a specific, measurable outcome.
+  OUTCOME_SCALE_OBJECTIVE = 3;
+}
+
+// ComparisonOperator relates a measured value to a criterion's numeric
+// target.
+enum ComparisonOperator {
+  // COMPARISON_OPERATOR_UNSPECIFIED is the zero value and is rejected where
+  // a target is given.
+  COMPARISON_OPERATOR_UNSPECIFIED = 0;
+  // COMPARISON_OPERATOR_LT is strictly less than the target.
+  COMPARISON_OPERATOR_LT = 1;
+  // COMPARISON_OPERATOR_LTE is at most the target.
+  COMPARISON_OPERATOR_LTE = 2;
+  // COMPARISON_OPERATOR_EQ is exactly the target.
+  COMPARISON_OPERATOR_EQ = 3;
+  // COMPARISON_OPERATOR_GTE is at least the target.
+  COMPARISON_OPERATOR_GTE = 4;
+  // COMPARISON_OPERATOR_GT is strictly more than the target.
+  COMPARISON_OPERATOR_GT = 5;
+}
+
+// AllocationIntent says whether an amount is an intended investment or a
+// limit on it.
+enum AllocationIntent {
+  // ALLOCATION_INTENT_UNSPECIFIED is the zero value and is rejected.
+  ALLOCATION_INTENT_UNSPECIFIED = 0;
+  // ALLOCATION_INTENT_TARGET is an amount intended to be invested.
+  ALLOCATION_INTENT_TARGET = 1;
+  // ALLOCATION_INTENT_LIMIT is an amount not to exceed.
+  ALLOCATION_INTENT_LIMIT = 2;
+}
+
+// AuthorityKind is the basis on which a commitment is active.
+enum AuthorityKind {
+  // AUTHORITY_KIND_UNSPECIFIED is the zero value and is rejected.
+  AUTHORITY_KIND_UNSPECIFIED = 0;
+  // AUTHORITY_KIND_DIRECT_DECISION is a decision made by the decision-maker
+  // for this investment.
+  AUTHORITY_KIND_DIRECT_DECISION = 1;
+  // AUTHORITY_KIND_EXISTING_DELEGATION is authority delegated earlier,
+  // which horizon records but cannot verify.
+  AUTHORITY_KIND_EXISTING_DELEGATION = 2;
+}
+
+// ActorKind classifies an asserted actor: someone a statement, decision, or
+// ownership is attributed to.
+enum ActorKind {
+  // ACTOR_KIND_UNSPECIFIED is the zero value and is rejected where an actor
+  // is given.
+  ACTOR_KIND_UNSPECIFIED = 0;
+  // ACTOR_KIND_PERSON is a human.
+  ACTOR_KIND_PERSON = 1;
+  // ACTOR_KIND_AGENT is a model-driven agent.
+  ACTOR_KIND_AGENT = 2;
+  // ACTOR_KIND_UNKNOWN is an actor whose kind is not known.
+  ACTOR_KIND_UNKNOWN = 3;
+}
+
+// PrincipalKind classifies an authenticated writer.
+enum PrincipalKind {
+  // PRINCIPAL_KIND_UNSPECIFIED is the zero value and carries no meaning.
+  PRINCIPAL_KIND_UNSPECIFIED = 0;
+  // PRINCIPAL_KIND_USER is a human.
+  PRINCIPAL_KIND_USER = 1;
+  // PRINCIPAL_KIND_AGENT is a model-driven agent.
+  PRINCIPAL_KIND_AGENT = 2;
+  // PRINCIPAL_KIND_SERVICE is a non-interactive service.
+  PRINCIPAL_KIND_SERVICE = 3;
+}
+
+// ClientKind is the kind of client a request asserts it came from. It is
+// recorded as "via" and never used for authorization.
+enum ClientKind {
+  // CLIENT_KIND_UNSPECIFIED is a client that did not name itself.
+  CLIENT_KIND_UNSPECIFIED = 0;
+  // CLIENT_KIND_UI is the web UI.
+  CLIENT_KIND_UI = 1;
+  // CLIENT_KIND_CLI is the command line.
+  CLIENT_KIND_CLI = 2;
+  // CLIENT_KIND_MCP is the MCP server, on behalf of an agent.
+  CLIENT_KIND_MCP = 3;
+  // CLIENT_KIND_SEED is the demo seed.
+  CLIENT_KIND_SEED = 4;
+}
+
+// ProvenanceOrigin is a caller's assertion about where content came from.
+// It is not proof of endorsement.
+enum ProvenanceOrigin {
+  // PROVENANCE_ORIGIN_UNSPECIFIED means the origin is unknown.
+  PROVENANCE_ORIGIN_UNSPECIFIED = 0;
+  // PROVENANCE_ORIGIN_DIRECT_STATEMENT is something the attributed actor
+  // stated.
+  PROVENANCE_ORIGIN_DIRECT_STATEMENT = 1;
+  // PROVENANCE_ORIGIN_AGENT_INTERPRETATION is an agent's reading of a
+  // source.
+  PROVENANCE_ORIGIN_AGENT_INTERPRETATION = 2;
+  // PROVENANCE_ORIGIN_IMPORT came from another system.
+  PROVENANCE_ORIGIN_IMPORT = 3;
+}
+
+// ContributionKind is what a contribution adds to its record.
+enum ContributionKind {
+  // CONTRIBUTION_KIND_UNSPECIFIED is the zero value and is rejected.
+  CONTRIBUTION_KIND_UNSPECIFIED = 0;
+  // CONTRIBUTION_KIND_FINDING is something learned.
+  CONTRIBUTION_KIND_FINDING = 1;
+  // CONTRIBUTION_KIND_OBSERVATION is something noticed or measured,
+  // including recorded external usage.
+  CONTRIBUTION_KIND_OBSERVATION = 2;
+  // CONTRIBUTION_KIND_QUESTION is a question raised.
+  CONTRIBUTION_KIND_QUESTION = 3;
+  // CONTRIBUTION_KIND_REFLECTION is a personal reflection.
+  CONTRIBUTION_KIND_REFLECTION = 4;
+  // CONTRIBUTION_KIND_SYNTHESIS is an attributed interpretation of other
+  // material; it never replaces its sources.
+  CONTRIBUTION_KIND_SYNTHESIS = 5;
+}
+
+// AssessmentJudgment is a caller's judgment of whether an outcome's
+// condition held as of a time. Unknown is a judgment; no assessment at all
+// is different from either unknown or not met.
+enum AssessmentJudgment {
+  // ASSESSMENT_JUDGMENT_UNSPECIFIED is the zero value and is rejected.
+  ASSESSMENT_JUDGMENT_UNSPECIFIED = 0;
+  // ASSESSMENT_JUDGMENT_UNKNOWN means the evidence does not settle it.
+  ASSESSMENT_JUDGMENT_UNKNOWN = 1;
+  // ASSESSMENT_JUDGMENT_NOT_MET means the condition did not hold.
+  ASSESSMENT_JUDGMENT_NOT_MET = 2;
+  // ASSESSMENT_JUDGMENT_PARTLY_MET means the condition partly held.
+  ASSESSMENT_JUDGMENT_PARTLY_MET = 3;
+  // ASSESSMENT_JUDGMENT_MET means the condition held.
+  ASSESSMENT_JUDGMENT_MET = 4;
+}
+
+// RelationKind is the meaning of a semantic relation. docs/domain-model.md
+// §8 gives each kind's allowed endpoints.
+enum RelationKind {
+  // RELATION_KIND_UNSPECIFIED is the zero value and is rejected.
+  RELATION_KIND_UNSPECIFIED = 0;
+  // RELATION_KIND_RELATES_TO is a symmetric association between records.
+  RELATION_KIND_RELATES_TO = 1;
+  // RELATION_KIND_INFORMS is a source of understanding for a record.
+  RELATION_KIND_INFORMS = 2;
+  // RELATION_KIND_INSPIRES is an origin or stimulus.
+  RELATION_KIND_INSPIRES = 3;
+  // RELATION_KIND_SUPPORTS is supporting material; not proof of truth.
+  RELATION_KIND_SUPPORTS = 4;
+  // RELATION_KIND_CHALLENGES is contradicting or qualifying material.
+  RELATION_KIND_CHALLENGES = 5;
+  // RELATION_KIND_ADVANCES is a strategic contribution to an outcome.
+  RELATION_KIND_ADVANCES = 6;
+  // RELATION_KIND_SUPERSEDES is a newer record of the same kind replacing
+  // an earlier one. Acyclic.
+  RELATION_KIND_SUPERSEDES = 7;
+  // RELATION_KIND_PRECEDES is advisory roadmap sequence between outcomes.
+  // Acyclic, and never a skift blocker.
+  RELATION_KIND_PRECEDES = 8;
+}
+
+// StructuralKind names an association held in a dedicated field rather
+// than as a relation. Structural links can be traversed and listed, but are
+// changed only through their owning resource.
+enum StructuralKind {
+  // STRUCTURAL_KIND_UNSPECIFIED is the zero value and names nothing.
+  STRUCTURAL_KIND_UNSPECIFIED = 0;
+  // STRUCTURAL_KIND_AREA_PARENT links an area to its parent area.
+  STRUCTURAL_KIND_AREA_PARENT = 1;
+  // STRUCTURAL_KIND_AREA_MEMBERSHIP links a record to an area it belongs
+  // to.
+  STRUCTURAL_KIND_AREA_MEMBERSHIP = 2;
+  // STRUCTURAL_KIND_CONTRIBUTION_RECORD links a contribution to its primary
+  // record.
+  STRUCTURAL_KIND_CONTRIBUTION_RECORD = 3;
+  // STRUCTURAL_KIND_DECISION_AFFECTS links a decision to a record it
+  // affects.
+  STRUCTURAL_KIND_DECISION_AFFECTS = 4;
+  // STRUCTURAL_KIND_ASSESSMENT_OUTCOME links an assessment to its outcome.
+  STRUCTURAL_KIND_ASSESSMENT_OUTCOME = 5;
+  // STRUCTURAL_KIND_COMMITMENT_TARGET links a commitment to its target.
+  STRUCTURAL_KIND_COMMITMENT_TARGET = 6;
+  // STRUCTURAL_KIND_ADOPTION_TARGET links a possibility to a record it was
+  // adopted as.
+  STRUCTURAL_KIND_ADOPTION_TARGET = 7;
+  // STRUCTURAL_KIND_SUPERSEDES links a superseding contribution, decision,
+  // or assessment to the one it replaces.
+  STRUCTURAL_KIND_SUPERSEDES = 8;
+  // STRUCTURAL_KIND_SOURCE links a resource to a reference it cites.
+  STRUCTURAL_KIND_SOURCE = 9;
+}
+
+// Unit marks a choice that carries no value, such as the global scope or
+// the end of a list. In JSON it is an empty object, {}.
+message Unit {}
+
+// ResourceRef is a typed reference to one resource by its ID. It never
+// names a resource by title.
+message ResourceRef {
+  // type is the resource's type.
+  ResourceType type = 1;
+  // id is the resource's ULID or, inside a ChangeSet, a declared alias.
+  string id = 2;
+}
+
+// ExternalKey is a namespaced key an importer or agent attaches to find a
+// resource it created before. Unique within the instance, the resource
+// type, and the namespace, and attached permanently.
+message ExternalKey {
+  // namespace groups keys from one source, such as horizon.demo.v1.
+  string namespace = 1;
+  // key is unique within the namespace and resource type.
+  string key = 2;
+}
+
+// Actor is an asserted actor: whom a statement, decision, or ownership is
+// attributed to. horizon stores it as provenance and never verifies it.
+message Actor {
+  // kind is a person, an agent, or unknown.
+  ActorKind kind = 1;
+  // name is how the actor is named, such as a person's name or an agent's
+  // label.
+  string name = 2;
+  // uri optionally identifies the actor elsewhere.
+  string uri = 3;
+}
+
+// Principal is an authenticated writer, taken from the transport and never
+// from a request body.
+message Principal {
+  // id is the principal's ULID.
+  string id = 1;
+  // kind is a user, an agent, or a service.
+  PrincipalKind kind = 2;
+  // display_name is how the principal is shown.
+  string display_name = 3;
+}
+
+// ClientInfo is the client a request asserted it came from, through the
+// horizon-client-kind and horizon-client-label request headers. It is
+// recorded on the ChangeSet as "via" and never used for authorization.
+message ClientInfo {
+  // kind is the asserted client kind.
+  ClientKind kind = 1;
+  // label is an optional asserted label, such as an MCP client's name.
+  string label = 2;
+}
+
+// SourceAssociation cites a Reference as the basis for some content, with
+// the part of it that was used.
+message SourceAssociation {
+  // reference_id is the cited Reference's ID, or an alias inside a
+  // ChangeSet.
+  string reference_id = 1;
+  // reference_revision is the Reference revision current when the
+  // association was recorded. Output only.
+  int64 reference_revision = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // locator identifies the relevant part of the source, such as a line
+  // range or a timestamp within a conversation.
+  string locator = 3;
+  // source_time is when the cited material was said, written, or observed,
+  // as distinct from when it was recorded here.
+  optional google.protobuf.Timestamp source_time = 4;
+}
+
+// Provenance is a caller's assertion about where content came from and
+// whom it is attributed to. It is distinct from the authenticated writer,
+// and a source link alone does not prove an interpretation correct.
+message Provenance {
+  // origin is a direct statement, an agent interpretation, an import, or
+  // unspecified for unknown.
+  ProvenanceOrigin origin = 1;
+  // attributed_to is whose thought or decision the content represents,
+  // when known.
+  Actor attributed_to = 2;
+  // sources are the references the content was taken from.
+  repeated SourceAssociation sources = 3;
+  // explanation says how the content was derived.
+  string explanation = 4;
+}
+
+// ResourceMeta is the server's account of a resource's identity and
+// revision. Output only.
+message ResourceMeta {
+  // uri is the stable resource URI, horizon:<instance>/<type>/<id>.
+  string uri = 1;
+  // revision is the monotonic revision, starting at 1.
+  int64 revision = 2;
+  // created_at is when revision 1 was committed.
+  google.protobuf.Timestamp created_at = 3;
+  // updated_at is when this revision was committed.
+  google.protobuf.Timestamp updated_at = 4;
+  // writer is the authenticated principal that wrote this revision.
+  Principal writer = 5;
+  // changeset_id is the ChangeSet that wrote this revision.
+  string changeset_id = 6;
+}
+
+// Period is an interval of instants: start inclusive, end exclusive. Either
+// boundary may be absent, for an open-ended period; a period with neither
+// is the same as no period at all, which is unspecified. It bounds a stated
+// investment and schedules nothing.
+message Period {
+  // start is the first instant of the period, if bounded.
+  optional google.protobuf.Timestamp start = 1;
+  // end is the first instant after the period, if bounded; later than
+  // start.
+  optional google.protobuf.Timestamp end = 2;
+}
+
+// Area is an enduring domain of attention or responsibility. It organizes
+// records; it is not a tenant or a permission boundary.
+message Area {
+  // id is the area's ULID. Output only.
+  string id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // meta is the area's revision metadata. Output only.
+  ResourceMeta meta = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // name is the area's display name.
+  string name = 3;
+  // description explains the area.
+  string description = 4;
+  // parent_id is the parent area, absent for a root area.
+  optional string parent_id = 5;
+  // rank orders the area among its siblings. Opaque, server-assigned, and
+  // compared as a string. Output only.
+  string rank = 6 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // archived hides the area from default navigation. It does not archive
+  // its children or records.
+  bool archived = 7;
+  // external_keys are the area's namespaced keys.
+  repeated ExternalKey external_keys = 8;
+}
+
+// Interest is the payload of an interest record.
+message Interest {
+  // state is the recorded relationship to the interest.
+  InterestState state = 1;
+  // focus adds detail to the title and body.
+  optional string focus = 2;
+}
+
+// OpenQuestion is a subsidiary question within an inquiry.
+message OpenQuestion {
+  // id is unique within the inquiry's revision: a slug of lowercase letters,
+  // digits, dots, hyphens, and underscores, or a server-assigned ID when
+  // omitted.
+  string id = 1;
+  // question is the question's text.
+  string question = 2;
+  // resolved records a judgment that the question has been answered.
+  bool resolved = 3;
+}
+
+// Inquiry is the payload of an inquiry record.
+message Inquiry {
+  // state is where the main question stands.
+  InquiryState state = 1;
+  // question is the main question. Required.
+  string question = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // open_questions are subsidiary questions with stable local IDs.
+  repeated OpenQuestion open_questions = 3;
+}
+
+// Possibility is the payload of a possibility record.
+message Possibility {
+  // state is what has become of the possibility.
+  PossibilityState state = 1;
+  // adoption_target_ids are the inquiries, outcomes, or strategies the
+  // possibility was adopted as. Given on creation, which then may create the
+  // possibility as adopted, or added by AdoptPossibility; kept when the
+  // possibility is reconsidered.
+  repeated string adoption_target_ids = 2;
+}
+
+// NumericTarget is the quantitative part of a criterion.
+message NumericTarget {
+  // operator relates a measured value to decimal_value.
+  ComparisonOperator operator = 1;
+  // decimal_value is the target as a decimal string.
+  string decimal_value = 2;
+}
+
+// Criterion is one success criterion of an outcome. Qualitative criteria
+// have only a description.
+message Criterion {
+  // id is unique within the outcome's revision and never reused for a
+  // different measure: a slug, or a server-assigned ID when omitted.
+  string id = 1;
+  // description says what the criterion measures or requires.
+  string description = 2;
+  // unit is the unit of the measured value, such as users or hours.
+  string unit = 3;
+  // target is the numeric target, if the criterion is quantitative.
+  NumericTarget target = 4;
+}
+
+// Outcome is the payload of an outcome record: a desired condition.
+message Outcome {
+  // state is the recorded state.
+  OutcomeState state = 1;
+  // mode is achieve or maintain; achieve by default.
+  OutcomeMode mode = 2;
+  // scale is an optional presentation label.
+  OutcomeScale scale = 3;
+  // desired_condition is what should become, or remain, true. Required.
+  string desired_condition = 4 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // criteria are the success criteria, which need not be complete.
+  repeated Criterion criteria = 5;
+  // target_date is a calendar date, YYYY-MM-DD, that implies no scheduler
+  // action.
+  optional string target_date = 6;
+  // review_condition says when the outcome should be reconsidered.
+  optional string review_condition = 7;
+}
+
+// Assumption is one assumption a strategy rests on.
+message Assumption {
+  // id is unique within the strategy's revision: a slug, or a
+  // server-assigned ID when omitted.
+  string id = 1;
+  // statement is the assumption.
+  string statement = 2;
+}
+
+// Strategy is the payload of a strategy record: an approach.
+message Strategy {
+  // state is the recorded preference.
+  StrategyState state = 1;
+  // approach describes the approach. Required.
+  string approach = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // assumptions are what the approach rests on.
+  repeated Assumption assumptions = 3;
+  // review_conditions say when the approach should be reconsidered.
+  repeated string review_conditions = 4;
+}
+
+// AuthorityBasis is the attributable basis for an active investment.
+// horizon checks its structure; it cannot verify a claimed delegation.
+message AuthorityBasis {
+  // kind is a direct decision or an existing delegation.
+  AuthorityKind kind = 1;
+  // explanation says what the authority is.
+  string explanation = 2;
+  // reference_ids are source References for the authority.
+  repeated string reference_ids = 3;
+  // decision_ids are recorded Decisions the authority rests on. At least
+  // one reference or decision is required.
+  repeated string decision_ids = 4;
+}
+
+// Allocation is a declared investment amount or limit, a child of exactly
+// one commitment. A declaration, never a reservation or an enforced limit.
+// It has no revision of its own: it is revised with its commitment, and
+// its history is the commitment's.
+message Allocation {
+  // id is the allocation's ULID, assigned when it is created and stable
+  // when its amount is revised. Give it in a commitment update to revise
+  // the allocation in place; omit it to add a new one.
+  string id = 1;
+  // resource names what is invested, such as agent-compute.
+  string resource = 2;
+  // amount is a finite, nonnegative decimal string. Absent means
+  // unspecified, which is different from "0" and never means unlimited.
+  optional string amount = 3;
+  // unit is the unit of amount, such as tokens, USD, or hours. Unlike units
+  // are never added together.
+  string unit = 4;
+  // intent says whether the amount is a target or a limit.
+  AllocationIntent intent = 5;
+  // period overrides the commitment's period for this allocation.
+  Period period = 6;
+  // external_keys are the allocation's namespaced keys. Like every
+  // external key, they stay attached once given: an update that omits them
+  // keeps them.
+  repeated ExternalKey external_keys = 7;
+  // commitment_id is the commitment the allocation belongs to. Output only.
+  string commitment_id = 8 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+}
+
+// Commitment is the payload of a commitment record: a decision to invest
+// in one target. It grants no access to any other system.
+message Commitment {
+  // state is the lifecycle state.
+  CommitmentState state = 1;
+  // target_id is the one inquiry, possibility, outcome, or strategy
+  // invested in. Required.
+  string target_id = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // scope says what the investment covers. Required.
+  string scope = 3 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // owner is the actor responsible for the investment, if named.
+  Actor owner = 4;
+  // decision_maker is the actor who decided the investment; required while
+  // active or paused.
+  Actor decision_maker = 5;
+  // authority_basis is the basis for the investment; required while active
+  // or paused.
+  AuthorityBasis authority_basis = 6;
+  // allocations are the declared amounts and limits.
+  repeated Allocation allocations = 7;
+  // period is the period the investment applies to, if any.
+  Period period = 8;
+  // review_condition says when the investment should be reconsidered.
+  optional string review_condition = 9;
+}
+
+// Record is the common envelope of the six record kinds, with exactly one
+// typed payload.
+message Record {
+  // id is the record's ULID. Output only.
+  string id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // meta is the record's revision metadata. Output only.
+  ResourceMeta meta = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // kind is derived from the payload and never changes. Output only.
+  RecordKind kind = 3 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // title is the human-readable name. Required and nonempty.
+  string title = 4 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
+  // body is the current account, in Markdown.
+  string body = 5;
+  // area_ids are the areas the record belongs to; possibly none. Set
+  // through SetRecordAreas.
+  repeated string area_ids = 6;
+  // tags are caller-defined labels.
+  repeated string tags = 7;
+  // archived hides the record from default navigation. It is orthogonal to
+  // the lifecycle state: an archived active commitment is still active.
+  bool archived = 8;
+  // provenance is the caller's assertion about the content's origin.
+  Provenance provenance = 9;
+  // external_keys are the record's namespaced keys.
+  repeated ExternalKey external_keys = 10;
+  // summarized is true when the record is a summary: its body, provenance
+  // sources, and long typed fields are left out, not empty. Output only.
+  bool summarized = 17 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // payload is the kind-specific content.
+  oneof payload {
+    // interest is the payload of an interest.
+    Interest interest = 11;
+    // inquiry is the payload of an inquiry.
+    Inquiry inquiry = 12;
+    // possibility is the payload of a possibility.
+    Possibility possibility = 13;
+    // outcome is the payload of an outcome.
+    Outcome outcome = 14;
+    // strategy is the payload of a strategy.
+    Strategy strategy = 15;
+    // commitment is the payload of a commitment.
+    Commitment commitment = 16;
+  }
+}
+
+// RecordState is one lifecycle state of a record, typed by kind.
+message RecordState {
+  // state is the state, in the enum of the record's kind.
+  oneof state {
+    // interest is an interest state.
+    InterestState interest = 1;
+    // inquiry is an inquiry state.
+    InquiryState inquiry = 2;
+    // possibility is a possibility state.
+    PossibilityState possibility = 3;
+    // outcome is an outcome state.
+    OutcomeState outcome = 4;
+    // strategy is a strategy state.
+    StrategyState strategy = 5;
+    // commitment is a commitment state.
+    CommitmentState commitment = 6;
+  }
+}
+
+// Reference is an identifiable external source or resource. Creating one
+// never fetches or executes its target, which may be unavailable.
+message Reference {
+  // id is the reference's ULID. Output only.
+  string id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // meta is the reference's revision metadata. Output only.
+  ResourceMeta meta = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // uri is the opaque external URI. Immutable: correct it by creating a new
+  // reference.
+  string uri = 3;
+  // locator identifies a part of the target. Immutable, like uri.
+  string locator = 4;
+  // label is a human-readable name for the source.
+  string label = 5;
+  // type_hint suggests what the source is, such as conversation or
+  // skift-node.
+  string type_hint = 6;
+  // excerpt is a bounded quotation from the source.
+  string excerpt = 7;
+  // source_time is when the source was said, written, or observed.
+  optional google.protobuf.Timestamp source_time = 8;
+  // pinned_version pins the source, such as a repository revision or a
+  // content digest.
+  string pinned_version = 9;
+  // archived hides the reference from default lists.
+  bool archived = 10;
+  // provenance is the caller's assertion about the reference's origin.
+  Provenance provenance = 11;
+  // external_keys are the reference's namespaced keys.
+  repeated ExternalKey external_keys = 12;
+}
+
+// Contribution is a finding, observation, question, reflection, or
+// synthesis appended to one primary record. It is historical: correct it by
+// superseding it.
+message Contribution {
+  // id is the contribution's ULID. Output only.
+  string id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // meta is the contribution's revision metadata. Output only.
+  ResourceMeta meta = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // record_id is the primary record.
+  string record_id = 3;
+  // kind is what the contribution adds.
+  ContributionKind kind = 4;
+  // body is the contribution's content, in Markdown.
+  string body = 5;
+  // provenance is the caller's attribution and sources.
+  Provenance provenance = 6;
+  // tags are caller-defined labels such as mode:explore; horizon never
+  // infers them.
+  repeated string tags = 7;
+  // supersedes_id is the contribution this one replaces, if any. Output
+  // only; set by SupersedeContribution.
+  string supersedes_id = 8;
+  // superseded_by_id is the contribution that replaced this one, if any.
+  // Output only.
+  string superseded_by_id = 9 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // external_keys are the contribution's namespaced keys.
+  repeated ExternalKey external_keys = 10;
+}
+
+// Decision is an attributable choice and its rationale. It is historical:
+// correct it by superseding it.
+message Decision {
+  // id is the decision's ULID. Output only.
+  string id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // meta is the decision's revision metadata. Output only.
+  ResourceMeta meta = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // choice is what was chosen.
+  string choice = 3;
+  // rationale is why.
+  string rationale = 4;
+  // affected_record_ids are the records the decision affects; at least one.
+  repeated string affected_record_ids = 5;
+  // decision_maker is the actor the decision is attributed to.
+  Actor decision_maker = 6;
+  // provenance is the caller's assertion about origin, and the sources the
+  // decision is based on.
+  Provenance provenance = 7;
+  // decided_at is when the decision was made, if known.
+  optional google.protobuf.Timestamp decided_at = 8;
+  // supersedes_id is the decision this one replaces, if any. Output only;
+  // set by SupersedeDecision.
+  string supersedes_id = 9;
+  // superseded_by_id is the decision that replaced this one, if any.
+  // Output only.
+  string superseded_by_id = 10 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // external_keys are the decision's namespaced keys.
+  repeated ExternalKey external_keys = 11;
+}
+
+// Observation is one piece of evidence within an assessment.
+message Observation {
+  // criterion_id is the criterion observed, resolved against the assessed
+  // outcome revision.
+  string criterion_id = 1;
+  // text describes the observation.
+  string text = 2;
+  // decimal_value is a measured value, if any.
+  optional string decimal_value = 3;
+  // unit is the unit of decimal_value.
+  string unit = 4;
+}
+
+// Assessment is a dated interpretation of evidence about one outcome
+// revision. It changes no state. It is historical: correct it by
+// superseding it.
+message Assessment {
+  // id is the assessment's ULID. Output only.
+  string id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // meta is the assessment's revision metadata. Output only.
+  ResourceMeta meta = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // outcome_id is the outcome assessed.
+  string outcome_id = 3;
+  // outcome_revision is the outcome revision assessed, which may be
+  // historical. Its criteria give the observations their meaning.
+  int64 outcome_revision = 4;
+  // as_of is the time the judgment describes.
+  google.protobuf.Timestamp as_of = 5;
+  // judgment is the caller's explicit judgment.
+  AssessmentJudgment judgment = 6;
+  // observations are the evidence, per criterion where one applies.
+  repeated Observation observations = 7;
+  // provenance is the attribution and the evidence references.
+  Provenance provenance = 8;
+  // supersedes_id is the assessment this one replaces, if any. Output only;
+  // set by SupersedeAssessment.
+  string supersedes_id = 9;
+  // superseded_by_id is the assessment that replaced this one, if any.
+  // Output only.
+  string superseded_by_id = 10 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // external_keys are the assessment's namespaced keys.
+  repeated ExternalKey external_keys = 11;
+}
+
+// Relation is a typed semantic connection between two resources. Its kind
+// and endpoints are immutable; change them by removing it and creating
+// another.
+message Relation {
+  // id is the relation's ULID. Output only.
+  string id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // meta is the relation's revision metadata. Output only.
+  ResourceMeta meta = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // kind is the relation's meaning.
+  RelationKind kind = 3;
+  // source is the relation's source endpoint. For relates_to, the server
+  // stores the canonical unordered pair.
+  ResourceRef source = 4;
+  // target is the relation's target endpoint.
+  ResourceRef target = 5;
+  // rationale says why the relation holds.
+  string rationale = 6;
+  // provenance is the caller's assertion about the relation's origin,
+  // which distinguishes an inferred link from a stated one.
+  Provenance provenance = 7;
+  // removed marks a retracted relation, kept for history. Output only; set
+  // by RemoveRelation.
+  bool removed = 8;
+  // external_keys are the relation's namespaced keys.
+  repeated ExternalKey external_keys = 9;
+}
+
+// PlacementScope is the scope of a planning placement: global, or exactly
+// one area.
+message PlacementScope {
+  // scope is the scope.
+  oneof scope {
+    // global is the global roadmap, which also supplies the fallback for
+    // areas with no override.
+    Unit global = 1;
+    // area_id is one area's roadmap.
+    string area_id = 2;
+  }
+}
+
+// PlanningPlacement arranges one outcome or strategy on one scope's
+// roadmap. Unique by subject and scope. It is organizational intent, not a
+// schedule, an investment, or a lifecycle change.
+message PlanningPlacement {
+  // id is the placement's ULID. Output only.
+  string id = 1 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // meta is the placement's revision metadata. Output only.
+  ResourceMeta meta = 2 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // subject_id is the outcome or strategy placed.
+  string subject_id = 3;
+  // scope is the roadmap the placement belongs to.
+  PlacementScope scope = 4;
+  // horizon is a user-defined label such as Now, Next, or Later; absent
+  // means unscheduled.
+  optional string horizon = 5;
+  // rank orders the placement within its scope. Opaque, server-assigned,
+  // and compared as a string. Output only.
+  string rank = 6 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_OUTPUT_ONLY];
+  // pinned keeps the subject prominent in its scope.
+  bool pinned = 7;
+  // removed marks a removed placement, kept for history. Output only; set
+  // by RemovePlanningPlacement. A later placement of the same subject and
+  // scope is a new placement with a new ID.
+  bool removed = 8;
+  // external_keys are the placement's namespaced keys.
+  repeated ExternalKey external_keys = 9;
+}
+
+// ChangeEntry is one resource revision a ChangeSet wrote.
+message ChangeEntry {
+  // mutation_index is the index, in the request, of the mutation that
+  // wrote the revision; the first one when several did.
+  int32 mutation_index = 1;
+  // mutation is the name of that mutation, such as create_record.
+  string mutation = 2;
+  // resource is the resource written.
+  ResourceRef resource = 3;
+  // revision is the resulting revision.
+  int64 revision = 4;
+}
+
+// ChangeSet is one committed, atomic mutation: every revision it wrote,
+// who wrote it, and why.
+message ChangeSet {
+  // id is the ChangeSet's ULID.
+  string id = 1;
+  // sequence is the ChangeSet's position in commit order, which is the
+  // change cursor.
+  int64 sequence = 2;
+  // committed_at is when the ChangeSet committed.
+  google.protobuf.Timestamp committed_at = 3;
+  // writer is the authenticated principal that wrote it.
+  Principal writer = 4;
+  // client is the client the request asserted it came from.
+  ClientInfo client = 5;
+  // rationale is the request's overall rationale, if any.
+  string rationale = 6;
+  // sources are the request's overall source associations, if any.
+  repeated SourceAssociation sources = 7;
+  // entries are the revisions written, in mutation order.
+  repeated ChangeEntry entries = 8;
+}
+
+// Resource is any one resource, typed.
+message Resource {
+  // resource is the resource.
+  oneof resource {
+    // area is an area.
+    Area area = 1;
+    // record is a record.
+    Record record = 2;
+    // reference is a reference.
+    Reference reference = 3;
+    // contribution is a contribution.
+    Contribution contribution = 4;
+    // decision is a decision.
+    Decision decision = 5;
+    // assessment is an assessment.
+    Assessment assessment = 6;
+    // relation is a relation.
+    Relation relation = 7;
+    // placement is a planning placement.
+    PlanningPlacement placement = 8;
+    // allocation is an allocation; its commitment is returned beside it.
+    Allocation allocation = 9;
+    // changeset is a ChangeSet.
+    ChangeSet changeset = 10;
+  }
+}
+
+// Link is one edge of the graph: a semantic relation or a structural
+// association.
+message Link {
+  // kind is the edge's meaning.
+  oneof kind {
+    // relation is the kind of a semantic relation.
+    RelationKind relation = 1;
+    // structural is the kind of a structural association.
+    StructuralKind structural = 2;
+  }
+  // from is the edge's source.
+  ResourceRef from = 3;
+  // to is the edge's target.
+  ResourceRef to = 4;
+  // relation_id is the relation's ID, for a semantic edge.
+  string relation_id = 5;
+}
+
+// Snapshot identifies the committed state a read was answered from.
+message Snapshot {
+  // watermark is the sequence of the latest ChangeSet the read saw. Every
+  // ChangeSet at or below it is committed.
+  int64 watermark = 1;
+  // observed_at is when the read was answered.
+  google.protobuf.Timestamp observed_at = 2;
+}
