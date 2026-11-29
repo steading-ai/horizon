@@ -36,7 +36,7 @@ func (q *Queries) InsertExternalKey(ctx context.Context, arg InsertExternalKeyPa
 const listExternalKeys = `-- name: ListExternalKeys :many
 SELECT resource_type, namespace, key, resource_id, created_seq FROM external_keys
 WHERE resource_type = $1 AND resource_id = $2 AND created_seq <= $3::bigint
-ORDER BY namespace, key
+ORDER BY namespace COLLATE "C", key COLLATE "C"
 `
 
 type ListExternalKeysParams struct {

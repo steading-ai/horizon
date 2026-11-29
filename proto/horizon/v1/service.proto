@@ -503,6 +503,14 @@ service HorizonService {
         path: "record update"
         args: "mutation.record_id"
       }
+      cli: {
+        path: "commitment allocations"
+        args: "mutation.record_id"
+        fixed: {
+          key: "mutation.update_mask.paths"
+          value: "commitment.allocations"
+        }
+      }
     };
   }
   // TransitionRecord moves a record to another permitted state. Nothing
@@ -513,6 +521,38 @@ service HorizonService {
       cli: {
         path: "record transition"
         args: "mutation.record_id"
+      }
+      cli: {
+        path: "commitment activate"
+        args: "mutation.record_id"
+        fixed: {
+          key: "mutation.to.commitment"
+          value: "active"
+        }
+      }
+      cli: {
+        path: "commitment pause"
+        args: "mutation.record_id"
+        fixed: {
+          key: "mutation.to.commitment"
+          value: "paused"
+        }
+      }
+      cli: {
+        path: "commitment fulfil"
+        args: "mutation.record_id"
+        fixed: {
+          key: "mutation.to.commitment"
+          value: "fulfilled"
+        }
+      }
+      cli: {
+        path: "commitment withdraw"
+        args: "mutation.record_id"
+        fixed: {
+          key: "mutation.to.commitment"
+          value: "withdrawn"
+        }
       }
     };
   }
@@ -1989,7 +2029,8 @@ message AllocationTotal {
   // effective_period is the shared period; absent for the
   // unspecified-period bucket.
   Period effective_period = 5;
-  // amount is the decimal sum of the specified amounts.
+  // amount is the decimal sum of the specified amounts; empty when no
+  // allocation in the bucket specifies one.
   string amount = 6;
   // unspecified_count counts allocations in the bucket with no amount,
   // which add nothing and are never unlimited.

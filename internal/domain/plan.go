@@ -121,6 +121,9 @@ type plan struct {
 	seq, head int64
 
 	aliases map[string]*horizonv1.ResourceRef
+	// allocationKeys are the external keys this ChangeSet gives allocations,
+	// to the allocation each names, since allocations are not staged.
+	allocationKeys map[[2]string]string
 	// links are the source links the commit writes once every version is.
 	links []store.InsertSourceLinkParams
 	// swapped are the relates_to relations stored with their endpoints

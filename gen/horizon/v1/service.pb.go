@@ -7308,7 +7308,8 @@ type AllocationTotal struct {
 	// effective_period is the shared period; absent for the
 	// unspecified-period bucket.
 	EffectivePeriod *Period `protobuf:"bytes,5,opt,name=effective_period,json=effectivePeriod,proto3" json:"effective_period,omitempty"`
-	// amount is the decimal sum of the specified amounts.
+	// amount is the decimal sum of the specified amounts; empty when no
+	// allocation in the bucket specifies one.
 	Amount string `protobuf:"bytes,6,opt,name=amount,proto3" json:"amount,omitempty"`
 	// unspecified_count counts allocations in the bucket with no amount,
 	// which add nothing and are never unlimited.
@@ -9364,7 +9365,7 @@ const file_horizon_v1_service_proto_rawDesc = "" +
 	"\x19CONTEXT_SECTION_SYNTHESES\x10\t\x12\x1e\n" +
 	"\x1aCONTEXT_SECTION_REFERENCES\x10\n" +
 	"\x12\x1b\n" +
-	"\x17CONTEXT_SECTION_CHANGES\x10\v2\x87<\n" +
+	"\x17CONTEXT_SECTION_CHANGES\x10\v2\xa5?\n" +
 	"\x0eHorizonService\x12s\n" +
 	"\x0fGetCapabilities\x12\".horizon.v1.GetCapabilitiesRequest\x1a#.horizon.v1.GetCapabilitiesResponse\"\x17\xea\xe0\x18\x10\n" +
 	"\x0e\n" +
@@ -9525,13 +9526,28 @@ const file_horizon_v1_service_proto_rawDesc = "" +
 	"\farea restore\x12\x10mutation.area_id\x12h\n" +
 	"\fCreateRecord\x12\x1f.horizon.v1.CreateRecordRequest\x1a .horizon.v1.CreateRecordResponse\"\x15\xea\xe0\x18\x11\n" +
 	"\x0f\n" +
-	"\rrecord create\x12|\n" +
-	"\fUpdateRecord\x12\x1f.horizon.v1.UpdateRecordRequest\x1a .horizon.v1.UpdateRecordResponse\")\xea\xe0\x18%\n" +
+	"\rrecord create\x12\xe2\x01\n" +
+	"\fUpdateRecord\x12\x1f.horizon.v1.UpdateRecordRequest\x1a .horizon.v1.UpdateRecordResponse\"\x8e\x01\xea\xe0\x18\x89\x01\n" +
 	"#\n" +
-	"\rrecord update\x12\x12mutation.record_id\x12\x8c\x01\n" +
-	"\x10TransitionRecord\x12#.horizon.v1.TransitionRecordRequest\x1a$.horizon.v1.TransitionRecordResponse\"-\xea\xe0\x18)\n" +
+	"\rrecord update\x12\x12mutation.record_id\n" +
+	"b\n" +
+	"\x16commitment allocations\x12\x12mutation.record_id\"4\n" +
+	"\x1amutation.update_mask.paths\x12\x16commitment.allocations\x12\xc3\x03\n" +
+	"\x10TransitionRecord\x12#.horizon.v1.TransitionRecordRequest\x1a$.horizon.v1.TransitionRecordResponse\"\xe3\x02\xea\xe0\x18\xde\x02\n" +
 	"'\n" +
-	"\x11record transition\x12\x12mutation.record_id\x12\x80\x01\n" +
+	"\x11record transition\x12\x12mutation.record_id\n" +
+	"K\n" +
+	"\x13commitment activate\x12\x12mutation.record_id\" \n" +
+	"\x16mutation.to.commitment\x12\x06active\n" +
+	"H\n" +
+	"\x10commitment pause\x12\x12mutation.record_id\" \n" +
+	"\x16mutation.to.commitment\x12\x06paused\n" +
+	"L\n" +
+	"\x11commitment fulfil\x12\x12mutation.record_id\"#\n" +
+	"\x16mutation.to.commitment\x12\tfulfilled\n" +
+	"N\n" +
+	"\x13commitment withdraw\x12\x12mutation.record_id\"#\n" +
+	"\x16mutation.to.commitment\x12\twithdrawn\x12\x80\x01\n" +
 	"\rArchiveRecord\x12 .horizon.v1.ArchiveRecordRequest\x1a!.horizon.v1.ArchiveRecordResponse\"*\xea\xe0\x18&\n" +
 	"$\n" +
 	"\x0erecord archive\x12\x12mutation.record_id\x12\x80\x01\n" +

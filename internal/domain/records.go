@@ -348,7 +348,16 @@ func loadRecordVersion(ctx context.Context, q *store.Queries, v recordVersion) (
 	if err != nil {
 		return nil, err
 	}
-	return recordFromRows(v, areas, adoptions, decisions, sources, authorities)
+	rec, err := recordFromRows(v, areas, adoptions, decisions, sources, authorities)
+	if err != nil {
+		return nil, err
+	}
+	if c := rec.GetCommitment(); c != nil {
+		if c.Allocations, err = loadAllocations(ctx, q, v.RecordID, v.Revision); err != nil {
+			return nil, err
+		}
+	}
+	return rec, nil
 }
 
 func sourcesOf(ctx context.Context, q *store.Queries, ownerType, ownerID string, revision int64, role string) ([]*horizonv1.SourceAssociation, error) {
@@ -422,6 +431,11 @@ func (recordKind) write(ctx context.Context, p *plan, s *staged) error {
 	if err := p.writeSources(ctx, "record", r.GetId(), revision, "provenance", row.sources); err != nil {
 		return err
 	}
+	if r.GetCommitment() != nil {
+		if err := p.writeAllocations(ctx, s, revision); err != nil {
+			return err
+		}
+	}
 	return p.writeSources(ctx, "record", r.GetId(), revision, "authority", row.authorities)
 }
 
@@ -453,6 +467,9 @@ func (r *reader) recordFromVersion(ctx context.Context, v recordVersion) (*horiz
 	rec, err := loadRecordVersion(ctx, r.q, v)
 	if err != nil {
 		return nil, err
+	}
+	for _, a := range rec.GetCommitment().GetAllocations() {
+		a.CommitmentId = v.RecordID
 	}
 	identity, err := r.q.GetRecord(ctx, v.RecordID)
 	if err != nil {
@@ -587,15 +604,7 @@ func normalizePayload(r *horizonv1.Record, path string) error {
 		if strings.TrimSpace(c.GetScope()) == "" {
 			return invalidField(path+".commitment.scope", "a commitment needs a scope")
 		}
-		if len(c.GetAllocations()) > 0 {
-			return invalidField(path+".commitment.allocations", "allocations are not supported by this server yet")
-		}
-		if c.GetPeriod() != nil && c.GetPeriod().Start == nil && c.GetPeriod().End == nil {
-			c.Period = nil
-		}
-		if per := c.GetPeriod(); per != nil && per.Start != nil && per.End != nil && !per.GetEnd().AsTime().After(per.GetStart().AsTime()) {
-			return invalidField(path+".commitment.period", "a period's end must be later than its start")
-		}
+		return normalizePeriod(&c.Period, path+".commitment.period")
 	default:
 		return invalidField(path+".payload", "a record needs a typed payload: interest, inquiry, possibility, outcome, strategy, or commitment")
 	}
@@ -652,6 +661,11 @@ func createRecord(ctx context.Context, p *plan, msg proto.Message) error {
 	}
 	if err := normalizePayload(r, "record"); err != nil {
 		return err
+	}
+	if c := r.GetCommitment(); c != nil {
+		if err := p.normalizeAllocations(ctx, "", c, nil, "record"); err != nil {
+			return err
+		}
 	}
 	kind := recordKindOf(r)
 	if in.GetKind() != horizonv1.RecordKind_RECORD_KIND_UNSPECIFIED && in.GetKind() != recordKindEnum(kind) {
@@ -846,6 +860,10 @@ func updateRecord(ctx context.Context, p *plan, msg proto.Message) error {
 		return err
 	}
 	kind := recordKindOf(r)
+	var priorAllocations []*horizonv1.Allocation
+	for _, a := range r.GetCommitment().GetAllocations() {
+		priorAllocations = append(priorAllocations, proto.Clone(a).(*horizonv1.Allocation))
+	}
 	fields := map[string]bool{}
 	for name, required := range patchFields[""] {
 		fields[name] = required
@@ -872,6 +890,11 @@ func updateRecord(ctx context.Context, p *plan, msg proto.Message) error {
 	}
 	if err := normalizePayload(r, "patch"); err != nil {
 		return err
+	}
+	if c := r.GetCommitment(); c != nil {
+		if err := p.normalizeAllocations(ctx, r.GetId(), c, priorAllocations, "patch"); err != nil {
+			return err
+		}
 	}
 	if err := p.resolveRecordRefs(r, "patch"); err != nil {
 		return err

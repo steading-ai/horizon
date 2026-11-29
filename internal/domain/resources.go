@@ -81,6 +81,9 @@ func (s *Service) LookupExternalKey(ctx context.Context, req *horizonv1.LookupEx
 	if err != nil {
 		return nil, err
 	}
+	if req.GetType() == allocationType {
+		return s.lookupAllocation(ctx, r, row.ResourceID, head)
+	}
 	target := ref(req.GetType(), row.ResourceID)
 	k, err := kindOf(target)
 	if err != nil {

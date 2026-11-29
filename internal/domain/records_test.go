@@ -151,6 +151,7 @@ var _ = Describe("Record transitions", Label(testsupport.DBLabel), func() {
 	It("permit exactly the docs/domain-model.md §5 table, naming the allowed states on refusal", func(ctx SpecContext) {
 		w := newWorld(ctx)
 		target := w.record(ctx, outcome("Adoption target", "Adopted into"))
+		basis := w.reference(ctx, "https://example.invalid/delegation")
 		for kind, table := range lifecycle {
 			for from, allowed := range table {
 				if kind == "strategy" && from == "superseded" {
@@ -163,7 +164,14 @@ var _ = Describe("Record transitions", Label(testsupport.DBLabel), func() {
 					if kind == "strategy" && to == "superseded" {
 						continue // covered below: it needs a replacement link
 					}
-					r := w.record(ctx, inState(recordOf(kind, target.GetId()), from))
+					rec := recordOf(kind, target.GetId())
+					if kind == "commitment" {
+						// Investing states need a complete authority basis
+						// (horizon#11); the table is about transitions.
+						rec.GetCommitment().AuthorityBasis = &horizonv1.AuthorityBasis{Kind: horizonv1.AuthorityKind_AUTHORITY_KIND_EXISTING_DELEGATION, Explanation: "Delegated", ReferenceIds: []string{basis.GetId()}}
+						rec.GetCommitment().DecisionMaker = &horizonv1.Actor{Name: "Avery Example"}
+					}
+					r := w.record(ctx, inState(rec, from))
 					_, err := w.apply(ctx, transition(r.GetId(), 1, kind, to))
 					if slices.Contains(allowed, to) {
 						Expect(err).NotTo(HaveOccurred(), "%s %s → %s", kind, from, to)

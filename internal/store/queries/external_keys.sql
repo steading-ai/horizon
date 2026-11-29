@@ -10,4 +10,4 @@ WHERE resource_type = $1 AND namespace = $2 AND key = $3 AND created_seq <= sqlc
 -- name: ListExternalKeys :many
 SELECT * FROM external_keys
 WHERE resource_type = $1 AND resource_id = $2 AND created_seq <= sqlc.arg(seq)::bigint
-ORDER BY namespace, key;
+ORDER BY namespace COLLATE "C", key COLLATE "C";

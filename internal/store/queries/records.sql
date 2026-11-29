@@ -138,3 +138,6 @@ WHERE record_id = ANY (sqlc.arg(ids)::text[]) AND is_valid_at(valid_from, valid_
 
 -- name: DecisionExists :one
 SELECT EXISTS (SELECT 1 FROM decisions WHERE id = $1)::boolean AS found;
+
+-- name: GetAllocation :one
+SELECT * FROM allocations WHERE id = $1;

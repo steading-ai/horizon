@@ -42,6 +42,22 @@ func (q *Queries) DecisionExists(ctx context.Context, id string) (bool, error) {
 	return found, err
 }
 
+const getAllocation = `-- name: GetAllocation :one
+SELECT id, commitment_id, commitment_kind, created_seq FROM allocations WHERE id = $1
+`
+
+func (q *Queries) GetAllocation(ctx context.Context, id string) (Allocation, error) {
+	row := q.db.QueryRow(ctx, getAllocation, id)
+	var i Allocation
+	err := row.Scan(
+		&i.ID,
+		&i.CommitmentID,
+		&i.CommitmentKind,
+		&i.CreatedSeq,
+	)
+	return i, err
+}
+
 const getCurrentRecordVersion = `-- name: GetCurrentRecordVersion :one
 SELECT record_id, revision, valid_from, valid_to, kind, title, body, state,
        archived, tags, provenance, payload, outcome_mode, outcome_scale,
