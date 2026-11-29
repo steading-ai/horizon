@@ -66,6 +66,23 @@ var _ = Describe("Lint and package boundaries", func() {
 		))
 	})
 
+	It("The domain may not reach the network", func() {
+		By("given a copy of the tree with a file in internal/domain that imports net/http")
+		dir := checkout()
+		writeFile(dir, "internal/domain/fetch.go",
+			"package domain\n\nimport \"net/http\"\n\n// Fetch would dereference a reference URI.\nvar Fetch = http.Get\n")
+
+		By(`when I run "make lint"`)
+		session := makeIn(dir, "lint")
+
+		By("then it fails naming the file and the network boundary")
+		Expect(session).NotTo(gexec.Exit(0))
+		Expect(string(session.Out.Contents())).To(SatisfyAll(
+			ContainSubstring("internal/domain/fetch.go"),
+			ContainSubstring("no-network-in-domain"),
+		))
+	})
+
 	It("The raw transaction is only for specs", func() {
 		By("given a copy of the tree with a non-test file in internal/domain that calls store.Raw")
 		dir := checkout()

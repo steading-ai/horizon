@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"math"
 	"regexp"
 	"slices"
 	"strings"
@@ -462,7 +461,7 @@ func (r *reader) recordFromVersion(ctx context.Context, v recordVersion) (*horiz
 	if rec.Meta, err = r.meta(ctx, recordType, v.RecordID, identity.CreatedSeq, v.Revision, v.ValidFrom); err != nil {
 		return nil, err
 	}
-	if rec.ExternalKeys, err = r.externalKeys(ctx, recordType, v.RecordID, math.MaxInt64); err != nil {
+	if rec.ExternalKeys, err = r.externalKeys(ctx, recordType, v.RecordID); err != nil {
 		return nil, err
 	}
 	return rec, nil

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -100,9 +101,11 @@ func (r *reader) meta(ctx context.Context, t horizonv1.ResourceType, id string, 
 	}, nil
 }
 
-// externalKeys are the keys a resource holds as of seq.
-func (r *reader) externalKeys(ctx context.Context, t horizonv1.ResourceType, id string, seq int64) ([]*horizonv1.ExternalKey, error) {
-	rows, err := r.q.ListExternalKeys(ctx, store.ListExternalKeysParams{ResourceType: typeName(t), ResourceID: id, Seq: seq})
+// externalKeys are the keys a resource holds. Keys are written with the
+// resource's creation and never change, so every version of it holds the
+// same ones.
+func (r *reader) externalKeys(ctx context.Context, t horizonv1.ResourceType, id string) ([]*horizonv1.ExternalKey, error) {
+	rows, err := r.q.ListExternalKeys(ctx, store.ListExternalKeysParams{ResourceType: typeName(t), ResourceID: id, Seq: math.MaxInt64})
 	if err != nil {
 		return nil, err
 	}

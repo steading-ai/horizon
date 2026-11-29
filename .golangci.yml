@@ -47,6 +47,17 @@ linters:
           deny:
             - pkg: github.com/jackc/pgx/v5
               desc: only internal/store reaches PostgreSQL (docs/architecture.md §3, docs/adrs/007-following-the-wiki-where-skift-differs.md)
+        # A reference URI is opaque. The domain and the store never reach the
+        # network, so nothing they do can dereference one, and an external
+        # outage cannot touch horizon (docs/domain-model.md §7).
+        no-network-in-domain:
+          files:
+            - "**/internal/domain/**"
+            - "**/internal/store/**"
+            - "!$test"
+          deny:
+            - pkg: net
+              desc: the domain and the store never reach the network; a reference URI is never fetched (docs/domain-model.md §7)
     # Specs are Ginkgo. The testing package appears only in the suite
     # bootstrap file that hands control to Ginkgo.
     forbidigo:

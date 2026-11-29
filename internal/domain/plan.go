@@ -120,7 +120,12 @@ type plan struct {
 	// committed one, which the initial state is read at.
 	seq, head int64
 
-	aliases     map[string]*horizonv1.ResourceRef
+	aliases map[string]*horizonv1.ResourceRef
+	// links are the source links the commit writes once every version is.
+	links []store.InsertSourceLinkParams
+	// swapped are the relates_to relations stored with their endpoints
+	// reversed, as their canonical pair, so errors name the caller's sides.
+	swapped     map[string]bool
 	aliasOrder  []string
 	staged      map[resKey]*staged
 	order       []resKey
@@ -444,6 +449,12 @@ func (p *plan) touch(s *staged) {
 	}
 }
 
+// first is the mutation that first touched s, as for its creation: its
+// index and operation name.
+func (s *staged) first() (int, string) {
+	return int(s.indexes[0]), s.names[0]
+}
+
 // last is the latest mutation to touch s, for an error about its final
 // state: its index and operation name.
 func (s *staged) last() (int, string) {
@@ -590,6 +601,13 @@ func (p *plan) referenceRevision(ctx context.Context, id string) (int64, error) 
 		}
 		return s.revision, nil
 	}
+	// A reference a later mutation creates, by an alias the request
+	// declared, exists once the ChangeSet applies, at its first revision.
+	for _, declared := range p.aliases {
+		if declared.GetType() == horizonv1.ResourceType_RESOURCE_TYPE_REFERENCE && declared.GetId() == id {
+			return 1, nil
+		}
+	}
 	rev, err := p.tx.CurrentRefRevision(ctx, id)
 	if errors.Is(err, store.ErrNoRows) {
 		return 0, notFound(ref(horizonv1.ResourceType_RESOURCE_TYPE_REFERENCE, id))
@@ -613,12 +631,12 @@ func (p *plan) writeSources(ctx context.Context, ownerType, ownerID string, revi
 			t := src.GetSourceTime().AsTime()
 			at = &t
 		}
-		if err := p.tx.InsertSourceLink(ctx, store.InsertSourceLinkParams{
+		// The cited reference version may be one this ChangeSet writes
+		// later, so the link waits until every version is written.
+		p.links = append(p.links, store.InsertSourceLinkParams{
 			OwnerType: ownerType, OwnerID: ownerID, OwnerRevision: revision, Role: role, Ordinal: int64(i),
 			RefID: id, RefRevision: rev, Locator: src.GetLocator(), SourceTime: at,
-		}); err != nil {
-			return err
-		}
+		})
 	}
 	return nil
 }
@@ -661,7 +679,15 @@ func (p *plan) commit(ctx context.Context, r ChangeRequest) (*horizonv1.Mutation
 				return nil, atMutation(err, int(s.indexes[0]), s.operation)
 			}
 		}
-		for ordinal, s := range changed {
+		// New versions of existing resources go first, so a version a
+		// ChangeSet closes is closed before any created resource takes its
+		// place: a link removed and added again, in either order, never
+		// holds two active versions at once.
+		writes := slices.Concat(
+			slices.DeleteFunc(slices.Clone(changed), func(s *staged) bool { return s.created }),
+			slices.DeleteFunc(slices.Clone(changed), func(s *staged) bool { return !s.created }),
+		)
+		for _, s := range writes {
 			if err := kinds[s.ref.GetType()].write(ctx, p, s); err != nil {
 				return nil, atMutation(err, int(s.indexes[0]), s.operation)
 			}
@@ -670,6 +696,13 @@ func (p *plan) commit(ctx context.Context, r ChangeRequest) (*horizonv1.Mutation
 					return nil, err
 				}
 			}
+		}
+		for _, link := range p.links {
+			if err := p.tx.InsertSourceLink(ctx, link); err != nil {
+				return nil, err
+			}
+		}
+		for ordinal, s := range changed {
 			if err := p.tx.InsertChangeSetEntry(ctx, store.InsertChangeSetEntryParams{
 				Seq: p.seq, Ordinal: int64(ordinal), MutationIndex: int64(s.indexes[0]), Mutation: s.operation,
 				ResourceType: typeName(s.ref.GetType()), ResourceID: s.ref.GetId(), Revision: s.revision + 1,

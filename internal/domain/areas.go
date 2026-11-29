@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"math"
 	"slices"
 	"strings"
 
@@ -112,7 +111,7 @@ func (r *reader) areaFromVersion(ctx context.Context, v store.AreaVersion) (*hor
 	}
 	// External keys are given at creation and never removed, so every
 	// revision carries all of them.
-	if a.ExternalKeys, err = r.externalKeys(ctx, areaType, v.AreaID, math.MaxInt64); err != nil {
+	if a.ExternalKeys, err = r.externalKeys(ctx, areaType, v.AreaID); err != nil {
 		return nil, err
 	}
 	return a, nil
