@@ -170,7 +170,7 @@ The service, UI, CLI, and MCP run against real persistent data. Every requiremen
 
 The product can represent a serious objective, its criteria, alternative and selected strategies, its resource commitments, and evidence of results. It can also retain an inquiry or possibility with no goal or work attached. It can represent a standing responsibility without converting it into a fake completable task.
 
-Completion is shown by launch instructions, screenshots of the principal views, a concise requirement and scenario coverage report, actual verification results, and the material remaining limitations. Testing should resolve concrete correctness risks and required repository gates; it need not mirror every line of implementation.
+Completion is shown by launch instructions, screenshots of the principal views, a concise requirement and scenario coverage report, actual verification results, and the material remaining limitations. The repository also carries an operator guide with exact commands for setup, migration, server startup, CLI access, MCP stdio registration, demo seeding, checks, export, snapshot, and restore, and an agent guide that describes workflows and how to discover tools without naming MCP tools as a stable API. Testing should resolve concrete correctness risks and required repository gates; it need not mirror every line of implementation.
 
 ## What the real-use trial should teach
 
