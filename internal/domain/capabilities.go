@@ -65,5 +65,8 @@ func (s *Service) Capabilities(ctx context.Context) (*horizonv1.GetCapabilitiesR
 	for i := range ops.Len() {
 		res.Mutations = append(res.Mutations, string(ops.Get(i).Name()))
 	}
+	if res.DemoContent, err = s.store.Queries().HasDemoKeys(ctx); err != nil {
+		return nil, fmt.Errorf("domain: look for demo content: %w", err)
+	}
 	return res, nil
 }

@@ -9,6 +9,19 @@ import (
 	"context"
 )
 
+const hasDemoKeys = `-- name: HasDemoKeys :one
+SELECT EXISTS (SELECT 1 FROM external_keys WHERE namespace LIKE 'horizon.demo.%') AS present
+`
+
+// HasDemoKeys reports whether any resource carries a key in a demo
+// namespace (docs/adrs/009-demo-data-through-the-public-api.md).
+func (q *Queries) HasDemoKeys(ctx context.Context) (bool, error) {
+	row := q.db.QueryRow(ctx, hasDemoKeys)
+	var present bool
+	err := row.Scan(&present)
+	return present, err
+}
+
 const insertExternalKey = `-- name: InsertExternalKey :exec
 INSERT INTO external_keys (resource_type, namespace, key, resource_id, created_seq)
 VALUES ($1, $2, $3, $4, $5)

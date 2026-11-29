@@ -32,10 +32,16 @@ var _ = Describe("Seeding the demo into an empty instance", Label(testsupport.DB
 		f, err := fixtures.Demo()
 		Expect(err).NotTo(HaveOccurred())
 		svc := startHorizon(ctx)
+		caps, err := svc.GetCapabilities(ctx, &horizonv1.GetCapabilitiesRequest{})
+		Expect(err).NotTo(HaveOccurred())
+		Expect(caps.GetDemoContent()).To(BeFalse(), "an empty instance holds no demo content")
 		sum, err := fixtures.Seed(ctx, f, svc)
 		Expect(err).NotTo(HaveOccurred())
 		Expect(sum.Diverged).To(BeEmpty())
 		Expect(sum.AlreadyPresent).To(BeEmpty())
+		caps, err = svc.GetCapabilities(ctx, &horizonv1.GetCapabilitiesRequest{})
+		Expect(err).NotTo(HaveOccurred())
+		Expect(caps.GetDemoContent()).To(BeTrue(), "a seeded instance says it holds demo content")
 		b := f.ExpectedBaseline
 
 		By("the unique records")

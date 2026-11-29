@@ -49,10 +49,11 @@ internal/
   surface/         the runtime the generated CLI and MCP surface calls
   protodoc/        the contract's comments for specs, from a committed descriptor set
   testsupport/     the PostgreSQL harness for specs
-web/               the React application, built into the binary
+web/               the React application, built into the binary; web/e2e/ holds its Playwright specs
 fixtures/          the fictional demo seed and the example conversation
 docs/              the design and the guides; docs/adrs/ holds the decisions
 tests/acceptance/  end-to-end scenarios against the built binary
+tests/browser/     runs web/e2e in its container against a real server, for make test-web
 ```
 
 ## How to work here
@@ -62,10 +63,11 @@ Tool versions live in `mise.toml` and canonical commands in the `Makefile`. Only
 ```bash
 mise install       # every tool
 make generate      # buf, sqlc, and the schema dump (needs podman); commit the output
-make build         # the binary, ./horizon
+make build         # the binary, ./horizon, with the web UI built into it
 make test          # every spec
 make test-unit     # specs that need no database; DOCKER_HOST points nowhere
 make test-db       # specs labelled db, through testcontainers and podman
+make test-web      # the browser specs: Playwright in a podman container, against a real server
 make lint          # hk check --all
 make db-up         # a local PostgreSQL for interactive work, on DB_PORT from .env
 ```

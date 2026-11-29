@@ -25,6 +25,15 @@ var _ = Describe("A version pinned in two files", func() {
 		Expect(pinnedIn("mise.toml", `(?m)^go = "([^"]+)"$`)).To(Equal(pinnedIn("go.mod", `(?m)^go (\S+)$`)))
 	})
 
+	It("is one Playwright: the browser image installs the version the specs import", func() {
+		Expect(pinnedIn("web/e2e/Containerfile", `@playwright/test@(\d+\.\d+\.\d+)`)).To(Equal(pinnedIn("web/package.json", `"@playwright/test": "([^"]+)"`)))
+	})
+
+	It("is one Node: the browser image runs the version mise installs", func() {
+		Expect(pinnedIn("web/e2e/Containerfile", `(?m)^FROM \S+/node:(\d+\.\d+\.\d+)-`)).To(Equal(pinnedIn("mise.toml", `(?m)^node = "([^"]+)"$`)))
+		Expect(pinnedIn("web/e2e/Containerfile", `(?m)^FROM (\S+)$`)).To(MatchRegexp(`@sha256:[0-9a-f]{64}$`), "the image is pinned by digest")
+	})
+
 	It("is one PostgreSQL image: the database specs start the one compose.yaml runs", func() {
 		image := pinnedIn("compose.yaml", `(?m)^\s+image: (\S*/postgres:\S+)$`)
 		Expect(image).To(MatchRegexp(`@sha256:[0-9a-f]{64}$`), "the image is pinned by digest")

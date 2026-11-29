@@ -1,0 +1,5 @@
+# pnpm reads its settings here. Exact versions, and nothing published in
+# the last fourteen days (in minutes), so a compromised release has time to
+# be noticed before it lands here.
+saveExact: true
+minimumReleaseAge: 20160

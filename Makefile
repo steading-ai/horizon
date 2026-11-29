@@ -33,20 +33,28 @@ COMPOSE := podman compose
 # Silence podman's "executing external compose provider" banner.
 export PODMAN_COMPOSE_WARNING_LOGS = false
 
-.PHONY: all build version test test-unit test-db lint check-generated generate web-deps clean db-up db-down
+.PHONY: all build web-build version test test-unit test-db test-web web-unit lint check-generated generate web-deps clean db-up db-down
 
 all: build
 
-build:
+# The binary, with the web UI built and copied into the directory it embeds
+# (docs/adrs/005-web-ui-in-the-binary.md). `go build` alone still compiles,
+# serving a page that says the UI was not built.
+build: web-build
 	go build -trimpath -ldflags "$(LDFLAGS)" -o $(BINARY) ./cmd/horizon
+
+web-build: web-deps
+	pnpm --dir web exec vite build
+	find internal/webui/dist -mindepth 1 ! -name .keep -exec rm -rf {} +
+	cp -R web/dist/. internal/webui/dist/
 
 # The version the next build would carry, as horizon version will report it.
 version:
 	@echo $(VERSION)
 
 # Every spec. Database specs need podman for testcontainers.
-test:
-	$(GINKGO) $(PKGS)
+test: web-unit
+	$(GINKGO) --label-filter='!browser' $(PKGS)
 
 # Specs that run without external services. DOCKER_HOST names a socket
 # nobody listens on, and no shared server is named, so a unit spec that
@@ -55,11 +63,12 @@ test:
 test-unit:
 	env -u HORIZON_TEST_POSTGRES_URL \
 	  DOCKER_HOST=unix:///nonexistent/podman.sock TESTCONTAINERS_RYUK_DISABLED=true \
-	  $(GINKGO) --label-filter='!db' $(PKGS)
+	  $(GINKGO) --label-filter='!db && !browser' $(PKGS)
+	$(MAKE) --no-print-directory web-unit
 
 # Specs that need a real PostgreSQL, labelled "db".
 test-db:
-	$(GINKGO) --label-filter='db' $(PKGS)
+	$(GINKGO) --label-filter='db && !browser' $(PKGS)
 
 # Every check tool is a step in hk.pkl; hk runs them concurrently.
 # HK_FLAGS passes options through, such as --no-fail-fast. hk reports on
@@ -99,6 +108,16 @@ generate: web-deps
 	buf build --as-file-descriptor-set -o internal/protodoc/descriptors.binpb
 	sqlc generate
 	go run ./internal/tools/schemadump internal/store/schema.sql
+
+# The web UI's own unit specs, which need no browser.
+web-unit: web-deps
+	pnpm --dir web exec vitest run
+
+# The browser specs: Playwright, in a pinned container run through podman,
+# against a real server and database (web/e2e). Each run names its own
+# database, ports, and container, so worktrees run them side by side.
+test-web: web-build
+	$(GINKGO) --label-filter='browser' ./tests/browser
 
 # The frontend's packages, from its lockfile, including protoc-gen-es.
 web-deps:

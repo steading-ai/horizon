@@ -42,12 +42,25 @@ func Handler() http.Handler {
 			_, _ = w.Write([]byte(notBuilt))
 		})
 	}
-	files := http.FileServerFS(dist)
+	return serve(dist)
+}
+
+// serve answers from the built application in fsys: a file that exists, a
+// 404 for a missing one, and index.html for any other path, which is a route
+// the application handles itself. A path naming a file, one with an
+// extension, never falls back to index.html, so a missing script or
+// stylesheet fails plainly rather than as HTML.
+func serve(fsys fs.FS) http.Handler {
+	files := http.FileServerFS(fsys)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		name := strings.TrimPrefix(path.Clean(r.URL.Path), "/")
 		if name != "" {
-			if info, err := fs.Stat(dist, name); err == nil && !info.IsDir() {
+			if info, err := fs.Stat(fsys, name); err == nil && !info.IsDir() {
 				files.ServeHTTP(w, r)
+				return
+			}
+			if path.Ext(name) != "" {
+				http.NotFound(w, r)
 				return
 			}
 		}

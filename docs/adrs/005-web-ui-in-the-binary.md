@@ -30,7 +30,7 @@ Chosen option: **React, TypeScript, and Vite, embedded**, because it gives direc
 - **Toolchain.** Node and pnpm are pinned in `mise.toml`, and the lockfile is committed. The app lives in `web/`.
 - **Embedding.** `make build` builds the app and copies its output into the directory the server embeds with `go:embed`, then builds the binary. That directory is ignored by git apart from a placeholder file, so a checkout compiles without Node; a binary built that way serves a page saying the UI was not built, and `horizon doctor` reports absent built assets.
 - **Origin.** By default the binary serves the UI and the API from the same origin. CORS applies only to origins an operator configures.
-- **Tests.** Logic that is not presentation is tested with Vitest. Browser flows run under Playwright against a real server and database, in a pinned Playwright container image run through podman, so no browser is installed on the host and parallel runs do not collide.
+- **Tests.** Logic that is not presentation is tested with Vitest. Browser flows run under Playwright against a real server and database, in a container run through podman, so no browser is installed on the host and parallel runs do not collide. The image is built from the official Node image, pinned by digest, with the Playwright version the specs import, pinned in both places and held together by a spec; Chromium and the system packages it needs are what that Playwright version installs. Building it rather than pulling Microsoft's Playwright image keeps the tests to one registry, which a host's container policy may require.
 
 ### Consequences
 

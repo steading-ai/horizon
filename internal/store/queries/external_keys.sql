@@ -11,3 +11,8 @@ WHERE resource_type = $1 AND namespace = $2 AND key = $3 AND created_seq <= sqlc
 SELECT * FROM external_keys
 WHERE resource_type = $1 AND resource_id = $2 AND created_seq <= sqlc.arg(seq)::bigint
 ORDER BY namespace COLLATE "C", key COLLATE "C";
+
+-- HasDemoKeys reports whether any resource carries a key in a demo
+-- namespace (docs/adrs/009-demo-data-through-the-public-api.md).
+-- name: HasDemoKeys :one
+SELECT EXISTS (SELECT 1 FROM external_keys WHERE namespace LIKE 'horizon.demo.%') AS present;

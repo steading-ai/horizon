@@ -32,6 +32,23 @@ local linters = new Mapping<String, Step> {
             effect = "read"
         }
     }
+    // The web UI: eslint with typescript-eslint's strict type-checked
+    // rules, and the TypeScript compiler, each over all of web/ whenever a
+    // file of it is selected, since a type crosses files.
+    ["web-eslint"] {
+        glob = List("web/src/**", "web/e2e/**", "web/*.ts", "web/*.js", "web/package.json", "web/tsconfig.json")
+        check = new CommandSpec {
+            command = "pnpm --dir web install --frozen-lockfile --silent && pnpm --dir web exec eslint ."
+            effect = "read"
+        }
+    }
+    ["web-typecheck"] {
+        glob = List("web/src/**", "web/e2e/**", "web/*.ts", "web/package.json", "web/tsconfig.json")
+        check = new CommandSpec {
+            command = "pnpm --dir web install --frozen-lockfile --silent && pnpm --dir web exec tsc"
+            effect = "read"
+        }
+    }
     // .rumdl.toml holds the rule: one paragraph per line.
     ["rumdl"] = Builtins.rumdl
     // squawk lints each migration for statements that lock or fail on a

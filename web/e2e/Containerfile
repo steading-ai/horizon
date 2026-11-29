@@ -1,0 +1,14 @@
+# The browser specs' runtime: Node and Chromium with the libraries Chromium
+# needs, at the Playwright version web/package.json pins (a spec holds the
+# two together). It is built from Node's official image, pinned by digest,
+# and installs Playwright itself, so it needs no other registry. Chromium,
+# and the Debian packages it needs, are whatever that Playwright version
+# installs. tests/browser runs it with --network=host and SELinux labelling
+# off, which assumes podman on Linux rather than in a virtual machine.
+FROM docker.io/library/node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9
+
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+RUN npm install --global @playwright/test@1.65.1 \
+ && playwright install --with-deps chromium \
+ && npm cache clean --force \
+ && rm -rf /var/lib/apt/lists/*

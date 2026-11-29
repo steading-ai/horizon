@@ -4157,7 +4157,12 @@ type GetCapabilitiesResponse struct {
 	// accepts.
 	Mutations []string `protobuf:"bytes,6,rep,name=mutations,proto3" json:"mutations,omitempty"`
 	// limits are the enforced bounds.
-	Limits        *Limits `protobuf:"bytes,7,opt,name=limits,proto3" json:"limits,omitempty"`
+	Limits *Limits `protobuf:"bytes,7,opt,name=limits,proto3" json:"limits,omitempty"`
+	// demo_content is whether any resource carries an external key in a
+	// horizon.demo. namespace: whether the instance holds fictional demo
+	// content, which a client labels as such
+	// (docs/adrs/009-demo-data-through-the-public-api.md).
+	DemoContent   bool `protobuf:"varint,8,opt,name=demo_content,json=demoContent,proto3" json:"demo_content,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4239,6 +4244,13 @@ func (x *GetCapabilitiesResponse) GetLimits() *Limits {
 		return x.Limits
 	}
 	return nil
+}
+
+func (x *GetCapabilitiesResponse) GetDemoContent() bool {
+	if x != nil {
+		return x.DemoContent
+	}
+	return false
 }
 
 // GetResourceRequest is the request of GetResource.
@@ -8968,7 +8980,7 @@ const file_horizon_v1_service_proto_rawDesc = "" +
 	"\x11max_context_chars\x18\t \x01(\x05R\x0fmaxContextChars\x12*\n" +
 	"\x11max_request_bytes\x18\n" +
 	" \x01(\x03R\x0fmaxRequestBytes\"\x18\n" +
-	"\x16GetCapabilitiesRequest\"\xc6\x02\n" +
+	"\x16GetCapabilitiesRequest\"\xe9\x02\n" +
 	"\x17GetCapabilitiesResponse\x12\x1f\n" +
 	"\vapi_version\x18\x01 \x01(\tR\n" +
 	"apiVersion\x12#\n" +
@@ -8978,7 +8990,8 @@ const file_horizon_v1_service_proto_rawDesc = "" +
 	"\x0eresource_types\x18\x04 \x03(\x0e2\x18.horizon.v1.ResourceTypeR\rresourceTypes\x129\n" +
 	"\frecord_kinds\x18\x05 \x03(\x0e2\x16.horizon.v1.RecordKindR\vrecordKinds\x12\x1c\n" +
 	"\tmutations\x18\x06 \x03(\tR\tmutations\x12*\n" +
-	"\x06limits\x18\a \x01(\v2\x12.horizon.v1.LimitsR\x06limits\"\xbd\x01\n" +
+	"\x06limits\x18\a \x01(\v2\x12.horizon.v1.LimitsR\x06limits\x12!\n" +
+	"\fdemo_content\x18\b \x01(\bR\vdemoContent\"\xbd\x01\n" +
 	"\x12GetResourceRequest\x12+\n" +
 	"\x03ref\x18\x01 \x01(\v2\x17.horizon.v1.ResourceRefH\x00R\x03ref\x12\x12\n" +
 	"\x03uri\x18\x02 \x01(\tH\x00R\x03uri\x12\x1f\n" +

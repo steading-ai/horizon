@@ -1,0 +1,94 @@
+/* Design tokens (docs/ux.md §7): a neutral sans-serif face, compact
+   spacing, restrained borders, and a small accent palette, in light and
+   dark schemes. Strong colour is kept for state, and never carries
+   meaning alone. */
+
+:root {
+  color-scheme: light dark;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 19px;
+  --leading: 1.45;
+
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 24px;
+  --space-7: 32px;
+
+  --radius: 4px;
+  --rail-width: 52px;
+  --rail-width-open: 168px;
+  --drawer-width: 248px;
+  --panel-width: 420px;
+
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --surface-sunken: #f3f3f1;
+  --surface-hover: #efefec;
+  --border: #e3e3df;
+  --border-strong: #cfcfc9;
+  --text: #1d1d1b;
+  --text-muted: #63635e;
+  --text-faint: #6e6e68;
+
+  --accent: #3451b2;
+  --accent-text: #2d469c;
+  --accent-weak: #e9edfa;
+  --focus: #3451b2;
+
+  --ok: #24733f;
+  --ok-weak: #e6f2ea;
+  --warn: #8a5a00;
+  --warn-weak: #fbf1dc;
+  --danger: #b42318;
+  --danger-weak: #fbe9e7;
+  --demo: #6b46b0;
+  --demo-weak: #f1ecfa;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615;
+    --surface: #1c1c1b;
+    --surface-sunken: #121211;
+    --surface-hover: #262624;
+    --border: #2e2e2b;
+    --border-strong: #3d3d39;
+    --text: #e9e9e5;
+    --text-muted: #a3a39c;
+    --text-faint: #9a9a93;
+
+    --accent: #8ea4f0;
+    --accent-text: #a7b8f4;
+    --accent-weak: #232a44;
+    --focus: #8ea4f0;
+
+    --ok: #6cc28a;
+    --ok-weak: #1b2d21;
+    --warn: #e0b45c;
+    --warn-weak: #30271a;
+    --danger: #f08a7e;
+    --danger-weak: #3a1f1c;
+    --demo: #b9a0ec;
+    --demo-weak: #2a2238;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1682,6 +1682,11 @@ message GetCapabilitiesResponse {
   repeated string mutations = 6;
   // limits are the enforced bounds.
   Limits limits = 7;
+  // demo_content is whether any resource carries an external key in a
+  // horizon.demo. namespace: whether the instance holds fictional demo
+  // content, which a client labels as such
+  // (docs/adrs/009-demo-data-through-the-public-api.md).
+  bool demo_content = 8;
 }
 
 // GetResourceRequest is the request of GetResource.

@@ -22,7 +22,7 @@ Names may change before the first release if their semantics and client coverage
 
 | Procedure | Inputs and result |
 |---|---|
-| `GetCapabilities` | API/build version, supported resource kinds, mutation types, and documented request/output bounds. No model or inference settings. |
+| `GetCapabilities` | API/build version, supported resource kinds, mutation types, documented request/output bounds, and whether the instance holds demo content. No model or inference settings. |
 | `GetResource` | Typed ID or stable internal URI, optional snapshot; full current or selected revision plus structural associations. |
 | `LookupExternalKey` | Resource type, namespace, key; returns the exact stored match or not found. |
 | `ListAreas` | Parent/root filter, archive inclusion, pagination; stable hierarchy entries in server-assigned sibling order. |
