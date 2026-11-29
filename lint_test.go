@@ -20,6 +20,10 @@ func writeFile(root, rel, content string) {
 	Expect(os.WriteFile(path, []byte(content), 0o644)).To(Succeed())
 }
 
+// golangciOnly narrows make lint to the golangci-lint step, which enforces
+// every package boundary: depguard and forbidigo run inside it.
+const golangciOnly = "HK_FLAGS=--step golangci-lint"
+
 // makeIn runs make with args in the given checkout, made a git repository
 // first because hk selects files through git, and waits for it to exit.
 func makeIn(dir string, args ...string) *gexec.Session {
@@ -28,7 +32,11 @@ func makeIn(dir string, args ...string) *gexec.Session {
 	return startIn(dir, "make", args...).Wait(5 * time.Minute)
 }
 
-var _ = Describe("Lint and package boundaries", func() {
+// Each of these runs lint in a copy of the tree, and lint is heavy: one
+// golangci-lint, and the whole of it with the web UI's type-checked eslint
+// and tsc beside. So they run one at a time, and a boundary is proven by the
+// one step that enforces it.
+var _ = Describe("Lint and package boundaries", Serial, func() {
 	It("make lint passes on the current tree", func() {
 		Expect(makeIn(checkout(), "lint")).To(gexec.Exit(0))
 	})
@@ -39,8 +47,8 @@ var _ = Describe("Lint and package boundaries", func() {
 		writeFile(dir, "internal/server/handler.go",
 			"package server\n\nimport \"github.com/steading-ai/horizon/internal/store\"\n\n// Handle reaches the store directly.\nvar Handle *store.Store\n")
 
-		By(`when I run "make lint"`)
-		session := makeIn(dir, "lint")
+		By(`when I run "make lint" for its golangci-lint step`)
+		session := makeIn(dir, "lint", golangciOnly)
 
 		By("then it fails naming the file and the depguard rule")
 		Expect(session).NotTo(gexec.Exit(0))
@@ -56,8 +64,8 @@ var _ = Describe("Lint and package boundaries", func() {
 		writeFile(dir, "internal/domain/around.go",
 			"package domain\n\nimport \"github.com/jackc/pgx/v5\"\n\n// Around reaches PostgreSQL around the store.\nvar Around = pgx.ErrNoRows\n")
 
-		By(`when I run "make lint"`)
-		session := makeIn(dir, "lint")
+		By(`when I run "make lint" for its golangci-lint step`)
+		session := makeIn(dir, "lint", golangciOnly)
 
 		By("then it fails naming the file and the store boundary")
 		Expect(session).NotTo(gexec.Exit(0))
@@ -73,8 +81,8 @@ var _ = Describe("Lint and package boundaries", func() {
 		writeFile(dir, "internal/domain/fetch.go",
 			"package domain\n\nimport \"net/http\"\n\n// Fetch would dereference a reference URI.\nvar Fetch = http.Get\n")
 
-		By(`when I run "make lint"`)
-		session := makeIn(dir, "lint")
+		By(`when I run "make lint" for its golangci-lint step`)
+		session := makeIn(dir, "lint", golangciOnly)
 
 		By("then it fails naming the file and the network boundary")
 		Expect(session).NotTo(gexec.Exit(0))
@@ -90,8 +98,8 @@ var _ = Describe("Lint and package boundaries", func() {
 		writeFile(dir, "internal/domain/around.go",
 			"package domain\n\nimport (\n\t\"context\"\n\n\t\"github.com/steading-ai/horizon/internal/store\"\n)\n\n// Around sends SQL around the store.\nfunc Around(ctx context.Context, tx store.Tx) error {\n\t_, err := store.Raw(tx).Exec(ctx, \"SELECT 1\")\n\treturn err\n}\n")
 
-		By(`when I run "make lint"`)
-		session := makeIn(dir, "lint")
+		By(`when I run "make lint" for its golangci-lint step`)
+		session := makeIn(dir, "lint", golangciOnly)
 
 		By("then it fails naming the file and the forbidigo rule")
 		Expect(session).NotTo(gexec.Exit(0))
@@ -107,8 +115,8 @@ var _ = Describe("Lint and package boundaries", func() {
 		writeFile(dir, "internal/admin/around.go",
 			"package admin\n\nimport \"github.com/steading-ai/horizon/internal/store\"\n\n// Around reaches the pool around the store.\nfunc Around(s *store.Store) { _ = s.Pool() }\n")
 
-		By(`when I run "make lint"`)
-		session := makeIn(dir, "lint")
+		By(`when I run "make lint" for its golangci-lint step`)
+		session := makeIn(dir, "lint", golangciOnly)
 
 		By("then it fails naming the file and the forbidigo rule")
 		Expect(session).NotTo(gexec.Exit(0))
@@ -124,8 +132,8 @@ var _ = Describe("Lint and package boundaries", func() {
 		writeFile(dir, "internal/cli/walk.go",
 			"package cli\n\nimport horizonv1 \"github.com/steading-ai/horizon/gen/horizon/v1\"\n\n// Walk counts the procedures to build commands of its own.\nfunc Walk() int {\n\treturn horizonv1.File_horizon_v1_service_proto.Services().Get(0).Methods().Len()\n}\n")
 
-		By(`when I run "make lint"`)
-		session := makeIn(dir, "lint")
+		By(`when I run "make lint" for its golangci-lint step`)
+		session := makeIn(dir, "lint", golangciOnly)
 
 		By("then it fails naming the file and the generated surface")
 		Expect(session).NotTo(gexec.Exit(0))
@@ -141,8 +149,8 @@ var _ = Describe("Lint and package boundaries", func() {
 		writeFile(dir, "internal/mcptools/doc.go",
 			"package mcptools\n\nimport \"github.com/steading-ai/horizon/internal/protodoc\"\n\n// Doc reads a comment at run time.\nvar Doc = protodoc.Comment\n")
 
-		By(`when I run "make lint"`)
-		session := makeIn(dir, "lint")
+		By(`when I run "make lint" for its golangci-lint step`)
+		session := makeIn(dir, "lint", golangciOnly)
 
 		By("then it fails naming the file and the depguard rule")
 		Expect(session).NotTo(gexec.Exit(0))
@@ -182,8 +190,8 @@ var _ = Describe("Lint and package boundaries", func() {
 		writeFile(dir, "internal/version/plain_test.go",
 			"package version_test\n\nimport \"testing\"\n\n// TestPlain is a go test, not a Ginkgo spec.\nfunc TestPlain(t *testing.T) { t.Log(\"plain\") }\n")
 
-		By(`when I run "make lint"`)
-		session := makeIn(dir, "lint")
+		By(`when I run "make lint" for its golangci-lint step`)
+		session := makeIn(dir, "lint", golangciOnly)
 
 		By("then it fails naming the file and the forbidigo rule")
 		Expect(session).NotTo(gexec.Exit(0))
