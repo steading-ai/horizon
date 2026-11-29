@@ -38,7 +38,7 @@ Use one Go module and one application-local frontend. The dependency boundaries 
 
 Enforce the wiki's package rules with depguard and compile-time encapsulation: `domain` and `admin` may import `store`; pgx and River's PostgreSQL drivers are permitted only inside `store`; River's core package is permitted only in `store` and `admin`. A store operation can expose a typed transaction-bound capability, but never a raw connection, pgx transaction, or arbitrary SQL callback. A plausible written explanation does not waive those boundaries.
 
-Use pgx and sqlc for normal SQL. Queries sqlc cannot represent remain `.sql` files within the store and are loaded with `go:embed`. Do not embed SQL literals in Go or introduce a query builder. A rule shared by queries belongs once in a schema view or SQL function, with a committed schema dump. Do not maintain derived state through triggers or materialized views. These are explicit [stack requirements](https://github.com/steading-ai/wiki/blob/main/pages/tech-stack.md#packages).
+Use pgx and sqlc for normal SQL. Statements sqlc cannot represent stay inside the store, as `.sql` files loaded with `go:embed` or as Go string constants where they must be built; lint confines SQL to the store ([ADR-007](adrs/007-following-the-wiki-where-skift-differs.md)). Do not introduce a query builder. A rule shared by queries belongs once in a schema view or SQL function, with a committed schema dump. Do not maintain derived state through triggers or materialized views. These are explicit [stack requirements](https://github.com/steading-ai/wiki/blob/main/pages/tech-stack.md#packages).
 
 ## 4. Persistence and read models
 

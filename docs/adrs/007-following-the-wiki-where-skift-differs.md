@@ -26,7 +26,6 @@ Chosen option: **follow the wiki where skift's code differs, and copy skift ever
 
 horizon follows the wiki in these places:
 
-- **SQL lives in `.sql` files.** sqlc queries are in `internal/store/queries/`; SQL that sqlc cannot parse is in `.sql` files inside the store, loaded with `go:embed`. SQL never appears in a Go string literal. skift keeps its hand-written SQL in Go string constants.
 - **Shared rules live in the schema.** A rule several queries share, such as "the version valid at a sequence number" ([ADR-001](001-versioned-tables-for-snapshot-reads.md)), is a view or SQL function created by a migration, never a trigger-maintained table or a materialized view. skift's ADR-013 plans such views, but its code has none.
 - **The schema dump is committed.** `internal/store/schema.sql` is the schema a fresh migration produces, so the current definition of every table, view, and function is readable in one place, and a spec fails when it is stale. skift has none.
 - **Configuration uses viper.** The wiki names cobra, pflag, and viper; skift uses cobra and pflag with its own precedence code. horizon uses a viper instance (never the global one) with every key bound explicitly to its flag and environment variable, so the precedence is exactly: flag, then `HORIZON_*` environment variable, then the config file, then the default. Specs pin that order, and `docs/` documents every key.
@@ -34,6 +33,7 @@ horizon follows the wiki in these places:
 
 horizon copies skift unchanged in these places, renaming only what carries skift's name:
 
+- **SQL ships only from the store.** sqlc is the default, with queries in `internal/store/queries/`. Some statements sqlc cannot represent, such as SQL assembled from validated filters or a `COPY` per table; those live in the store as embedded `.sql` files where they are static and as Go string constants where they must be built, never in a query builder. The guarantee is structural rather than a ban on strings: depguard lets only `internal/store` import pgx, and forbidigo keeps the store's raw transaction and pool to specs, so no other package can send SQL of its own.
 - the binary's three faces in one command tree: `serve`, `mcp`, and the client commands, with `admin` and `doctor`;
 - the store's transaction capability, a concrete type that never exposes the pgx transaction, with `forbidigo` keeping the raw accessors to specs;
 - goose through its provider, with a session lock on an ID of horizon's own, `lock_timeout` on the migration connection, a bounded retry, and a compatibility-floor table checked at startup;

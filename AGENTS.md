@@ -69,7 +69,7 @@ Before you finish a node, `make lint && make test` must pass.
 ## Rules with teeth
 
 - Only `internal/domain` and `internal/admin` import `internal/store`, and only `internal/store` imports pgx. depguard enforces it; if it fires, the fix is the code, not the config.
-- SQL lives in `.sql` files: sqlc queries, or embedded files for SQL sqlc cannot parse. Never SQL in a Go string. A rule several queries share is a view or SQL function in a migration, never a trigger or a materialized view ([ADR-007](docs/adrs/007-following-the-wiki-where-skift-differs.md)).
+- SQL ships only from `internal/store`: sqlc queries by default, and embedded `.sql` files or Go string constants in the store for what sqlc cannot represent. No query builder. A rule several queries share is a view or SQL function in a migration, never a trigger or a materialized view ([ADR-007](docs/adrs/007-following-the-wiki-where-skift-differs.md)).
 - Specs are Ginkgo and Gomega. The `testing` package appears only in `*_suite_test.go` files.
 - Every test run names its own databases, ports, sockets, and containers, and cleans them up even when it fails.
 - Clients (the UI, the CLI, MCP, and the demo seed) use the Connect API only. Nothing but the server and `admin` opens the database.
