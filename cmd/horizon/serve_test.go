@@ -52,9 +52,9 @@ func (in instance) run(args ...string) *gexec.Session {
 }
 
 // serve starts horizon serve and waits until it is ready.
-func (in instance) serve(args ...string) *gexec.Session {
+func (in instance) serve() *gexec.Session {
 	GinkgoHelper()
-	cmd := exec.Command(binary, append([]string{"serve"}, args...)...)
+	cmd := exec.Command(binary, "serve")
 	cmd.Env = in.env
 	session, err := gexec.Start(cmd, GinkgoWriter, GinkgoWriter)
 	Expect(err).NotTo(HaveOccurred())

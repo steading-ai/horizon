@@ -29,6 +29,43 @@ func (q *Queries) CloseAreaVersion(ctx context.Context, arg CloseAreaVersionPara
 	return result.RowsAffected(), nil
 }
 
+const getArea = `-- name: GetArea :one
+SELECT id, created_seq FROM areas WHERE id = $1
+`
+
+func (q *Queries) GetArea(ctx context.Context, id string) (Area, error) {
+	row := q.db.QueryRow(ctx, getArea, id)
+	var i Area
+	err := row.Scan(&i.ID, &i.CreatedSeq)
+	return i, err
+}
+
+const getAreaVersion = `-- name: GetAreaVersion :one
+SELECT area_id, revision, valid_from, valid_to, name, description, parent_id, rank, archived FROM area_versions WHERE area_id = $1 AND revision = $2
+`
+
+type GetAreaVersionParams struct {
+	AreaID   string `db:"area_id"`
+	Revision int64  `db:"revision"`
+}
+
+func (q *Queries) GetAreaVersion(ctx context.Context, arg GetAreaVersionParams) (AreaVersion, error) {
+	row := q.db.QueryRow(ctx, getAreaVersion, arg.AreaID, arg.Revision)
+	var i AreaVersion
+	err := row.Scan(
+		&i.AreaID,
+		&i.Revision,
+		&i.ValidFrom,
+		&i.ValidTo,
+		&i.Name,
+		&i.Description,
+		&i.ParentID,
+		&i.Rank,
+		&i.Archived,
+	)
+	return i, err
+}
+
 const getAreaVersionAt = `-- name: GetAreaVersionAt :one
 SELECT area_id, revision, valid_from, valid_to, name, description, parent_id, rank, archived FROM area_versions
 WHERE area_id = $1 AND is_valid_at(valid_from, valid_to, $2::bigint)
@@ -98,4 +135,78 @@ func (q *Queries) InsertAreaVersion(ctx context.Context, arg InsertAreaVersionPa
 		arg.Archived,
 	)
 	return err
+}
+
+const listAreaRevisions = `-- name: ListAreaRevisions :many
+SELECT revision, valid_from FROM area_versions
+WHERE area_id = $1 AND valid_from <= $2::bigint
+ORDER BY revision DESC
+`
+
+type ListAreaRevisionsParams struct {
+	AreaID string `db:"area_id"`
+	Seq    int64  `db:"seq"`
+}
+
+type ListAreaRevisionsRow struct {
+	Revision  int64 `db:"revision"`
+	ValidFrom int64 `db:"valid_from"`
+}
+
+func (q *Queries) ListAreaRevisions(ctx context.Context, arg ListAreaRevisionsParams) ([]ListAreaRevisionsRow, error) {
+	rows, err := q.db.Query(ctx, listAreaRevisions, arg.AreaID, arg.Seq)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListAreaRevisionsRow{}
+	for rows.Next() {
+		var i ListAreaRevisionsRow
+		if err := rows.Scan(&i.Revision, &i.ValidFrom); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listAreaVersionsAt = `-- name: ListAreaVersionsAt :many
+SELECT area_id, revision, valid_from, valid_to, name, description, parent_id, rank, archived FROM area_versions
+WHERE is_valid_at(valid_from, valid_to, $1::bigint)
+ORDER BY area_id
+`
+
+// ListAreaVersionsAt is every area valid at a sequence: the whole tree,
+// which is small enough to load whole for ordering and cycle checks.
+func (q *Queries) ListAreaVersionsAt(ctx context.Context, seq int64) ([]AreaVersion, error) {
+	rows, err := q.db.Query(ctx, listAreaVersionsAt, seq)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []AreaVersion{}
+	for rows.Next() {
+		var i AreaVersion
+		if err := rows.Scan(
+			&i.AreaID,
+			&i.Revision,
+			&i.ValidFrom,
+			&i.ValidTo,
+			&i.Name,
+			&i.Description,
+			&i.ParentID,
+			&i.Rank,
+			&i.Archived,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }

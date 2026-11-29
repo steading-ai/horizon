@@ -2133,6 +2133,7 @@ export type GetResourceRequest = Message<"horizon.v1.GetResourceRequest"> & {
 
   /**
    * revision selects a historical revision; the current one when absent.
+   * It and snapshot are exclusive.
    *
    * @generated from field: optional int64 revision = 3;
    */

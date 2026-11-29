@@ -6,6 +6,7 @@ package domain
 
 import (
 	"context"
+	"sync"
 
 	"github.com/steading-ai/horizon/internal/store"
 )
@@ -14,6 +15,9 @@ import (
 type Service struct {
 	store *store.Store
 	build string
+	// instanceID is the instance's ULID, read once.
+	instanceID string
+	instanceMu sync.Mutex
 }
 
 // New returns the domain over s, reporting build as the server's version.

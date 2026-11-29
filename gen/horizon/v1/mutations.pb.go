@@ -3913,10 +3913,7 @@ type MutationResult struct {
 	// mutations first wrote them.
 	Resources []*MutatedResource `protobuf:"bytes,4,rep,name=resources,proto3" json:"resources,omitempty"`
 	// aliases map each declared alias to the resource created.
-	Aliases []*AliasMapping `protobuf:"bytes,5,rep,name=aliases,proto3" json:"aliases,omitempty"`
-	// replayed is true when the request was an exact replay of an earlier
-	// one under the same idempotency key, and this is its original result.
-	Replayed      bool `protobuf:"varint,6,opt,name=replayed,proto3" json:"replayed,omitempty"`
+	Aliases       []*AliasMapping `protobuf:"bytes,5,rep,name=aliases,proto3" json:"aliases,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3984,13 +3981,6 @@ func (x *MutationResult) GetAliases() []*AliasMapping {
 		return x.Aliases
 	}
 	return nil
-}
-
-func (x *MutationResult) GetReplayed() bool {
-	if x != nil {
-		return x.Replayed
-	}
-	return false
 }
 
 // RevisionPrecondition requires a resource the ChangeSet does not write to
@@ -4483,14 +4473,13 @@ const file_horizon_v1_mutations_proto_rawDesc = "" +
 	"\bresource\x18\x02 \x01(\v2\x17.horizon.v1.ResourceRefR\bresource\"n\n" +
 	"\x0fMutatedResource\x12)\n" +
 	"\x10mutation_indexes\x18\x01 \x03(\x05R\x0fmutationIndexes\x120\n" +
-	"\bresource\x18\x02 \x01(\v2\x14.horizon.v1.ResourceR\bresource\"\xf0\x01\n" +
+	"\bresource\x18\x02 \x01(\v2\x14.horizon.v1.ResourceR\bresource\"\xd4\x01\n" +
 	"\x0eMutationResult\x12\x18\n" +
 	"\achanged\x18\x01 \x01(\bR\achanged\x12!\n" +
 	"\fchangeset_id\x18\x02 \x01(\tR\vchangesetId\x12\x16\n" +
 	"\x06cursor\x18\x03 \x01(\x03R\x06cursor\x129\n" +
 	"\tresources\x18\x04 \x03(\v2\x1b.horizon.v1.MutatedResourceR\tresources\x122\n" +
-	"\aaliases\x18\x05 \x03(\v2\x18.horizon.v1.AliasMappingR\aaliases\x12\x1a\n" +
-	"\breplayed\x18\x06 \x01(\bR\breplayed\"g\n" +
+	"\aaliases\x18\x05 \x03(\v2\x18.horizon.v1.AliasMappingR\aaliases\"g\n" +
 	"\x14RevisionPrecondition\x123\n" +
 	"\bresource\x18\x01 \x01(\v2\x17.horizon.v1.ResourceRefR\bresource\x12\x1a\n" +
 	"\brevision\x18\x02 \x01(\x03R\brevision\"x\n" +

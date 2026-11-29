@@ -14,3 +14,21 @@ WHERE area_id = sqlc.arg(area_id) AND valid_to IS NULL;
 -- name: GetAreaVersionAt :one
 SELECT * FROM area_versions
 WHERE area_id = sqlc.arg(area_id) AND is_valid_at(valid_from, valid_to, sqlc.arg(seq)::bigint);
+
+-- name: GetAreaVersion :one
+SELECT * FROM area_versions WHERE area_id = $1 AND revision = $2;
+
+-- name: GetArea :one
+SELECT * FROM areas WHERE id = $1;
+
+-- ListAreaVersionsAt is every area valid at a sequence: the whole tree,
+-- which is small enough to load whole for ordering and cycle checks.
+-- name: ListAreaVersionsAt :many
+SELECT * FROM area_versions
+WHERE is_valid_at(valid_from, valid_to, sqlc.arg(seq)::bigint)
+ORDER BY area_id;
+
+-- name: ListAreaRevisions :many
+SELECT revision, valid_from FROM area_versions
+WHERE area_id = $1 AND valid_from <= sqlc.arg(seq)::bigint
+ORDER BY revision DESC;

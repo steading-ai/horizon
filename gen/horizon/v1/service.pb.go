@@ -4245,6 +4245,7 @@ type GetResourceRequest struct {
 	//	*GetResourceRequest_Uri
 	Selector isGetResourceRequest_Selector `protobuf_oneof:"selector"`
 	// revision selects a historical revision; the current one when absent.
+	// It and snapshot are exclusive.
 	Revision *int64 `protobuf:"varint,3,opt,name=revision,proto3,oneof" json:"revision,omitempty"`
 	// snapshot reads the resource as of a watermark; the latest when absent.
 	Snapshot      *int64 `protobuf:"varint,4,opt,name=snapshot,proto3,oneof" json:"snapshot,omitempty"`

@@ -26,3 +26,4 @@ LIMIT sqlc.arg(page_size)::bigint;
 
 -- name: ListChangeSetEntries :many
 SELECT * FROM changeset_entries WHERE seq = $1 ORDER BY ordinal;
+

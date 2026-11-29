@@ -718,9 +718,8 @@ message MutationResult {
   repeated MutatedResource resources = 4;
   // aliases map each declared alias to the resource created.
   repeated AliasMapping aliases = 5;
-  // replayed is true when the request was an exact replay of an earlier
-  // one under the same idempotency key, and this is its original result.
-  bool replayed = 6;
+  // An exact replay under the same idempotency key returns this result as
+  // it was first returned, byte for byte, so nothing here marks a replay.
 }
 
 // RevisionPrecondition requires a resource the ChangeSet does not write to

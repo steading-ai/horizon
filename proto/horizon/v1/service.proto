@@ -1444,6 +1444,7 @@ message GetResourceRequest {
     string uri = 2;
   }
   // revision selects a historical revision; the current one when absent.
+  // It and snapshot are exclusive.
   optional int64 revision = 3;
   // snapshot reads the resource as of a watermark; the latest when absent.
   optional int64 snapshot = 4;
