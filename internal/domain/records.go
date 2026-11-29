@@ -1174,15 +1174,6 @@ func recordsValid(ctx context.Context, p *plan) error {
 				return err
 			}
 		}
-		var before []string
-		if s.initial != nil {
-			before = s.initial.(*horizonv1.Record).GetAreaIds()
-		}
-		if !slices.Equal(before, r.GetAreaIds()) {
-			if err := membershipChanged(ctx, p, s, before); err != nil {
-				return fail(err)
-			}
-		}
 		state := stateOf(r)
 		switch pl := r.GetPayload().(type) {
 		case *horizonv1.Record_Outcome:
@@ -1246,10 +1237,6 @@ func recordsValid(ctx context.Context, p *plan) error {
 	}
 	return nil
 }
-
-// membershipChanged judges a record's new area memberships against what
-// depends on the old ones; planning placements register it.
-var membershipChanged = func(context.Context, *plan, *staged, []string) error { return nil }
 
 // commitmentGuards checks what an active or paused commitment needs.
 // Commitments register it.

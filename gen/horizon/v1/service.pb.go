@@ -7097,7 +7097,9 @@ func (x *RoadmapEntry) GetSource() PlacementSource {
 }
 
 // GetRoadmapResponse is the response of GetRoadmap, entries in effective
-// order: pinned first, then by placement rank, then unscheduled.
+// order: pinned first; within pinned and unpinned, the scope's own
+// placements by rank, then global fallbacks by rank, since ranks of two
+// scopes are not comparable; then unscheduled subjects, oldest first.
 type GetRoadmapResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// entries are the subjects, each once.

@@ -124,6 +124,9 @@ type plan struct {
 	// allocationKeys are the external keys this ChangeSet gives allocations,
 	// to the allocation each names, since allocations are not staged.
 	allocationKeys map[[2]string]string
+	// scopesLoaded are the placement scopes whose committed placements are
+	// staged, by scope key.
+	scopesLoaded map[string]bool
 	// links are the source links the commit writes once every version is.
 	links []store.InsertSourceLinkParams
 	// swapped are the relates_to relations stored with their endpoints

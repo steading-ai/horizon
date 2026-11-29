@@ -3802,7 +3802,9 @@ export const RoadmapEntrySchema: GenMessage<RoadmapEntry> = /*@__PURE__*/
 
 /**
  * GetRoadmapResponse is the response of GetRoadmap, entries in effective
- * order: pinned first, then by placement rank, then unscheduled.
+ * order: pinned first; within pinned and unpinned, the scope's own
+ * placements by rank, then global fallbacks by rank, since ranks of two
+ * scopes are not comparable; then unscheduled subjects, oldest first.
  *
  * @generated from message horizon.v1.GetRoadmapResponse
  */
