@@ -25,7 +25,7 @@ var (
 )
 
 var _ = SynchronizedBeforeSuite(func(ctx context.Context) []byte {
-	started, err := testsupport.Start(ctx, nil)
+	started, err := testsupport.Start(ctx, testsupport.MigrateHorizon)
 	Expect(err).NotTo(HaveOccurred())
 	DeferCleanup(started.Stop)
 	return []byte(started.URL())

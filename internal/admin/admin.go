@@ -11,6 +11,15 @@ import (
 	"github.com/steading-ai/horizon/internal/store/migrations"
 )
 
+// SchemaFloorError refuses a database migrated by a newer horizon past what
+// this build can serve; it names the floor and this build's newest
+// migration.
+type SchemaFloorError = migrations.SchemaFloorError
+
+// SchemaBehindError refuses a database not yet migrated to this build's
+// schema, saying how to migrate it.
+type SchemaBehindError = migrations.SchemaBehindError
+
 // Migrate brings the database at databaseURL up to this build's schema and
 // reports what that took. It refuses, before applying anything, a database
 // whose compatibility floor is above this build's newest migration.
@@ -36,5 +45,12 @@ func OpenServable(ctx context.Context, databaseURL string) (*store.Store, error)
 	if err := status.Check(); err != nil {
 		return nil, err
 	}
+	return store.Open(ctx, databaseURL)
+}
+
+// Open opens the database for a server without checking its schema, which
+// the server checks once the database answers and reports through its
+// readiness. A command that acts once and exits uses [OpenServable].
+func Open(ctx context.Context, databaseURL string) (*store.Store, error) {
 	return store.Open(ctx, databaseURL)
 }

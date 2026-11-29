@@ -220,6 +220,23 @@ func (p *Postgres) Database(ctx context.Context) *pgxpool.Pool {
 	return pool
 }
 
+// DatabaseURL hands the running spec its own database cloned from the
+// migrated template, as a URL, for code that opens the database itself,
+// such as a server or an admin command, and drops it when the spec ends.
+// The spec must carry [DBLabel].
+func (p *Postgres) DatabaseURL(ctx context.Context) string {
+	ginkgo.GinkgoHelper()
+	p.requireDBSpec()
+
+	name := "spec_" + randomSuffix()
+	err := p.admin(ctx, `CREATE DATABASE `+pgx.Identifier{name}.Sanitize()+` TEMPLATE `+p.template)
+	gomega.Expect(err).NotTo(gomega.HaveOccurred())
+	ginkgo.DeferCleanup(func(ctx context.Context) error {
+		return p.drop(ctx, name)
+	})
+	return p.databaseURL(name)
+}
+
 // EmptyDatabase hands the running spec a database with no schema at all,
 // for a spec that brings one up from nothing, and drops it when the spec
 // ends. It returns the database's URL rather than a pool, since what

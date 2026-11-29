@@ -37,7 +37,9 @@ internal/
   store/           all SQL: sqlc queries, embedded .sql files, goose migrations, the schema dump
   admin/           migrations, bootstrap, snapshot, restore; opens the database through the store
   server/          Connect handlers, identity, health, and the embedded web UI
-  client/          the Connect client and configuration precedence
+  config/          every setting, its flag, environment variable, file key, and precedence
+  client/          the Connect client over the socket or an address
+  webui/           the embedded web UI, or a page saying it was not built
   cli/             the cobra command tree
   mcptools/        MCP tool definitions over the client
   codec/           the JSON codec with short enum names
@@ -65,6 +67,8 @@ make test-db       # specs labelled db, through testcontainers and podman
 make lint          # hk check --all
 make db-up         # a local PostgreSQL for interactive work, on DB_PORT from .env
 ```
+
+To run the service by hand against that database: `horizon admin migrate`, then `horizon admin bootstrap` to map your uid, then `horizon serve`, each with `--database-url` (or `HORIZON_DATABASE_URL`). [docs/configuration.md](docs/configuration.md) lists every setting and its precedence. Client commands are derived from the contract ([ADR-010](docs/adrs/010-clients-derived-from-the-contract.md)): a procedure's commands come from its `horizon.v1.surface` option, so adding a procedure adds its command.
 
 `PKGS=./internal/cli` narrows any test target to part of the tree. A spec that opens PostgreSQL carries the `db` label and takes its own database with `testsupport.Postgres.Database`, cloned from a migrated template. A suite that starts PostgreSQL holds only `db` specs, because its setup runs whenever any of its specs is selected. `HORIZON_TEST_POSTGRES_URL` points a suite at a running server instead of a container. A spec outside the store that must lay a fixture in SQL uses `testsupport.Exec`, since pgx is the store's alone. `internal/store/schema.sql` is the schema a fresh migration produces; a db spec fails when it is stale. The root suite holds the repository's hygiene: links, the licence, pins, and the lint boundaries, each proven against a copy of the tree. `.claude/settings.json` runs `hk agent stop-hook`, so an agent's turn ends with the checks passing.
 
