@@ -5522,11 +5522,12 @@ type ListContributionsRequest struct {
 	Kinds []ContributionKind `protobuf:"varint,3,rep,packed,name=kinds,proto3,enum=horizon.v1.ContributionKind" json:"kinds,omitempty"`
 	// tags keeps contributions carrying every one of these tags.
 	Tags []string `protobuf:"bytes,4,rep,name=tags,proto3" json:"tags,omitempty"`
-	// source_after keeps contributions citing a source time at or after this
-	// instant.
+	// source_after keeps contributions citing a source dated at or after
+	// this instant: by the citation's source time, or, when the citation gives
+	// none, by the cited reference's own, as of the revision cited.
 	SourceAfter *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=source_after,json=sourceAfter,proto3" json:"source_after,omitempty"`
-	// source_before keeps contributions citing a source time before this
-	// instant.
+	// source_before keeps contributions citing a source dated before this
+	// instant, by the same time.
 	SourceBefore *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=source_before,json=sourceBefore,proto3" json:"source_before,omitempty"`
 	// include_superseded also lists contributions that were replaced.
 	IncludeSuperseded bool `protobuf:"varint,7,opt,name=include_superseded,json=includeSuperseded,proto3" json:"include_superseded,omitempty"`

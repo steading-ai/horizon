@@ -179,7 +179,7 @@ function RelationItem({ relation: r, recordId }: { relation: Relation; recordId:
   );
 }
 
-function AddRelation({ record, onDone }: { record: RecordMessage; onDone: () => void }) {
+export function AddRelation({ record, onDone }: { record: RecordMessage; onDone: () => void }) {
   const id = useId();
   const queryClient = useQueryClient();
   const caps = useQuery(HorizonService.method.getCapabilities, {});

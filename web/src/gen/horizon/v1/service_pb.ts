@@ -2890,16 +2890,17 @@ export type ListContributionsRequest = Message<"horizon.v1.ListContributionsRequ
   tags: string[];
 
   /**
-   * source_after keeps contributions citing a source time at or after this
-   * instant.
+   * source_after keeps contributions citing a source dated at or after
+   * this instant: by the citation's source time, or, when the citation gives
+   * none, by the cited reference's own, as of the revision cited.
    *
    * @generated from field: google.protobuf.Timestamp source_after = 5;
    */
   sourceAfter?: Timestamp | undefined;
 
   /**
-   * source_before keeps contributions citing a source time before this
-   * instant.
+   * source_before keeps contributions citing a source dated before this
+   * instant, by the same time.
    *
    * @generated from field: google.protobuf.Timestamp source_before = 6;
    */

@@ -45,11 +45,14 @@ WHERE is_valid_at(v.valid_from, v.valid_to, sqlc.arg(seq)::bigint)
   AND (sqlc.narg(kinds)::text[] IS NULL OR v.kind = ANY (sqlc.narg(kinds)::text[]))
   AND (sqlc.narg(tags)::text[] IS NULL OR v.tags @> sqlc.narg(tags)::text[])
   AND (sqlc.narg(source_after)::timestamptz IS NULL AND sqlc.narg(source_before)::timestamptz IS NULL OR EXISTS (
+        -- A citation's own time, or else the cited reference's: the time
+        -- its source is dated, whichever says it.
         SELECT 1 FROM source_links AS s
+        LEFT JOIN ref_versions AS rf ON rf.ref_id = s.ref_id AND rf.revision = s.ref_revision
         WHERE s.owner_type = 'contribution' AND s.owner_id = c.id AND s.owner_revision = v.revision
-          AND s.source_time IS NOT NULL
-          AND (sqlc.narg(source_after)::timestamptz IS NULL OR s.source_time >= sqlc.narg(source_after)::timestamptz)
-          AND (sqlc.narg(source_before)::timestamptz IS NULL OR s.source_time < sqlc.narg(source_before)::timestamptz)))
+          AND coalesce(s.source_time, rf.source_time) IS NOT NULL
+          AND (sqlc.narg(source_after)::timestamptz IS NULL OR coalesce(s.source_time, rf.source_time) >= sqlc.narg(source_after)::timestamptz)
+          AND (sqlc.narg(source_before)::timestamptz IS NULL OR coalesce(s.source_time, rf.source_time) < sqlc.narg(source_before)::timestamptz)))
   AND (sqlc.arg(include_superseded)::boolean OR NOT EXISTS (
         SELECT 1 FROM contributions AS r WHERE r.supersedes_id = c.id AND r.created_seq <= sqlc.arg(seq)::bigint))
   AND (NOT sqlc.arg(only_superseded)::boolean OR EXISTS (

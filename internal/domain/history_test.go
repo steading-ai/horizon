@@ -134,6 +134,34 @@ var _ = Describe("Contributions", Label(testsupport.DBLabel), func() {
 		Expect(bodies(&horizonv1.ListContributionsRequest{SourceBefore: timestamppb.New(said.Add(time.Hour))})).To(Equal([]string{"At home"}))
 	})
 
+	It("date a citation that gives no time by its reference's own, and a citation's own time first", func(ctx SpecContext) {
+		w := newWorld(ctx)
+		r := w.record(ctx, interest("I"))
+		dated := time.Date(2026, 11, 20, 9, 0, 0, 0, time.UTC)
+		ref := w.must(ctx, createReference(&horizonv1.Reference{Uri: "https://example.invalid/dated", SourceTime: timestamppb.New(dated)})).GetResources()[0].GetResource().GetReference()
+		cite := func(body string, at *timestamppb.Timestamp) {
+			m := addContribution(r.GetId(), "finding", body)
+			m.GetAddContribution().GetContribution().Provenance = &horizonv1.Provenance{Sources: []*horizonv1.SourceAssociation{{ReferenceId: ref.GetId(), SourceTime: at}}}
+			w.must(ctx, m)
+		}
+		cite("By the reference", nil)
+		cite("By the citation", timestamppb.New(dated.AddDate(0, -6, 0)))
+		bodies := func(req *horizonv1.ListContributionsRequest) []string {
+			out := []string{}
+			for _, c := range w.contributions(ctx, req) {
+				out = append(out, c.GetBody())
+			}
+			return out
+		}
+		november := &horizonv1.ListContributionsRequest{SourceAfter: timestamppb.New(dated.AddDate(0, 0, -19)), SourceBefore: timestamppb.New(dated.AddDate(0, 0, 11))}
+		Expect(bodies(november)).To(Equal([]string{"By the reference"}), "the citation's own time wins over the reference's")
+		Expect(bodies(&horizonv1.ListContributionsRequest{SourceBefore: timestamppb.New(dated.AddDate(0, -1, 0))})).To(Equal([]string{"By the citation"}))
+
+		By("and a reference corrected later still dates what cited it by the revision cited")
+		w.must(ctx, updateReference(ref.GetId(), 1, &horizonv1.ReferencePatch{SourceTime: timestamppb.New(dated.AddDate(0, 1, 0))}, "source_time"))
+		Expect(bodies(november)).To(Equal([]string{"By the reference"}))
+	})
+
 	It("can be a relation's source, now that they exist", func(ctx SpecContext) {
 		w := newWorld(ctx)
 		r := w.record(ctx, interest("I"))

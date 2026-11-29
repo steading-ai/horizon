@@ -29,7 +29,7 @@ Names may change before the first release if their semantics and client coverage
 | `ListRecords` | Typed filters, scope, sorting, pagination, field selection; canonical records or summaries. |
 | `ListReferences` | URI/locator/type filters and pagination; stored sources, including unavailable external targets. |
 | `ListRelations` | Endpoint/type/direction filters; semantic edges and, when requested, typed structural links. |
-| `ListContributions` | Primary record, kind, caller-supplied tags, source time, current/superseded inclusion, pagination. |
+| `ListContributions` | Primary record, kind, caller-supplied tags, source time (a citation's own, or else the cited reference's), current/superseded inclusion, pagination; in the order recorded. |
 | `ListDecisions` | Affected records, attribution, supersession inclusion, pagination. |
 | `ListAssessments` | Outcome, as-of range, supersession inclusion, pagination. |
 | `Search` | Full-text query plus typed filters and scope; bounded excerpts and match metadata. |

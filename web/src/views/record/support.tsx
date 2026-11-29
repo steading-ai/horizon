@@ -123,7 +123,20 @@ export function focusById(id: string) {
  * types; the record shown is never offered, since nothing relates to
  * itself. Records arrive a page at a time, with the route to the next.
  */
-export function RecordPicker({ exclude, value, onChange, label }: { exclude: string; value: string; onChange: (id: string) => void; label: string }) {
+export function RecordPicker({
+  exclude,
+  value,
+  onChange,
+  label,
+  autoFocus = true,
+}: {
+  exclude: string;
+  value: string;
+  onChange: (id: string) => void;
+  label: string;
+  /** autoFocus takes focus as a form leading with the picker opens; a picker among filters does not. */
+  autoFocus?: boolean;
+}) {
   const id = useId();
   const [filter, setFilter] = useState("");
   const records = useInfiniteQuery(
@@ -146,7 +159,7 @@ export function RecordPicker({ exclude, value, onChange, label }: { exclude: str
         type="search"
         placeholder="Type to narrow by title"
         // The picker leads its form, which opened to be filled in.
-        autoFocus
+        autoFocus={autoFocus}
         value={filter}
         onChange={(e) => {
           setFilter(e.target.value);
@@ -181,5 +194,38 @@ export function RecordPicker({ exclude, value, onChange, label }: { exclude: str
         </p>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * SourceDate says when a cited source is dated: the time the citation
+ * gives, or else the cited reference's own as of the revision cited,
+ * saying which; never the time horizon recorded anything.
+ */
+export function SourceDate({ referenceId, revision, sourceTime }: { referenceId: string; revision: bigint; sourceTime: Timestamp | undefined }) {
+  // The revision cited, which is the one the service dates a citation by.
+  const ref = useQuery(
+    HorizonService.method.getResource,
+    { selector: { case: "ref", value: { type: ResourceType.REFERENCE, id: referenceId } }, ...(revision > 0n ? { revision } : {}) },
+    { enabled: sourceTime === undefined },
+  );
+  if (sourceTime) {
+    return (
+      <span className="muted">
+        {" "}
+        · the cited passage is dated <time dateTime={timestampDate(sourceTime).toISOString()}>{dayOf(sourceTime)}</time>
+      </span>
+    );
+  }
+  const r = ref.data?.resource?.resource;
+  const own = r?.case === "reference" ? r.value.sourceTime : undefined;
+  if (!r) return null;
+  return own ? (
+    <span className="muted">
+      {" "}
+      · the source is dated <time dateTime={timestampDate(own).toISOString()}>{dayOf(own)}</time>
+    </span>
+  ) : (
+    <span className="muted"> · the source states no date</span>
   );
 }

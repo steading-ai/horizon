@@ -43,7 +43,9 @@ export function Contributions({ record }: { record: RecordMessage }) {
   return (
     <section className="detail-section" aria-labelledby="contributions-heading">
       <div className="section-head">
-        <h3 id="contributions-heading">Contributions</h3>
+        <h3 id="contributions-heading" tabIndex={-1}>
+          Contributions
+        </h3>
         {!addOpen ? (
           <button ref={addOpener} type="button" className="link-button" onClick={showAdd}>
             Add a contribution

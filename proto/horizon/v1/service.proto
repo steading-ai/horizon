@@ -1927,11 +1927,12 @@ message ListContributionsRequest {
   repeated ContributionKind kinds = 3;
   // tags keeps contributions carrying every one of these tags.
   repeated string tags = 4;
-  // source_after keeps contributions citing a source time at or after this
-  // instant.
+  // source_after keeps contributions citing a source dated at or after
+  // this instant: by the citation's source time, or, when the citation gives
+  // none, by the cited reference's own, as of the revision cited.
   google.protobuf.Timestamp source_after = 5;
-  // source_before keeps contributions citing a source time before this
-  // instant.
+  // source_before keeps contributions citing a source dated before this
+  // instant, by the same time.
   google.protobuf.Timestamp source_before = 6;
   // include_superseded also lists contributions that were replaced.
   bool include_superseded = 7;

@@ -12,6 +12,7 @@ import { announce } from "../shell/announce";
 import { Editor, type Errors } from "./record/Editor";
 import { Contributions } from "./record/Contributions";
 import { Decisions } from "./record/Decisions";
+import { InquiryLead } from "./record/InquiryLead";
 import { Memberships } from "./record/Memberships";
 import { conflicts, draftOf, fieldValue, patchOf, paths, rebase, validate, type Draft, type Path } from "./record/model";
 import { Provenance } from "./record/Provenance";
@@ -178,10 +179,17 @@ export function RecordDetail({ id, headingLevel }: { id: string; headingLevel: 1
           {rec.tags.length > 0 ? <p className="muted">Tags: {rec.tags.join(", ")}</p> : null}
         </>
       )}
+      {/* An inquiry leads with its question, then its latest synthesis and what was contributed (docs/ux.md §4). */}
+      {rec.payload.case === "inquiry" ? (
+        <>
+          <InquiryLead record={rec} />
+          <Contributions record={rec} />
+        </>
+      ) : null}
       <Memberships record={rec} />
       <Relations record={rec} />
       <References record={rec} />
-      <Contributions record={rec} />
+      {rec.payload.case !== "inquiry" ? <Contributions record={rec} /> : null}
       <Decisions record={rec} />
       <Provenance record={rec} />
     </article>

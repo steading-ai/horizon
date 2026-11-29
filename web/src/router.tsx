@@ -4,6 +4,9 @@ import { createRootRouteWithContext, createRoute, createRouter } from "@tanstack
 import { parseSearch, type ShellSearch } from "./lib/scope";
 import { queryOf } from "./shell/search";
 import { Shell } from "./shell/Shell";
+import { Activity, activitySearchOf, type ActivitySearch } from "./views/Activity";
+import { Exploration } from "./views/Exploration";
+import { Inquiries } from "./views/Inquiries";
 import { Overview } from "./views/Overview";
 import { RecordPage } from "./views/RecordPage";
 import { Roadmap } from "./views/Roadmap";
@@ -26,19 +29,16 @@ const overview = createRoute({ getParentRoute: () => rootRoute, path: "/", compo
 
 const roadmap = createRoute({ getParentRoute: () => rootRoute, path: "/roadmap", component: Roadmap });
 
-const exploration = createRoute({
+const exploration = createRoute({ getParentRoute: () => rootRoute, path: "/exploration", component: Exploration });
+
+const activity = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/exploration",
-  component: () => (
-    <KindView title="Exploration" kinds={["interest", "possibility"]} purpose="Interests and possibilities kept for reconsidering." />
-  ),
+  path: "/exploration/activity",
+  validateSearch: (raw: Record<string, unknown>): ActivitySearch => activitySearchOf(raw),
+  component: Activity,
 });
 
-const inquiries = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/inquiries",
-  component: () => <KindView title="Inquiries" kinds={["inquiry"]} purpose="Questions being developed, with their findings." />,
-});
+const inquiries = createRoute({ getParentRoute: () => rootRoute, path: "/inquiries", component: Inquiries });
 
 const portfolio = createRoute({
   getParentRoute: () => rootRoute,
@@ -76,7 +76,7 @@ const context = createRoute({
 
 const record = createRoute({ getParentRoute: () => rootRoute, path: "/records/$recordId", component: RecordPage });
 
-const routeTree = rootRoute.addChildren([overview, roadmap, exploration, inquiries, portfolio, history, search, context, record]);
+const routeTree = rootRoute.addChildren([overview, roadmap, exploration, activity, inquiries, portfolio, history, search, context, record]);
 
 export function newRouter(queryClient: QueryClient) {
   return createRouter({ routeTree, context: { queryClient }, defaultPreload: false, scrollRestoration: true });

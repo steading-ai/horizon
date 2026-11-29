@@ -186,11 +186,14 @@ WHERE is_valid_at(v.valid_from, v.valid_to, $1::bigint)
   AND ($5::text[] IS NULL OR v.kind = ANY ($5::text[]))
   AND ($6::text[] IS NULL OR v.tags @> $6::text[])
   AND ($7::timestamptz IS NULL AND $8::timestamptz IS NULL OR EXISTS (
+        -- A citation's own time, or else the cited reference's: the time
+        -- its source is dated, whichever says it.
         SELECT 1 FROM source_links AS s
+        LEFT JOIN ref_versions AS rf ON rf.ref_id = s.ref_id AND rf.revision = s.ref_revision
         WHERE s.owner_type = 'contribution' AND s.owner_id = c.id AND s.owner_revision = v.revision
-          AND s.source_time IS NOT NULL
-          AND ($7::timestamptz IS NULL OR s.source_time >= $7::timestamptz)
-          AND ($8::timestamptz IS NULL OR s.source_time < $8::timestamptz)))
+          AND coalesce(s.source_time, rf.source_time) IS NOT NULL
+          AND ($7::timestamptz IS NULL OR coalesce(s.source_time, rf.source_time) >= $7::timestamptz)
+          AND ($8::timestamptz IS NULL OR coalesce(s.source_time, rf.source_time) < $8::timestamptz)))
   AND ($9::boolean OR NOT EXISTS (
         SELECT 1 FROM contributions AS r WHERE r.supersedes_id = c.id AND r.created_seq <= $1::bigint))
   AND (NOT $10::boolean OR EXISTS (

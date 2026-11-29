@@ -79,12 +79,12 @@
       "description": "scope keeps contributions whose record is in the scope."
     },
     "source_after": {
-      "description": "source_after keeps contributions citing a source time at or after this instant.",
+      "description": "source_after keeps contributions citing a source dated at or after this instant: by the citation's source time, or, when the citation gives none, by the cited reference's own, as of the revision cited.",
       "format": "date-time",
       "type": "string"
     },
     "source_before": {
-      "description": "source_before keeps contributions citing a source time before this instant.",
+      "description": "source_before keeps contributions citing a source dated before this instant, by the same time.",
       "format": "date-time",
       "type": "string"
     },

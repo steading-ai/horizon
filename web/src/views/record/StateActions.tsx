@@ -24,7 +24,7 @@ import { Select, TextArea, TextField } from "./fields";
  * adoptedState is the adopted state of a possibility. Adopting one already
  * adopted adds targets; the contract has no way yet to remove one.
  */
-function adoptedState(): RecordState {
+export function adoptedState(): RecordState {
   return create(RecordStateSchema, { state: { case: "possibility", value: PossibilityState.ADOPTED } });
 }
 
@@ -153,12 +153,41 @@ function ArchiveAction({ record }: { record: RecordMessage }) {
   );
 }
 
+/** NewTarget is a record adopting creates, when it does not exist yet: only its kind's required content. */
+interface NewTarget {
+  kind: "" | "outcome" | "inquiry" | "strategy";
+  title: string;
+  /** detail is the desired condition, question, or approach. */
+  detail: string;
+  sameAreas: boolean;
+}
+
+const detailLabel: Record<Exclude<NewTarget["kind"], "">, string> = {
+  outcome: "Desired condition",
+  inquiry: "Question",
+  strategy: "Approach",
+};
+
+/** newRecord is a NewTarget as the record a CreateRecord mutation carries. */
+function newRecord(t: NewTarget, areaIds: string[]) {
+  const base = { title: t.title.trim(), areaIds: t.sameAreas ? areaIds : [] };
+  switch (t.kind) {
+    case "outcome":
+      return { ...base, payload: { case: "outcome" as const, value: { desiredCondition: t.detail.trim() } } };
+    case "inquiry":
+      return { ...base, payload: { case: "inquiry" as const, value: { question: t.detail.trim() } } };
+    default:
+      return { ...base, payload: { case: "strategy" as const, value: { approach: t.detail.trim() } } };
+  }
+}
+
 /**
- * TransitionDialog confirms one move. Activating a proposed commitment asks
- * for who decided and on what authority; adopting a possibility asks for
- * what it becomes.
+ * TransitionDialog makes one state change, asking only what it needs:
+ * activating a commitment asks who decided and on what authority; adopting
+ * a possibility asks what it becomes, existing records or a new one, which
+ * is created and adopted in one ChangeSet so neither happens alone.
  */
-function TransitionDialog({ record, to, onClose }: { record: RecordMessage; to: RecordState; onClose: () => void }) {
+export function TransitionDialog({ record, to, onClose }: { record: RecordMessage; to: RecordState; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const invoker = useRef<Element | null>(document.activeElement);
   const id = useId();
@@ -171,7 +200,9 @@ function TransitionDialog({ record, to, onClose }: { record: RecordMessage; to: 
   const adopting = target === "adopted";
   const transition = useMutation(HorizonService.method.transitionRecord);
   const adopt = useMutation(HorizonService.method.adoptPossibility);
-  const pending = transition.isPending || adopt.isPending;
+  const apply = useMutation(HorizonService.method.applyChangeSet);
+  const pending = transition.isPending || adopt.isPending || apply.isPending;
+  const [fresh, setFresh] = useState<NewTarget>({ kind: "", title: "", detail: "", sameAreas: true });
   const [reason, setReason] = useState("");
   const [maker, setMaker] = useState("");
   const [basisKind, setBasisKind] = useState<AuthorityKind>(AuthorityKind.DIRECT_DECISION);
@@ -211,7 +242,19 @@ function TransitionDialog({ record, to, onClose }: { record: RecordMessage; to: 
     setFailure(null);
     const expectedRevision = record.meta?.revision ?? 0n;
     try {
-      if (adopting) {
+      if (adopting && fresh.kind !== "") {
+        if (!fresh.title.trim() || !fresh.detail.trim()) {
+          setFailure({ message: `A new ${fresh.kind} needs a title and its ${detailLabel[fresh.kind].toLowerCase()}.`, reason: "", allowed: [], unconfirmed: false, conflict: false });
+          return;
+        }
+        await apply.mutateAsync({
+          idempotencyKey: key,
+          mutations: [
+            { operation: { case: "createRecord", value: { alias: "became", record: newRecord(fresh, record.areaIds) } } },
+            { operation: { case: "adoptPossibility", value: { possibilityId: record.id, expectedRevision, targetIds: [...targets, "became"], reason } } },
+          ],
+        });
+      } else if (adopting) {
         await adopt.mutateAsync({ idempotencyKey: key, mutation: { possibilityId: record.id, expectedRevision, targetIds: targets, reason } });
       } else {
         await transition.mutateAsync({
@@ -230,7 +273,7 @@ function TransitionDialog({ record, to, onClose }: { record: RecordMessage; to: 
           },
         });
       }
-      announce(`${label}: done.`);
+      announce(adopting && fresh.kind !== "" ? `${label}: done. It became the new ${fresh.kind} ${fresh.title.trim()}, listed under Became.` : `${label}: done.`);
       await queryClient.invalidateQueries();
       dialog.current?.close();
     } catch (err) {
@@ -310,6 +353,40 @@ function TransitionDialog({ record, to, onClose }: { record: RecordMessage; to: 
                 </label>
               ))}
             </div>
+            <Select
+              label="Or create a new record for it to become"
+              value={fresh.kind}
+              options={[
+                { value: "", label: "Nothing new" },
+                { value: "outcome", label: "A new outcome" },
+                { value: "inquiry", label: "A new inquiry" },
+                { value: "strategy", label: "A new strategy" },
+              ]}
+              onChange={(v) => {
+                setFresh({ ...fresh, kind: v });
+                edited();
+              }}
+            />
+            {fresh.kind !== "" ? (
+              <>
+                <TextField label={`Title of the new ${fresh.kind}`} required value={fresh.title} onChange={(v) => { setFresh({ ...fresh, title: v }); edited(); }} />
+                <TextArea label={detailLabel[fresh.kind]} required value={fresh.detail} onChange={(v) => { setFresh({ ...fresh, detail: v }); edited(); }} />
+                {record.areaIds.length > 0 ? (
+                <label className="toggle">
+                  <input
+                    type="checkbox"
+                    checked={fresh.sameAreas}
+                    onChange={(e) => {
+                      setFresh({ ...fresh, sameAreas: e.target.checked });
+                      edited();
+                    }}
+                  />
+                  In the same areas as the possibility
+                </label>
+                ) : null}
+                <p className="field-hint">The new {fresh.kind} is created and the possibility adopted in one change: both happen, or neither. The possibility keeps its identity and history.</p>
+              </>
+            ) : null}
           </fieldset>
         ) : null}
         <TextArea label="Reason" hint="Optional; kept with the change in history." value={reason} onChange={(v) => { setReason(v); edited(); }} />
