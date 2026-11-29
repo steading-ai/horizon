@@ -196,7 +196,7 @@ func buildRequest(cmd *cobra.Command, input protoreflect.MessageDescriptor, c *h
 		}
 	}
 	for path, value := range c.GetFixed() {
-		if err := setPath(req.ProtoReflect(), path, []string{value}); err != nil {
+		if err := setFixed(req.ProtoReflect(), path, value); err != nil {
 			return nil, "", err
 		}
 	}
@@ -304,6 +304,37 @@ func setPath(msg protoreflect.Message, path string, values []string) error {
 		return err
 	}
 	msg.Set(f, value)
+	return nil
+}
+
+// setFixed sets a command's fixed value at path. On a repeated field it
+// adds the value unless the request already holds it, so a convenience
+// fixing one mask path keeps the paths --file gives.
+func setFixed(msg protoreflect.Message, path, value string) error {
+	names := strings.Split(path, ".")
+	inner := msg
+	for _, name := range names[:len(names)-1] {
+		f := inner.Descriptor().Fields().ByName(protoreflect.Name(name))
+		if f == nil || f.Message() == nil {
+			return fmt.Errorf("%s is not a field path", path)
+		}
+		inner = inner.Mutable(f).Message()
+	}
+	f := inner.Descriptor().Fields().ByName(protoreflect.Name(names[len(names)-1]))
+	if f == nil || !f.IsList() {
+		return setPath(msg, path, []string{value})
+	}
+	v, err := scalar(f, value)
+	if err != nil {
+		return err
+	}
+	list := inner.Mutable(f).List()
+	for i := range list.Len() {
+		if list.Get(i).Equal(v) {
+			return nil
+		}
+	}
+	list.Append(v)
 	return nil
 }
 
