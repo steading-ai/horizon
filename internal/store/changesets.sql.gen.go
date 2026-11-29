@@ -9,6 +9,22 @@ import (
 	"context"
 )
 
+const countChangeSetsBetween = `-- name: CountChangeSetsBetween :one
+SELECT count(*)::bigint FROM changesets WHERE seq > $1::bigint AND seq <= $2::bigint
+`
+
+type CountChangeSetsBetweenParams struct {
+	After int64 `db:"after"`
+	Upto  int64 `db:"upto"`
+}
+
+func (q *Queries) CountChangeSetsBetween(ctx context.Context, arg CountChangeSetsBetweenParams) (int64, error) {
+	row := q.db.QueryRow(ctx, countChangeSetsBetween, arg.After, arg.Upto)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
 const getChangeSet = `-- name: GetChangeSet :one
 SELECT seq, id, committed_at, principal_id, identity_scheme, client_kind, client_label, rationale, procedure FROM changesets WHERE id = $1
 `

@@ -86,6 +86,34 @@ END;
 
 
 --
+-- Name: observation_search_fields(jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.observation_search_fields(observations jsonb) RETURNS TABLE(field text, value text, ord bigint)
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    BEGIN ATOMIC
+ SELECT (('observations['::text || ((e.n - 1))::text) || '].text'::text),
+     (e.item ->> 'text'::text),
+     e.n
+    FROM jsonb_array_elements(
+         CASE
+             WHEN (jsonb_typeof(observation_search_fields.observations) = 'array'::text) THEN observation_search_fields.observations
+             ELSE '[]'::jsonb
+         END) WITH ORDINALITY e(item, n)
+   WHERE (COALESCE((e.item ->> 'text'::text), ''::text) <> ''::text);
+END;
+
+
+--
+-- Name: observation_search_text(jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.observation_search_text(observations jsonb) RETURNS text
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    RETURN COALESCE((SELECT string_agg(observation_search_fields.value, ' '::text ORDER BY observation_search_fields.ord) AS string_agg FROM public.observation_search_fields(observation_search_text.observations) observation_search_fields(field, value, ord)), ''::text);
+
+
+--
 -- Name: assessment_versions; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -100,7 +128,7 @@ CREATE TABLE public.assessment_versions (
     judgment text NOT NULL,
     observations jsonb DEFAULT '[]'::jsonb NOT NULL,
     provenance jsonb DEFAULT '{}'::jsonb NOT NULL,
-    search tsvector GENERATED ALWAYS AS (jsonb_to_tsvector('english'::regconfig, observations, '["string"]'::jsonb)) STORED,
+    search tsvector GENERATED ALWAYS AS (to_tsvector('english'::regconfig, public.observation_search_text(observations))) STORED,
     CONSTRAINT assessment_versions_judgment CHECK ((judgment = ANY (ARRAY['unknown'::text, 'not_met'::text, 'partly_met'::text, 'met'::text]))),
     CONSTRAINT assessment_versions_revision CHECK ((revision > 0)),
     CONSTRAINT assessment_versions_validity CHECK (((valid_to IS NULL) OR (valid_to > valid_from)))
@@ -131,6 +159,15 @@ END;
 
 
 --
+-- Name: tags_search_text(text[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tags_search_text(tags text[]) RETURNS text
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    RETURN COALESCE((SELECT string_agg(u.t, ' '::text ORDER BY u.n) AS string_agg FROM unnest(tags_search_text.tags) WITH ORDINALITY u(t, n)), ''::text);
+
+
+--
 -- Name: contribution_versions; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -143,7 +180,7 @@ CREATE TABLE public.contribution_versions (
     body text NOT NULL,
     provenance jsonb DEFAULT '{}'::jsonb NOT NULL,
     tags text[] DEFAULT '{}'::text[] NOT NULL,
-    search tsvector GENERATED ALWAYS AS (to_tsvector('english'::regconfig, body)) STORED,
+    search tsvector GENERATED ALWAYS AS ((setweight(to_tsvector('english'::regconfig, body), 'B'::"char") || setweight(to_tsvector('english'::regconfig, public.tags_search_text(tags)), 'D'::"char"))) STORED,
     CONSTRAINT contribution_versions_body_nonempty CHECK ((body <> ''::text)),
     CONSTRAINT contribution_versions_kind CHECK ((kind = ANY (ARRAY['finding'::text, 'observation'::text, 'question'::text, 'reflection'::text, 'synthesis'::text]))),
     CONSTRAINT contribution_versions_revision CHECK ((revision > 0)),
@@ -305,6 +342,56 @@ END;
 
 
 --
+-- Name: record_search_fields(text, jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.record_search_fields(kind text, payload jsonb) RETURNS TABLE(field text, value text, ord bigint)
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    BEGIN ATOMIC
+ SELECT ((record_search_fields.kind || '.'::text) || f.name),
+     (record_search_fields.payload ->> f.name),
+     f.n
+    FROM unnest(ARRAY['focus'::text, 'question'::text, 'desired_condition'::text, 'approach'::text, 'scope'::text, 'review_condition'::text]) WITH ORDINALITY f(name, n)
+   WHERE (COALESCE((record_search_fields.payload ->> f.name), ''::text) <> ''::text)
+ UNION ALL
+  SELECT (record_search_fields.kind || '.authority_basis.explanation'::text),
+     ((record_search_fields.payload -> 'authority_basis'::text) ->> 'explanation'::text),
+     10
+   WHERE (COALESCE(((record_search_fields.payload -> 'authority_basis'::text) ->> 'explanation'::text), ''::text) <> ''::text)
+ UNION ALL
+  SELECT ((((((record_search_fields.kind || '.'::text) || a.list) || '['::text) || ((e.n - 1))::text) || '].'::text) || a.key),
+     (e.item ->> a.key),
+     ((100 * a.n) + e.n)
+    FROM (( VALUES ('criteria'::text,'description'::text,1), ('assumptions'::text,'statement'::text,2), ('open_questions'::text,'question'::text,3)) a(list, key, n)
+      CROSS JOIN LATERAL jsonb_array_elements(
+         CASE
+             WHEN (jsonb_typeof((record_search_fields.payload -> a.list)) = 'array'::text) THEN (record_search_fields.payload -> a.list)
+             ELSE '[]'::jsonb
+         END) WITH ORDINALITY e(item, n))
+   WHERE (COALESCE((e.item ->> a.key), ''::text) <> ''::text)
+ UNION ALL
+  SELECT (((record_search_fields.kind || '.review_conditions['::text) || ((e.n - 1))::text) || ']'::text),
+     (e.item #>> '{}'::text[]),
+     (400 + e.n)
+    FROM jsonb_array_elements(
+         CASE
+             WHEN (jsonb_typeof((record_search_fields.payload -> 'review_conditions'::text)) = 'array'::text) THEN (record_search_fields.payload -> 'review_conditions'::text)
+             ELSE '[]'::jsonb
+         END) WITH ORDINALITY e(item, n)
+   WHERE (COALESCE((e.item #>> '{}'::text[]), ''::text) <> ''::text);
+END;
+
+
+--
+-- Name: record_search_text(text, jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.record_search_text(kind text, payload jsonb) RETURNS text
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    RETURN COALESCE((SELECT string_agg(record_search_fields.value, ' '::text ORDER BY record_search_fields.ord) AS string_agg FROM public.record_search_fields(record_search_text.kind, record_search_text.payload) record_search_fields(field, value, ord)), ''::text);
+
+
+--
 -- Name: record_versions; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -327,7 +414,7 @@ CREATE TABLE public.record_versions (
     commitment_target_id text,
     period_start timestamp with time zone,
     period_end timestamp with time zone,
-    search tsvector GENERATED ALWAYS AS (((setweight(to_tsvector('english'::regconfig, title), 'A'::"char") || setweight(to_tsvector('english'::regconfig, body), 'B'::"char")) || setweight(jsonb_to_tsvector('english'::regconfig, payload, '["string"]'::jsonb), 'C'::"char"))) STORED,
+    search tsvector GENERATED ALWAYS AS ((((setweight(to_tsvector('english'::regconfig, title), 'A'::"char") || setweight(to_tsvector('english'::regconfig, body), 'B'::"char")) || setweight(to_tsvector('english'::regconfig, public.record_search_text(kind, payload)), 'C'::"char")) || setweight(to_tsvector('english'::regconfig, public.tags_search_text(tags)), 'D'::"char"))) STORED,
     CONSTRAINT record_versions_commitment_target CHECK (((kind = 'commitment'::text) = (commitment_target_id IS NOT NULL))),
     CONSTRAINT record_versions_maintain_never_achieved CHECK ((NOT ((outcome_mode = 'maintain'::text) AND (state = 'achieved'::text)))),
     CONSTRAINT record_versions_outcome_has_mode CHECK (((kind = 'outcome'::text) = (outcome_mode IS NOT NULL))),
@@ -466,6 +553,24 @@ CREATE FUNCTION public.relation_versions_at(s bigint) RETURNS SETOF public.relat
     FROM public.relation_versions
    WHERE public.is_valid_at(relation_versions.valid_from, relation_versions.valid_to, relation_versions_at.s);
 END;
+
+
+--
+-- Name: search_any_term(tsquery); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.search_any_term(q tsquery) RETURNS tsquery
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    RETURN CASE WHEN (querytree(q) = ANY (ARRAY['T'::text, ''::text])) THEN q ELSE to_tsquery('simple'::regconfig, regexp_replace(querytree(q), '&|<[0-9-]+>'::text, '|'::text, 'g'::text)) END;
+
+
+--
+-- Name: search_query(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.search_query(query text) RETURNS tsquery
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    RETURN CASE WHEN (query ~ '^\s*[A-Za-z][A-Za-z0-9+.-]*:\S+\s*$'::text) THEN plainto_tsquery('english'::regconfig, query) ELSE websearch_to_tsquery('english'::regconfig, query) END;
 
 
 --
@@ -1518,17 +1623,10 @@ CREATE UNIQUE INDEX record_versions_current ON public.record_versions USING btre
 
 
 --
--- Name: record_versions_current_kind_state; Type: INDEX; Schema: public; Owner: -
+-- Name: record_versions_kind_state; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX record_versions_current_kind_state ON public.record_versions USING btree (kind, state) WHERE (valid_to IS NULL);
-
-
---
--- Name: record_versions_current_target; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX record_versions_current_target ON public.record_versions USING btree (commitment_target_id) WHERE (valid_to IS NULL);
+CREATE INDEX record_versions_kind_state ON public.record_versions USING btree (kind, state, valid_from, valid_to);
 
 
 --
@@ -1543,6 +1641,13 @@ CREATE INDEX record_versions_search ON public.record_versions USING gin (search)
 --
 
 CREATE INDEX record_versions_tags ON public.record_versions USING gin (tags);
+
+
+--
+-- Name: record_versions_target; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX record_versions_target ON public.record_versions USING btree (commitment_target_id, valid_from, valid_to);
 
 
 --

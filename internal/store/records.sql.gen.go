@@ -651,26 +651,28 @@ WHERE is_valid_at(v.valid_from, v.valid_to, $1::bigint)
         SELECT 1 FROM record_memberships AS m
         WHERE m.record_id = v.record_id AND m.revision = v.revision))
   AND ($4::text[] IS NULL OR v.kind = ANY ($4::text[]))
-  AND ($5::text[] IS NULL OR v.kind || ':' || v.state = ANY ($5::text[]))
-  AND ($6::boolean IS NULL OR v.archived = $6::boolean)
-  AND ($7::text[] IS NULL OR v.tags @> $7::text[])
-  AND ($8::timestamptz IS NULL OR c.committed_at >= $8::timestamptz)
-  AND ($9::timestamptz IS NULL OR c.committed_at < $9::timestamptz)
-  AND ($10::text IS NULL OR v.record_id = $10::text)
-  AND ($11::text IS NULL OR CASE $12::text
-        WHEN 'created' THEN (r.created_seq, v.record_id) > ($13::bigint, $11::text)
+  AND ($5::text[] IS NULL OR EXISTS (
+        SELECT 1 FROM generate_subscripts($5::text[], 1) AS i
+        WHERE v.kind = ($5::text[])[i] AND v.state = ($6::text[])[i]))
+  AND ($7::boolean IS NULL OR v.archived = $7::boolean)
+  AND ($8::text[] IS NULL OR v.tags @> $8::text[])
+  AND ($9::timestamptz IS NULL OR c.committed_at >= $9::timestamptz)
+  AND ($10::timestamptz IS NULL OR c.committed_at < $10::timestamptz)
+  AND ($11::text IS NULL OR v.record_id = $11::text)
+  AND ($12::text IS NULL OR CASE $13::text
+        WHEN 'created' THEN (r.created_seq, v.record_id) > ($14::bigint, $12::text)
         WHEN 'title' THEN (lower(v.title) COLLATE "C", v.title COLLATE "C", v.record_id)
-                        > (lower($14::text) COLLATE "C", $14::text COLLATE "C", $11::text)
-        ELSE (v.valid_from, v.record_id) < ($13::bigint, $11::text)
+                        > (lower($15::text) COLLATE "C", $15::text COLLATE "C", $12::text)
+        ELSE (v.valid_from, v.record_id) < ($14::bigint, $12::text)
       END)
 ORDER BY
-  CASE WHEN $12::text = 'updated' THEN v.valid_from END DESC,
-  CASE WHEN $12::text = 'updated' THEN v.record_id END DESC,
-  CASE WHEN $12::text = 'created' THEN r.created_seq END,
-  CASE WHEN $12::text = 'title' THEN lower(v.title) COLLATE "C" END,
-  CASE WHEN $12::text = 'title' THEN v.title COLLATE "C" END,
+  CASE WHEN $13::text = 'updated' THEN v.valid_from END DESC,
+  CASE WHEN $13::text = 'updated' THEN v.record_id END DESC,
+  CASE WHEN $13::text = 'created' THEN r.created_seq END,
+  CASE WHEN $13::text = 'title' THEN lower(v.title) COLLATE "C" END,
+  CASE WHEN $13::text = 'title' THEN v.title COLLATE "C" END,
   v.record_id
-LIMIT $15::bigint
+LIMIT $16::bigint
 `
 
 type ListRecordKeysParams struct {
@@ -678,7 +680,8 @@ type ListRecordKeysParams struct {
 	AreaIds       []string   `db:"area_ids"`
 	Unassigned    bool       `db:"unassigned"`
 	Kinds         []string   `db:"kinds"`
-	States        []string   `db:"states"`
+	StateKinds    []string   `db:"state_kinds"`
+	StateNames    []string   `db:"state_names"`
 	Archived      *bool      `db:"archived"`
 	Tags          []string   `db:"tags"`
 	UpdatedAfter  *time.Time `db:"updated_after"`
@@ -708,7 +711,8 @@ func (q *Queries) ListRecordKeys(ctx context.Context, arg ListRecordKeysParams) 
 		arg.AreaIds,
 		arg.Unassigned,
 		arg.Kinds,
-		arg.States,
+		arg.StateKinds,
+		arg.StateNames,
 		arg.Archived,
 		arg.Tags,
 		arg.UpdatedAfter,

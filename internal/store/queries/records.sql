@@ -108,7 +108,9 @@ WHERE is_valid_at(v.valid_from, v.valid_to, sqlc.arg(seq)::bigint)
         SELECT 1 FROM record_memberships AS m
         WHERE m.record_id = v.record_id AND m.revision = v.revision))
   AND (sqlc.narg(kinds)::text[] IS NULL OR v.kind = ANY (sqlc.narg(kinds)::text[]))
-  AND (sqlc.narg(states)::text[] IS NULL OR v.kind || ':' || v.state = ANY (sqlc.narg(states)::text[]))
+  AND (sqlc.narg(state_kinds)::text[] IS NULL OR EXISTS (
+        SELECT 1 FROM generate_subscripts(sqlc.narg(state_kinds)::text[], 1) AS i
+        WHERE v.kind = (sqlc.narg(state_kinds)::text[])[i] AND v.state = (sqlc.narg(state_names)::text[])[i]))
   AND (sqlc.narg(archived)::boolean IS NULL OR v.archived = sqlc.narg(archived)::boolean)
   AND (sqlc.narg(tags)::text[] IS NULL OR v.tags @> sqlc.narg(tags)::text[])
   AND (sqlc.narg(updated_after)::timestamptz IS NULL OR c.committed_at >= sqlc.narg(updated_after)::timestamptz)

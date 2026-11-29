@@ -41,10 +41,14 @@ func (s *Service) GetResource(ctx context.Context, req *horizonv1.GetResourceReq
 	if req.Revision != nil && req.Snapshot != nil {
 		return nil, invalidField("snapshot", "give a revision or a snapshot, not both")
 	}
-	seq := req.GetSnapshot()
-	if req.Snapshot == nil {
-		if seq, err = s.head(ctx); err != nil {
-			return nil, err
+	head, err := s.head(ctx)
+	if err != nil {
+		return nil, err
+	}
+	seq := head
+	if req.Snapshot != nil {
+		if seq = req.GetSnapshot(); seq < 0 || seq > head {
+			return nil, invalidField("snapshot", "snapshot %d is not a committed watermark; the head is %d", seq, head)
 		}
 	}
 	res, err := k.get(ctx, r, target.GetId(), seq, req.GetRevision())

@@ -69,6 +69,88 @@ CREATE INDEX area_versions_validity ON area_versions (valid_from, valid_to);
 
 -- Records.
 
+-- Full-text search covers the fields a person writes and nothing else
+-- (docs/api.md §3): a record's title, body, typed descriptive fields, and
+-- tags, never its IDs, enum values, or units. The fields are named once, in
+-- record_search_fields, which both the stored vectors and the search query's
+-- match reporting read.
+-- +goose StatementBegin
+CREATE FUNCTION record_search_fields(kind text, payload jsonb)
+    RETURNS TABLE (field text, value text, ord bigint)
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    BEGIN ATOMIC
+        SELECT kind || '.' || f.name, payload ->> f.name, f.n
+        FROM unnest(ARRAY['focus', 'question', 'desired_condition', 'approach', 'scope', 'review_condition']) WITH ORDINALITY AS f(name, n)
+        WHERE coalesce(payload ->> f.name, '') <> ''
+        UNION ALL
+        SELECT kind || '.authority_basis.explanation', payload -> 'authority_basis' ->> 'explanation', 10
+        WHERE coalesce(payload -> 'authority_basis' ->> 'explanation', '') <> ''
+        UNION ALL
+        SELECT kind || '.' || a.list || '[' || (e.n - 1)::text || '].' || a.key, e.item ->> a.key, 100 * a.n + e.n
+        FROM (VALUES ('criteria', 'description', 1), ('assumptions', 'statement', 2), ('open_questions', 'question', 3)) AS a(list, key, n)
+        CROSS JOIN LATERAL jsonb_array_elements(
+            CASE WHEN jsonb_typeof(payload -> a.list) = 'array' THEN payload -> a.list ELSE '[]'::jsonb END
+        ) WITH ORDINALITY AS e(item, n)
+        WHERE coalesce(e.item ->> a.key, '') <> ''
+        UNION ALL
+        SELECT kind || '.review_conditions[' || (e.n - 1)::text || ']', e.item #>> '{}', 400 + e.n
+        FROM jsonb_array_elements(
+            CASE WHEN jsonb_typeof(payload -> 'review_conditions') = 'array' THEN payload -> 'review_conditions' ELSE '[]'::jsonb END
+        ) WITH ORDINALITY AS e(item, n)
+        WHERE coalesce(e.item #>> '{}', '') <> '';
+    END;
+-- +goose StatementEnd
+
+-- +goose StatementBegin
+CREATE FUNCTION record_search_text(kind text, payload jsonb) RETURNS text
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    RETURN coalesce((SELECT string_agg(value, ' ' ORDER BY ord) FROM record_search_fields(kind, payload)), '');
+-- +goose StatementEnd
+
+-- +goose StatementBegin
+CREATE FUNCTION observation_search_fields(observations jsonb)
+    RETURNS TABLE (field text, value text, ord bigint)
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    BEGIN ATOMIC
+        SELECT 'observations[' || (e.n - 1)::text || '].text', e.item ->> 'text', e.n
+        FROM jsonb_array_elements(
+            CASE WHEN jsonb_typeof(observations) = 'array' THEN observations ELSE '[]'::jsonb END
+        ) WITH ORDINALITY AS e(item, n)
+        WHERE coalesce(e.item ->> 'text', '') <> '';
+    END;
+-- +goose StatementEnd
+
+-- +goose StatementBegin
+CREATE FUNCTION observation_search_text(observations jsonb) RETURNS text
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    RETURN coalesce((SELECT string_agg(value, ' ' ORDER BY ord) FROM observation_search_fields(observations)), '');
+-- +goose StatementEnd
+
+-- +goose StatementBegin
+CREATE FUNCTION tags_search_text(tags text[]) RETURNS text
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    RETURN coalesce((SELECT string_agg(t, ' ' ORDER BY n) FROM unnest(tags) WITH ORDINALITY AS u(t, n)), '');
+-- +goose StatementEnd
+
+-- A search query: one URI is read plainly, since web-search syntax would
+-- take its punctuation for operators; any other query takes quotes, or,
+-- and a leading minus.
+-- +goose StatementBegin
+CREATE FUNCTION search_query(query text) RETURNS tsquery
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    RETURN CASE WHEN query ~ '^\s*[A-Za-z][A-Za-z0-9+.-]*:\S+\s*$' THEN plainto_tsquery('english', query)
+                ELSE websearch_to_tsquery('english', query) END;
+-- +goose StatementEnd
+
+-- Any of a search query's terms, for reporting which fields matched: the
+-- query's searchable terms with every and and phrase made an or.
+-- +goose StatementBegin
+CREATE FUNCTION search_any_term(q tsquery) RETURNS tsquery
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    RETURN CASE WHEN querytree(q) IN ('T', '') THEN q
+                ELSE to_tsquery('simple', regexp_replace(querytree(q), '&|<[0-9-]+>', '|', 'g')) END;
+-- +goose StatementEnd
+
 CREATE TABLE records (
     id          text   NOT NULL,
     kind        text   NOT NULL,
@@ -107,7 +189,8 @@ CREATE TABLE record_versions (
     search               tsvector GENERATED ALWAYS AS (
         setweight(to_tsvector('english', title), 'A')
         || setweight(to_tsvector('english', body), 'B')
-        || setweight(jsonb_to_tsvector('english', payload, '["string"]'), 'C')
+        || setweight(to_tsvector('english', record_search_text(kind, payload)), 'C')
+        || setweight(to_tsvector('english', tags_search_text(tags)), 'D')
     ) STORED,
 
     CONSTRAINT record_versions_pkey       PRIMARY KEY (record_id, revision),
@@ -146,8 +229,11 @@ CREATE TABLE record_versions (
 );
 
 CREATE UNIQUE INDEX record_versions_current ON record_versions (record_id) WHERE valid_to IS NULL;
-CREATE INDEX record_versions_current_kind_state ON record_versions (kind, state) WHERE valid_to IS NULL;
-CREATE INDEX record_versions_current_target ON record_versions (commitment_target_id) WHERE valid_to IS NULL;
+-- As-of reads filter by the validity range, which does not imply valid_to
+-- IS NULL, so the filters' indexes carry the range rather than covering
+-- only current rows (docs/adrs/001-versioned-tables-for-snapshot-reads.md).
+CREATE INDEX record_versions_kind_state ON record_versions (kind, state, valid_from, valid_to);
+CREATE INDEX record_versions_target ON record_versions (commitment_target_id, valid_from, valid_to);
 CREATE INDEX record_versions_validity ON record_versions (valid_from, valid_to);
 CREATE INDEX record_versions_search ON record_versions USING gin (search);
 CREATE INDEX record_versions_tags ON record_versions USING gin (tags);
@@ -309,7 +395,10 @@ CREATE TABLE contribution_versions (
     body            text   NOT NULL,
     provenance      jsonb  NOT NULL DEFAULT '{}',
     tags            text[] NOT NULL DEFAULT '{}',
-    search          tsvector GENERATED ALWAYS AS (to_tsvector('english', body)) STORED,
+    search          tsvector GENERATED ALWAYS AS (
+        setweight(to_tsvector('english', body), 'B')
+        || setweight(to_tsvector('english', tags_search_text(tags)), 'D')
+    ) STORED,
 
     CONSTRAINT contribution_versions_pkey         PRIMARY KEY (contribution_id, revision),
     CONSTRAINT contribution_versions_contribution FOREIGN KEY (contribution_id) REFERENCES contributions (id),
@@ -437,7 +526,7 @@ CREATE TABLE assessment_versions (
     judgment         text        NOT NULL,
     observations     jsonb       NOT NULL DEFAULT '[]',
     provenance       jsonb       NOT NULL DEFAULT '{}',
-    search           tsvector GENERATED ALWAYS AS (jsonb_to_tsvector('english', observations, '["string"]')) STORED,
+    search           tsvector GENERATED ALWAYS AS (to_tsvector('english', observation_search_text(observations))) STORED,
 
     CONSTRAINT assessment_versions_pkey       PRIMARY KEY (assessment_id, revision),
     CONSTRAINT assessment_versions_assessment FOREIGN KEY (assessment_id, outcome_id) REFERENCES assessments (id, outcome_id),
@@ -712,3 +801,10 @@ DROP TABLE area_versions;
 DROP TABLE areas;
 DROP FUNCTION is_valid_at(bigint, bigint, bigint);
 DROP EXTENSION IF EXISTS btree_gist;
+DROP FUNCTION search_any_term(tsquery);
+DROP FUNCTION search_query(text);
+DROP FUNCTION tags_search_text(text[]);
+DROP FUNCTION observation_search_text(jsonb);
+DROP FUNCTION observation_search_fields(jsonb);
+DROP FUNCTION record_search_text(text, jsonb);
+DROP FUNCTION record_search_fields(text, jsonb);

@@ -146,7 +146,7 @@ func (s *Service) recordFilter(ctx context.Context, r *reader, req *horizonv1.Li
 		if len(f.Kinds) > 0 && !slices.Contains(f.Kinds, kind) {
 			return f, false, invalidField(at, "a %s state cannot match, since kinds leaves out %s records", kind, kind)
 		}
-		f.States = append(f.States, kind+":"+stateName(field, m.Get(field).Enum()))
+		f.StateKinds, f.StateNames = append(f.StateKinds, kind), append(f.StateNames, stateName(field, m.Get(field).Enum()))
 	}
 	if len(req.GetTags()) > 0 {
 		f.Tags = dedupe(req.GetTags())

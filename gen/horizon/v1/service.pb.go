@@ -331,12 +331,13 @@ type ContextSection int32
 const (
 	// CONTEXT_SECTION_UNSPECIFIED is the zero value and is rejected.
 	ContextSection_CONTEXT_SECTION_UNSPECIFIED ContextSection = 0
-	// CONTEXT_SECTION_OUTCOMES is current outcomes and their criteria.
+	// CONTEXT_SECTION_OUTCOMES is current outcomes and their criteria:
+	// proposed, pursuing, and paused, most recently changed first by commit
+	// sequence. Every record section orders the same way.
 	ContextSection_CONTEXT_SECTION_OUTCOMES ContextSection = 1
-	// CONTEXT_SECTION_STRATEGIES is selected and proposed strategies.
+	// CONTEXT_SECTION_STRATEGIES is selected strategies.
 	ContextSection_CONTEXT_SECTION_STRATEGIES ContextSection = 2
-	// CONTEXT_SECTION_COMMITMENTS is active, paused, and proposed
-	// commitments.
+	// CONTEXT_SECTION_COMMITMENTS is active and paused commitments.
 	ContextSection_CONTEXT_SECTION_COMMITMENTS ContextSection = 3
 	// CONTEXT_SECTION_INQUIRIES is open and paused inquiries.
 	ContextSection_CONTEXT_SECTION_INQUIRIES ContextSection = 4
@@ -344,16 +345,22 @@ const (
 	ContextSection_CONTEXT_SECTION_POSSIBILITIES ContextSection = 5
 	// CONTEXT_SECTION_INTERESTS is active and dormant interests.
 	ContextSection_CONTEXT_SECTION_INTERESTS ContextSection = 6
-	// CONTEXT_SECTION_DECISIONS is recent decisions.
+	// CONTEXT_SECTION_DECISIONS is current decisions about the scope's
+	// records, newest first by commit sequence.
 	ContextSection_CONTEXT_SECTION_DECISIONS ContextSection = 7
-	// CONTEXT_SECTION_ASSESSMENTS is the latest assessments of the outcomes.
+	// CONTEXT_SECTION_ASSESSMENTS is each outcome's latest current
+	// assessment by as-of time, in the outcome section's order.
 	ContextSection_CONTEXT_SECTION_ASSESSMENTS ContextSection = 8
-	// CONTEXT_SECTION_SYNTHESES is stored synthesis contributions, with
-	// their authors, dates, sources, and supersession.
+	// CONTEXT_SECTION_SYNTHESES is current synthesis contributions, with
+	// their authors, dates, sources, and what they replaced, newest first by
+	// commit sequence.
 	ContextSection_CONTEXT_SECTION_SYNTHESES ContextSection = 9
-	// CONTEXT_SECTION_REFERENCES is the references the other sections cite.
+	// CONTEXT_SECTION_REFERENCES is the references the sections before it
+	// cite, in the order first cited.
 	ContextSection_CONTEXT_SECTION_REFERENCES ContextSection = 10
-	// CONTEXT_SECTION_CHANGES is the changes since a cursor.
+	// CONTEXT_SECTION_CHANGES is the ChangeSets after since_cursor, oldest
+	// first by commit sequence; they are the response's changes, and this
+	// section's result counts what the budget left out.
 	ContextSection_CONTEXT_SECTION_CHANGES ContextSection = 11
 )
 
@@ -5915,9 +5922,11 @@ type SearchRequest struct {
 	// types keeps matches of these resource types; records, contributions,
 	// references, decisions, and assessments are searched when empty.
 	Types []ResourceType `protobuf:"varint,3,rep,packed,name=types,proto3,enum=horizon.v1.ResourceType" json:"types,omitempty"`
-	// kinds keeps record matches of these kinds.
+	// kinds keeps record matches of these kinds, and so searches records
+	// only; other types alongside it are refused.
 	Kinds []RecordKind `protobuf:"varint,4,rep,packed,name=kinds,proto3,enum=horizon.v1.RecordKind" json:"kinds,omitempty"`
-	// states keeps record matches in these states.
+	// states keeps record matches in these states, and so searches records
+	// only, as kinds does.
 	States []*RecordState `protobuf:"bytes,5,rep,name=states,proto3" json:"states,omitempty"`
 	// archive says whether archived resources match.
 	Archive ArchiveFilter `protobuf:"varint,6,opt,name=archive,proto3,enum=horizon.v1.ArchiveFilter" json:"archive,omitempty"`
@@ -6656,8 +6665,8 @@ type GetContextRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// scope is the scope to assemble; global when absent.
 	Scope *Scope `protobuf:"bytes,1,opt,name=scope,proto3" json:"scope,omitempty"`
-	// focus are resources to center the context on, with their
-	// neighborhoods.
+	// focus are resources returned in full beside the sections, counted
+	// against the budget; Traverse walks their neighborhoods.
 	Focus []*ResourceRef `protobuf:"bytes,2,rep,name=focus,proto3" json:"focus,omitempty"`
 	// sections are the sections to assemble; every section but changes when
 	// empty.

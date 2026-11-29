@@ -3121,14 +3121,16 @@ export type SearchRequest = Message<"horizon.v1.SearchRequest"> & {
   types: ResourceType[];
 
   /**
-   * kinds keeps record matches of these kinds.
+   * kinds keeps record matches of these kinds, and so searches records
+   * only; other types alongside it are refused.
    *
    * @generated from field: repeated horizon.v1.RecordKind kinds = 4;
    */
   kinds: RecordKind[];
 
   /**
-   * states keeps record matches in these states.
+   * states keeps record matches in these states, and so searches records
+   * only, as kinds does.
    *
    * @generated from field: repeated horizon.v1.RecordState states = 5;
    */
@@ -3555,8 +3557,8 @@ export type GetContextRequest = Message<"horizon.v1.GetContextRequest"> & {
   scope?: Scope | undefined;
 
   /**
-   * focus are resources to center the context on, with their
-   * neighborhoods.
+   * focus are resources returned in full beside the sections, counted
+   * against the budget; Traverse walks their neighborhoods.
    *
    * @generated from field: repeated horizon.v1.ResourceRef focus = 2;
    */
@@ -4926,22 +4928,23 @@ export enum ContextSection {
   UNSPECIFIED = 0,
 
   /**
-   * CONTEXT_SECTION_OUTCOMES is current outcomes and their criteria.
+   * CONTEXT_SECTION_OUTCOMES is current outcomes and their criteria:
+   * proposed, pursuing, and paused, most recently changed first by commit
+   * sequence. Every record section orders the same way.
    *
    * @generated from enum value: CONTEXT_SECTION_OUTCOMES = 1;
    */
   OUTCOMES = 1,
 
   /**
-   * CONTEXT_SECTION_STRATEGIES is selected and proposed strategies.
+   * CONTEXT_SECTION_STRATEGIES is selected strategies.
    *
    * @generated from enum value: CONTEXT_SECTION_STRATEGIES = 2;
    */
   STRATEGIES = 2,
 
   /**
-   * CONTEXT_SECTION_COMMITMENTS is active, paused, and proposed
-   * commitments.
+   * CONTEXT_SECTION_COMMITMENTS is active and paused commitments.
    *
    * @generated from enum value: CONTEXT_SECTION_COMMITMENTS = 3;
    */
@@ -4969,36 +4972,42 @@ export enum ContextSection {
   INTERESTS = 6,
 
   /**
-   * CONTEXT_SECTION_DECISIONS is recent decisions.
+   * CONTEXT_SECTION_DECISIONS is current decisions about the scope's
+   * records, newest first by commit sequence.
    *
    * @generated from enum value: CONTEXT_SECTION_DECISIONS = 7;
    */
   DECISIONS = 7,
 
   /**
-   * CONTEXT_SECTION_ASSESSMENTS is the latest assessments of the outcomes.
+   * CONTEXT_SECTION_ASSESSMENTS is each outcome's latest current
+   * assessment by as-of time, in the outcome section's order.
    *
    * @generated from enum value: CONTEXT_SECTION_ASSESSMENTS = 8;
    */
   ASSESSMENTS = 8,
 
   /**
-   * CONTEXT_SECTION_SYNTHESES is stored synthesis contributions, with
-   * their authors, dates, sources, and supersession.
+   * CONTEXT_SECTION_SYNTHESES is current synthesis contributions, with
+   * their authors, dates, sources, and what they replaced, newest first by
+   * commit sequence.
    *
    * @generated from enum value: CONTEXT_SECTION_SYNTHESES = 9;
    */
   SYNTHESES = 9,
 
   /**
-   * CONTEXT_SECTION_REFERENCES is the references the other sections cite.
+   * CONTEXT_SECTION_REFERENCES is the references the sections before it
+   * cite, in the order first cited.
    *
    * @generated from enum value: CONTEXT_SECTION_REFERENCES = 10;
    */
   REFERENCES = 10,
 
   /**
-   * CONTEXT_SECTION_CHANGES is the changes since a cursor.
+   * CONTEXT_SECTION_CHANGES is the ChangeSets after since_cursor, oldest
+   * first by commit sequence; they are the response's changes, and this
+   * section's result counts what the budget left out.
    *
    * @generated from enum value: CONTEXT_SECTION_CHANGES = 11;
    */

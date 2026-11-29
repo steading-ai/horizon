@@ -1375,12 +1375,13 @@ enum PlacementSource {
 enum ContextSection {
   // CONTEXT_SECTION_UNSPECIFIED is the zero value and is rejected.
   CONTEXT_SECTION_UNSPECIFIED = 0;
-  // CONTEXT_SECTION_OUTCOMES is current outcomes and their criteria.
+  // CONTEXT_SECTION_OUTCOMES is current outcomes and their criteria:
+  // proposed, pursuing, and paused, most recently changed first by commit
+  // sequence. Every record section orders the same way.
   CONTEXT_SECTION_OUTCOMES = 1;
-  // CONTEXT_SECTION_STRATEGIES is selected and proposed strategies.
+  // CONTEXT_SECTION_STRATEGIES is selected strategies.
   CONTEXT_SECTION_STRATEGIES = 2;
-  // CONTEXT_SECTION_COMMITMENTS is active, paused, and proposed
-  // commitments.
+  // CONTEXT_SECTION_COMMITMENTS is active and paused commitments.
   CONTEXT_SECTION_COMMITMENTS = 3;
   // CONTEXT_SECTION_INQUIRIES is open and paused inquiries.
   CONTEXT_SECTION_INQUIRIES = 4;
@@ -1388,16 +1389,22 @@ enum ContextSection {
   CONTEXT_SECTION_POSSIBILITIES = 5;
   // CONTEXT_SECTION_INTERESTS is active and dormant interests.
   CONTEXT_SECTION_INTERESTS = 6;
-  // CONTEXT_SECTION_DECISIONS is recent decisions.
+  // CONTEXT_SECTION_DECISIONS is current decisions about the scope's
+  // records, newest first by commit sequence.
   CONTEXT_SECTION_DECISIONS = 7;
-  // CONTEXT_SECTION_ASSESSMENTS is the latest assessments of the outcomes.
+  // CONTEXT_SECTION_ASSESSMENTS is each outcome's latest current
+  // assessment by as-of time, in the outcome section's order.
   CONTEXT_SECTION_ASSESSMENTS = 8;
-  // CONTEXT_SECTION_SYNTHESES is stored synthesis contributions, with
-  // their authors, dates, sources, and supersession.
+  // CONTEXT_SECTION_SYNTHESES is current synthesis contributions, with
+  // their authors, dates, sources, and what they replaced, newest first by
+  // commit sequence.
   CONTEXT_SECTION_SYNTHESES = 9;
-  // CONTEXT_SECTION_REFERENCES is the references the other sections cite.
+  // CONTEXT_SECTION_REFERENCES is the references the sections before it
+  // cite, in the order first cited.
   CONTEXT_SECTION_REFERENCES = 10;
-  // CONTEXT_SECTION_CHANGES is the changes since a cursor.
+  // CONTEXT_SECTION_CHANGES is the ChangeSets after since_cursor, oldest
+  // first by commit sequence; they are the response's changes, and this
+  // section's result counts what the budget left out.
   CONTEXT_SECTION_CHANGES = 11;
 }
 
@@ -1776,9 +1783,11 @@ message SearchRequest {
   // types keeps matches of these resource types; records, contributions,
   // references, decisions, and assessments are searched when empty.
   repeated ResourceType types = 3;
-  // kinds keeps record matches of these kinds.
+  // kinds keeps record matches of these kinds, and so searches records
+  // only; other types alongside it are refused.
   repeated RecordKind kinds = 4;
-  // states keeps record matches in these states.
+  // states keeps record matches in these states, and so searches records
+  // only, as kinds does.
   repeated RecordState states = 5;
   // archive says whether archived resources match.
   ArchiveFilter archive = 6;
@@ -1905,8 +1914,8 @@ message ContextBudget {
 message GetContextRequest {
   // scope is the scope to assemble; global when absent.
   Scope scope = 1;
-  // focus are resources to center the context on, with their
-  // neighborhoods.
+  // focus are resources returned in full beside the sections, counted
+  // against the budget; Traverse walks their neighborhoods.
   repeated ResourceRef focus = 2;
   // sections are the sections to assemble; every section but changes when
   // empty.

@@ -27,3 +27,6 @@ LIMIT sqlc.arg(page_size)::bigint;
 -- name: ListChangeSetEntries :many
 SELECT * FROM changeset_entries WHERE seq = $1 ORDER BY ordinal;
 
+
+-- name: CountChangeSetsBetween :one
+SELECT count(*)::bigint FROM changesets WHERE seq > sqlc.arg(after)::bigint AND seq <= sqlc.arg(upto)::bigint;

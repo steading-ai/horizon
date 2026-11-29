@@ -397,7 +397,7 @@ func (s *Service) GetPortfolio(ctx context.Context, req *horizonv1.GetPortfolioR
 		}
 	}
 	for _, st := range states {
-		params.States = append(params.States, kindCommitment+":"+st)
+		params.StateKinds, params.StateNames = append(params.StateKinds, kindCommitment), append(params.StateNames, st)
 	}
 
 	// Every selected commitment, once, oldest first: the totals cover them
