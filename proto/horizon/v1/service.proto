@@ -1689,6 +1689,27 @@ message GetCapabilitiesResponse {
   // content, which a client labels as such
   // (docs/adrs/009-demo-data-through-the-public-api.md).
   bool demo_content = 8;
+  // relation_rules are the endpoints each relation kind allows
+  // (docs/domain-model.md §8), so a client offers only what the server
+  // accepts.
+  repeated RelationRule relation_rules = 9;
+}
+
+// RelationRule is which endpoints one relation kind allows. An endpoint is
+// named by a resource type, such as "reference" or "contribution"; by
+// "record", for a record of any kind; or by a record kind, such as
+// "outcome", for a record of that kind.
+message RelationRule {
+  // kind is the relation kind.
+  RelationKind kind = 1;
+  // sources are the endpoints the relation may start from.
+  repeated string sources = 2;
+  // targets are the endpoints the relation may point to.
+  repeated string targets = 3;
+  // same_kind requires a record source and target of one kind.
+  bool same_kind = 4;
+  // acyclic is whether the relation's graph may not form a cycle.
+  bool acyclic = 5;
 }
 
 // GetResourceRequest is the request of GetResource.

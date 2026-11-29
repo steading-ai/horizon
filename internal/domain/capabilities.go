@@ -3,6 +3,8 @@ package domain
 import (
 	"context"
 	"fmt"
+	"slices"
+	"strings"
 
 	horizonv1 "github.com/steading-ai/horizon/gen/horizon/v1"
 )
@@ -39,6 +41,21 @@ func Limits() *horizonv1.Limits {
 	}
 }
 
+// RelationRules are the relation endpoint rules as the contract carries
+// them, from the table that validates every relation, in kind order.
+func RelationRules() []*horizonv1.RelationRule {
+	var rules []*horizonv1.RelationRule
+	for name, r := range endpointRules {
+		kind := horizonv1.RelationKind(horizonv1.RelationKind_value["RELATION_KIND_"+strings.ToUpper(name)])
+		rules = append(rules, &horizonv1.RelationRule{
+			Kind: kind, Sources: slices.Clone(r.sources), Targets: slices.Clone(r.targets),
+			SameKind: r.sameKind, Acyclic: slices.Contains(acyclic, name),
+		})
+	}
+	slices.SortFunc(rules, func(a, b *horizonv1.RelationRule) int { return int(a.GetKind()) - int(b.GetKind()) })
+	return rules
+}
+
 // Capabilities describes this server: versions, the instance, what it
 // holds and accepts, and its bounds. It names no model or inference
 // setting, because there is none.
@@ -65,6 +82,7 @@ func (s *Service) Capabilities(ctx context.Context) (*horizonv1.GetCapabilitiesR
 	for i := range ops.Len() {
 		res.Mutations = append(res.Mutations, string(ops.Get(i).Name()))
 	}
+	res.RelationRules = RelationRules()
 	if res.DemoContent, err = s.store.Queries().HasDemoKeys(ctx); err != nil {
 		return nil, fmt.Errorf("domain: look for demo content: %w", err)
 	}

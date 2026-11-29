@@ -1243,3 +1243,107 @@ fieldset.bare {
 .record-edit .input {
   width: auto;
 }
+
+/* A record's supporting material (docs/ux.md §4, §5) */
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown p + p,
+.markdown ul,
+.markdown ol,
+.markdown pre {
+  margin-top: var(--space-2);
+}
+
+.markdown.body {
+  white-space: normal;
+}
+
+.markdown pre {
+  overflow-x: auto;
+  padding: var(--space-2);
+  background: var(--surface-sunken);
+}
+
+.relation-group + .relation-group {
+  margin-top: var(--space-3);
+}
+
+.relation-group h4 {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin-bottom: var(--space-1);
+}
+
+.relation,
+.reference,
+.contribution,
+.decision {
+  padding: var(--space-2) 0;
+}
+
+/* Retracted and superseded items stay legible: a rule and their badge
+   set them apart, not faded text. */
+.removed,
+.superseded {
+  padding-left: var(--space-3);
+  border-left: 3px dashed var(--border-strong);
+}
+
+.retracted {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.retracted > summary {
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.uri code {
+  overflow-wrap: anywhere;
+}
+
+.support-form {
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+}
+
+.support-form .actions,
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.inline-form {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.inline-form .input {
+  width: auto;
+}
+
+fieldset.choice {
+  border: 0;
+  padding: 0;
+  margin: var(--space-2) 0;
+}
+
+fieldset.choice .toggle {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+li[tabindex="-1"]:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

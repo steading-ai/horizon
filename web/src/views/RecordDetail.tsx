@@ -2,6 +2,7 @@ import { useMutation } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
+import { Markdown } from "../components/Markdown";
 import { Loading, Problem } from "../components/RecordTable";
 import { ComparisonOperator, OutcomeMode, OutcomeScale, type Record as RecordMessage } from "../gen/horizon/v1/resources_pb";
 import { HorizonService } from "../gen/horizon/v1/service_pb";
@@ -9,9 +10,13 @@ import { failureOf, type Failure } from "../lib/errors";
 import { enumName, isDemo, isoOf, kindOf, operatorText, stateOf, when } from "../lib/format";
 import { announce } from "../shell/announce";
 import { Editor, type Errors } from "./record/Editor";
+import { Contributions } from "./record/Contributions";
+import { Decisions } from "./record/Decisions";
 import { Memberships } from "./record/Memberships";
 import { conflicts, draftOf, fieldValue, patchOf, paths, rebase, validate, type Draft, type Path } from "./record/model";
 import { Provenance } from "./record/Provenance";
+import { References } from "./record/References";
+import { Relations } from "./record/Relations";
 import { StateActions } from "./record/StateActions";
 import { RecordTitle, useRecord } from "./record/useRecord";
 import { ViewFields } from "./record/ViewFields";
@@ -169,11 +174,15 @@ export function RecordDetail({ id, headingLevel }: { id: string; headingLevel: 1
             <StateActions record={rec} next={res.data.nextStates} />
           </div>
           <ViewFields record={rec} />
-          {rec.body ? <div className="body">{rec.body}</div> : null}
+          {rec.body ? <Markdown text={rec.body} className="body" /> : null}
           {rec.tags.length > 0 ? <p className="muted">Tags: {rec.tags.join(", ")}</p> : null}
         </>
       )}
       <Memberships record={rec} />
+      <Relations record={rec} />
+      <References record={rec} />
+      <Contributions record={rec} />
+      <Decisions record={rec} />
       <Provenance record={rec} />
     </article>
   );

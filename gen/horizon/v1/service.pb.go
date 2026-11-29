@@ -4163,7 +4163,11 @@ type GetCapabilitiesResponse struct {
 	// horizon.demo. namespace: whether the instance holds fictional demo
 	// content, which a client labels as such
 	// (docs/adrs/009-demo-data-through-the-public-api.md).
-	DemoContent   bool `protobuf:"varint,8,opt,name=demo_content,json=demoContent,proto3" json:"demo_content,omitempty"`
+	DemoContent bool `protobuf:"varint,8,opt,name=demo_content,json=demoContent,proto3" json:"demo_content,omitempty"`
+	// relation_rules are the endpoints each relation kind allows
+	// (docs/domain-model.md §8), so a client offers only what the server
+	// accepts.
+	RelationRules []*RelationRule `protobuf:"bytes,9,rep,name=relation_rules,json=relationRules,proto3" json:"relation_rules,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4254,6 +4258,98 @@ func (x *GetCapabilitiesResponse) GetDemoContent() bool {
 	return false
 }
 
+func (x *GetCapabilitiesResponse) GetRelationRules() []*RelationRule {
+	if x != nil {
+		return x.RelationRules
+	}
+	return nil
+}
+
+// RelationRule is which endpoints one relation kind allows. An endpoint is
+// named by a resource type, such as "reference" or "contribution"; by
+// "record", for a record of any kind; or by a record kind, such as
+// "outcome", for a record of that kind.
+type RelationRule struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// kind is the relation kind.
+	Kind RelationKind `protobuf:"varint,1,opt,name=kind,proto3,enum=horizon.v1.RelationKind" json:"kind,omitempty"`
+	// sources are the endpoints the relation may start from.
+	Sources []string `protobuf:"bytes,2,rep,name=sources,proto3" json:"sources,omitempty"`
+	// targets are the endpoints the relation may point to.
+	Targets []string `protobuf:"bytes,3,rep,name=targets,proto3" json:"targets,omitempty"`
+	// same_kind requires a record source and target of one kind.
+	SameKind bool `protobuf:"varint,4,opt,name=same_kind,json=sameKind,proto3" json:"same_kind,omitempty"`
+	// acyclic is whether the relation's graph may not form a cycle.
+	Acyclic       bool `protobuf:"varint,5,opt,name=acyclic,proto3" json:"acyclic,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RelationRule) Reset() {
+	*x = RelationRule{}
+	mi := &file_horizon_v1_service_proto_msgTypes[61]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RelationRule) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RelationRule) ProtoMessage() {}
+
+func (x *RelationRule) ProtoReflect() protoreflect.Message {
+	mi := &file_horizon_v1_service_proto_msgTypes[61]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RelationRule.ProtoReflect.Descriptor instead.
+func (*RelationRule) Descriptor() ([]byte, []int) {
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{61}
+}
+
+func (x *RelationRule) GetKind() RelationKind {
+	if x != nil {
+		return x.Kind
+	}
+	return RelationKind_RELATION_KIND_UNSPECIFIED
+}
+
+func (x *RelationRule) GetSources() []string {
+	if x != nil {
+		return x.Sources
+	}
+	return nil
+}
+
+func (x *RelationRule) GetTargets() []string {
+	if x != nil {
+		return x.Targets
+	}
+	return nil
+}
+
+func (x *RelationRule) GetSameKind() bool {
+	if x != nil {
+		return x.SameKind
+	}
+	return false
+}
+
+func (x *RelationRule) GetAcyclic() bool {
+	if x != nil {
+		return x.Acyclic
+	}
+	return false
+}
+
 // GetResourceRequest is the request of GetResource.
 type GetResourceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -4275,7 +4371,7 @@ type GetResourceRequest struct {
 
 func (x *GetResourceRequest) Reset() {
 	*x = GetResourceRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[61]
+	mi := &file_horizon_v1_service_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4287,7 +4383,7 @@ func (x *GetResourceRequest) String() string {
 func (*GetResourceRequest) ProtoMessage() {}
 
 func (x *GetResourceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[61]
+	mi := &file_horizon_v1_service_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4300,7 +4396,7 @@ func (x *GetResourceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetResourceRequest.ProtoReflect.Descriptor instead.
 func (*GetResourceRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{61}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *GetResourceRequest) GetSelector() isGetResourceRequest_Selector {
@@ -4385,7 +4481,7 @@ type GetResourceResponse struct {
 
 func (x *GetResourceResponse) Reset() {
 	*x = GetResourceResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[62]
+	mi := &file_horizon_v1_service_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4397,7 +4493,7 @@ func (x *GetResourceResponse) String() string {
 func (*GetResourceResponse) ProtoMessage() {}
 
 func (x *GetResourceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[62]
+	mi := &file_horizon_v1_service_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4410,7 +4506,7 @@ func (x *GetResourceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetResourceResponse.ProtoReflect.Descriptor instead.
 func (*GetResourceResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{62}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *GetResourceResponse) GetResource() *Resource {
@@ -4463,7 +4559,7 @@ type LookupExternalKeyRequest struct {
 
 func (x *LookupExternalKeyRequest) Reset() {
 	*x = LookupExternalKeyRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[63]
+	mi := &file_horizon_v1_service_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4475,7 +4571,7 @@ func (x *LookupExternalKeyRequest) String() string {
 func (*LookupExternalKeyRequest) ProtoMessage() {}
 
 func (x *LookupExternalKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[63]
+	mi := &file_horizon_v1_service_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4488,7 +4584,7 @@ func (x *LookupExternalKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LookupExternalKeyRequest.ProtoReflect.Descriptor instead.
 func (*LookupExternalKeyRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{63}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *LookupExternalKeyRequest) GetType() ResourceType {
@@ -4528,7 +4624,7 @@ type LookupExternalKeyResponse struct {
 
 func (x *LookupExternalKeyResponse) Reset() {
 	*x = LookupExternalKeyResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[64]
+	mi := &file_horizon_v1_service_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4540,7 +4636,7 @@ func (x *LookupExternalKeyResponse) String() string {
 func (*LookupExternalKeyResponse) ProtoMessage() {}
 
 func (x *LookupExternalKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[64]
+	mi := &file_horizon_v1_service_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4553,7 +4649,7 @@ func (x *LookupExternalKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LookupExternalKeyResponse.ProtoReflect.Descriptor instead.
 func (*LookupExternalKeyResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{64}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *LookupExternalKeyResponse) GetResource() *Resource {
@@ -4595,7 +4691,7 @@ type AreaEntry struct {
 
 func (x *AreaEntry) Reset() {
 	*x = AreaEntry{}
-	mi := &file_horizon_v1_service_proto_msgTypes[65]
+	mi := &file_horizon_v1_service_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4607,7 +4703,7 @@ func (x *AreaEntry) String() string {
 func (*AreaEntry) ProtoMessage() {}
 
 func (x *AreaEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[65]
+	mi := &file_horizon_v1_service_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4620,7 +4716,7 @@ func (x *AreaEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AreaEntry.ProtoReflect.Descriptor instead.
 func (*AreaEntry) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{65}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *AreaEntry) GetArea() *Area {
@@ -4675,7 +4771,7 @@ type ListAreasRequest struct {
 
 func (x *ListAreasRequest) Reset() {
 	*x = ListAreasRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[66]
+	mi := &file_horizon_v1_service_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4687,7 +4783,7 @@ func (x *ListAreasRequest) String() string {
 func (*ListAreasRequest) ProtoMessage() {}
 
 func (x *ListAreasRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[66]
+	mi := &file_horizon_v1_service_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4700,7 +4796,7 @@ func (x *ListAreasRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAreasRequest.ProtoReflect.Descriptor instead.
 func (*ListAreasRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{66}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *ListAreasRequest) GetParent() isListAreasRequest_Parent {
@@ -4784,7 +4880,7 @@ type ListAreasResponse struct {
 
 func (x *ListAreasResponse) Reset() {
 	*x = ListAreasResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[67]
+	mi := &file_horizon_v1_service_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4796,7 +4892,7 @@ func (x *ListAreasResponse) String() string {
 func (*ListAreasResponse) ProtoMessage() {}
 
 func (x *ListAreasResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[67]
+	mi := &file_horizon_v1_service_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4809,7 +4905,7 @@ func (x *ListAreasResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAreasResponse.ProtoReflect.Descriptor instead.
 func (*ListAreasResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{67}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *ListAreasResponse) GetAreas() []*AreaEntry {
@@ -4874,7 +4970,7 @@ type ListRecordsRequest struct {
 
 func (x *ListRecordsRequest) Reset() {
 	*x = ListRecordsRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[68]
+	mi := &file_horizon_v1_service_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4886,7 +4982,7 @@ func (x *ListRecordsRequest) String() string {
 func (*ListRecordsRequest) ProtoMessage() {}
 
 func (x *ListRecordsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[68]
+	mi := &file_horizon_v1_service_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4899,7 +4995,7 @@ func (x *ListRecordsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRecordsRequest.ProtoReflect.Descriptor instead.
 func (*ListRecordsRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{68}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *ListRecordsRequest) GetScope() *Scope {
@@ -5003,7 +5099,7 @@ type ListRecordsResponse struct {
 
 func (x *ListRecordsResponse) Reset() {
 	*x = ListRecordsResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[69]
+	mi := &file_horizon_v1_service_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5015,7 +5111,7 @@ func (x *ListRecordsResponse) String() string {
 func (*ListRecordsResponse) ProtoMessage() {}
 
 func (x *ListRecordsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[69]
+	mi := &file_horizon_v1_service_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5028,7 +5124,7 @@ func (x *ListRecordsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRecordsResponse.ProtoReflect.Descriptor instead.
 func (*ListRecordsResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{69}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *ListRecordsResponse) GetRecords() []*Record {
@@ -5082,7 +5178,7 @@ type ListReferencesRequest struct {
 
 func (x *ListReferencesRequest) Reset() {
 	*x = ListReferencesRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[70]
+	mi := &file_horizon_v1_service_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5094,7 +5190,7 @@ func (x *ListReferencesRequest) String() string {
 func (*ListReferencesRequest) ProtoMessage() {}
 
 func (x *ListReferencesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[70]
+	mi := &file_horizon_v1_service_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5107,7 +5203,7 @@ func (x *ListReferencesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListReferencesRequest.ProtoReflect.Descriptor instead.
 func (*ListReferencesRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{70}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *ListReferencesRequest) GetUri() string {
@@ -5176,7 +5272,7 @@ type ListReferencesResponse struct {
 
 func (x *ListReferencesResponse) Reset() {
 	*x = ListReferencesResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[71]
+	mi := &file_horizon_v1_service_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5188,7 +5284,7 @@ func (x *ListReferencesResponse) String() string {
 func (*ListReferencesResponse) ProtoMessage() {}
 
 func (x *ListReferencesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[71]
+	mi := &file_horizon_v1_service_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5201,7 +5297,7 @@ func (x *ListReferencesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListReferencesResponse.ProtoReflect.Descriptor instead.
 func (*ListReferencesResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{71}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *ListReferencesResponse) GetReferences() []*Reference {
@@ -5255,7 +5351,7 @@ type ListRelationsRequest struct {
 
 func (x *ListRelationsRequest) Reset() {
 	*x = ListRelationsRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[72]
+	mi := &file_horizon_v1_service_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5267,7 +5363,7 @@ func (x *ListRelationsRequest) String() string {
 func (*ListRelationsRequest) ProtoMessage() {}
 
 func (x *ListRelationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[72]
+	mi := &file_horizon_v1_service_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5280,7 +5376,7 @@ func (x *ListRelationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRelationsRequest.ProtoReflect.Descriptor instead.
 func (*ListRelationsRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{72}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *ListRelationsRequest) GetEndpoint() *ResourceRef {
@@ -5352,7 +5448,7 @@ type ListRelationsResponse struct {
 
 func (x *ListRelationsResponse) Reset() {
 	*x = ListRelationsResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[73]
+	mi := &file_horizon_v1_service_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5364,7 +5460,7 @@ func (x *ListRelationsResponse) String() string {
 func (*ListRelationsResponse) ProtoMessage() {}
 
 func (x *ListRelationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[73]
+	mi := &file_horizon_v1_service_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5377,7 +5473,7 @@ func (x *ListRelationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRelationsResponse.ProtoReflect.Descriptor instead.
 func (*ListRelationsResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{73}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *ListRelationsResponse) GetRelations() []*Relation {
@@ -5444,7 +5540,7 @@ type ListContributionsRequest struct {
 
 func (x *ListContributionsRequest) Reset() {
 	*x = ListContributionsRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[74]
+	mi := &file_horizon_v1_service_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5456,7 +5552,7 @@ func (x *ListContributionsRequest) String() string {
 func (*ListContributionsRequest) ProtoMessage() {}
 
 func (x *ListContributionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[74]
+	mi := &file_horizon_v1_service_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5469,7 +5565,7 @@ func (x *ListContributionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListContributionsRequest.ProtoReflect.Descriptor instead.
 func (*ListContributionsRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{74}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *ListContributionsRequest) GetRecordId() string {
@@ -5553,7 +5649,7 @@ type ListContributionsResponse struct {
 
 func (x *ListContributionsResponse) Reset() {
 	*x = ListContributionsResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[75]
+	mi := &file_horizon_v1_service_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5565,7 +5661,7 @@ func (x *ListContributionsResponse) String() string {
 func (*ListContributionsResponse) ProtoMessage() {}
 
 func (x *ListContributionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[75]
+	mi := &file_horizon_v1_service_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5578,7 +5674,7 @@ func (x *ListContributionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListContributionsResponse.ProtoReflect.Descriptor instead.
 func (*ListContributionsResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{75}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *ListContributionsResponse) GetContributions() []*Contribution {
@@ -5631,7 +5727,7 @@ type ListDecisionsRequest struct {
 
 func (x *ListDecisionsRequest) Reset() {
 	*x = ListDecisionsRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[76]
+	mi := &file_horizon_v1_service_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5643,7 +5739,7 @@ func (x *ListDecisionsRequest) String() string {
 func (*ListDecisionsRequest) ProtoMessage() {}
 
 func (x *ListDecisionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[76]
+	mi := &file_horizon_v1_service_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5656,7 +5752,7 @@ func (x *ListDecisionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDecisionsRequest.ProtoReflect.Descriptor instead.
 func (*ListDecisionsRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{76}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *ListDecisionsRequest) GetAffectedRecordId() string {
@@ -5718,7 +5814,7 @@ type ListDecisionsResponse struct {
 
 func (x *ListDecisionsResponse) Reset() {
 	*x = ListDecisionsResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[77]
+	mi := &file_horizon_v1_service_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5730,7 +5826,7 @@ func (x *ListDecisionsResponse) String() string {
 func (*ListDecisionsResponse) ProtoMessage() {}
 
 func (x *ListDecisionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[77]
+	mi := &file_horizon_v1_service_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5743,7 +5839,7 @@ func (x *ListDecisionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDecisionsResponse.ProtoReflect.Descriptor instead.
 func (*ListDecisionsResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{77}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *ListDecisionsResponse) GetDecisions() []*Decision {
@@ -5795,7 +5891,7 @@ type ListAssessmentsRequest struct {
 
 func (x *ListAssessmentsRequest) Reset() {
 	*x = ListAssessmentsRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[78]
+	mi := &file_horizon_v1_service_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5807,7 +5903,7 @@ func (x *ListAssessmentsRequest) String() string {
 func (*ListAssessmentsRequest) ProtoMessage() {}
 
 func (x *ListAssessmentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[78]
+	mi := &file_horizon_v1_service_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5820,7 +5916,7 @@ func (x *ListAssessmentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAssessmentsRequest.ProtoReflect.Descriptor instead.
 func (*ListAssessmentsRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{78}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *ListAssessmentsRequest) GetOutcomeId() string {
@@ -5883,7 +5979,7 @@ type ListAssessmentsResponse struct {
 
 func (x *ListAssessmentsResponse) Reset() {
 	*x = ListAssessmentsResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[79]
+	mi := &file_horizon_v1_service_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5895,7 +5991,7 @@ func (x *ListAssessmentsResponse) String() string {
 func (*ListAssessmentsResponse) ProtoMessage() {}
 
 func (x *ListAssessmentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[79]
+	mi := &file_horizon_v1_service_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5908,7 +6004,7 @@ func (x *ListAssessmentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAssessmentsResponse.ProtoReflect.Descriptor instead.
 func (*ListAssessmentsResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{79}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *ListAssessmentsResponse) GetAssessments() []*Assessment {
@@ -5969,7 +6065,7 @@ type SearchRequest struct {
 
 func (x *SearchRequest) Reset() {
 	*x = SearchRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[80]
+	mi := &file_horizon_v1_service_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5981,7 +6077,7 @@ func (x *SearchRequest) String() string {
 func (*SearchRequest) ProtoMessage() {}
 
 func (x *SearchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[80]
+	mi := &file_horizon_v1_service_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5994,7 +6090,7 @@ func (x *SearchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchRequest.ProtoReflect.Descriptor instead.
 func (*SearchRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{80}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *SearchRequest) GetQuery() string {
@@ -6073,7 +6169,7 @@ type SearchMatch struct {
 
 func (x *SearchMatch) Reset() {
 	*x = SearchMatch{}
-	mi := &file_horizon_v1_service_proto_msgTypes[81]
+	mi := &file_horizon_v1_service_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6085,7 +6181,7 @@ func (x *SearchMatch) String() string {
 func (*SearchMatch) ProtoMessage() {}
 
 func (x *SearchMatch) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[81]
+	mi := &file_horizon_v1_service_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6098,7 +6194,7 @@ func (x *SearchMatch) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchMatch.ProtoReflect.Descriptor instead.
 func (*SearchMatch) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{81}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *SearchMatch) GetField() string {
@@ -6137,7 +6233,7 @@ type SearchHit struct {
 
 func (x *SearchHit) Reset() {
 	*x = SearchHit{}
-	mi := &file_horizon_v1_service_proto_msgTypes[82]
+	mi := &file_horizon_v1_service_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6149,7 +6245,7 @@ func (x *SearchHit) String() string {
 func (*SearchHit) ProtoMessage() {}
 
 func (x *SearchHit) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[82]
+	mi := &file_horizon_v1_service_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6162,7 +6258,7 @@ func (x *SearchHit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchHit.ProtoReflect.Descriptor instead.
 func (*SearchHit) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{82}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *SearchHit) GetResource() *ResourceRef {
@@ -6224,7 +6320,7 @@ type SearchResponse struct {
 
 func (x *SearchResponse) Reset() {
 	*x = SearchResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[83]
+	mi := &file_horizon_v1_service_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6236,7 +6332,7 @@ func (x *SearchResponse) String() string {
 func (*SearchResponse) ProtoMessage() {}
 
 func (x *SearchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[83]
+	mi := &file_horizon_v1_service_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6249,7 +6345,7 @@ func (x *SearchResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchResponse.ProtoReflect.Descriptor instead.
 func (*SearchResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{83}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *SearchResponse) GetHits() []*SearchHit {
@@ -6311,7 +6407,7 @@ type TraverseRequest struct {
 
 func (x *TraverseRequest) Reset() {
 	*x = TraverseRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[84]
+	mi := &file_horizon_v1_service_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6323,7 +6419,7 @@ func (x *TraverseRequest) String() string {
 func (*TraverseRequest) ProtoMessage() {}
 
 func (x *TraverseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[84]
+	mi := &file_horizon_v1_service_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6336,7 +6432,7 @@ func (x *TraverseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TraverseRequest.ProtoReflect.Descriptor instead.
 func (*TraverseRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{84}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *TraverseRequest) GetStart() []*ResourceRef {
@@ -6422,7 +6518,7 @@ type TraversalNode struct {
 
 func (x *TraversalNode) Reset() {
 	*x = TraversalNode{}
-	mi := &file_horizon_v1_service_proto_msgTypes[85]
+	mi := &file_horizon_v1_service_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6434,7 +6530,7 @@ func (x *TraversalNode) String() string {
 func (*TraversalNode) ProtoMessage() {}
 
 func (x *TraversalNode) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[85]
+	mi := &file_horizon_v1_service_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6447,7 +6543,7 @@ func (x *TraversalNode) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TraversalNode.ProtoReflect.Descriptor instead.
 func (*TraversalNode) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{85}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *TraversalNode) GetResource() *Resource {
@@ -6485,7 +6581,7 @@ type Truncation struct {
 
 func (x *Truncation) Reset() {
 	*x = Truncation{}
-	mi := &file_horizon_v1_service_proto_msgTypes[86]
+	mi := &file_horizon_v1_service_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6497,7 +6593,7 @@ func (x *Truncation) String() string {
 func (*Truncation) ProtoMessage() {}
 
 func (x *Truncation) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[86]
+	mi := &file_horizon_v1_service_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6510,7 +6606,7 @@ func (x *Truncation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Truncation.ProtoReflect.Descriptor instead.
 func (*Truncation) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{86}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *Truncation) GetTruncated() bool {
@@ -6566,7 +6662,7 @@ type TraverseResponse struct {
 
 func (x *TraverseResponse) Reset() {
 	*x = TraverseResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[87]
+	mi := &file_horizon_v1_service_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6578,7 +6674,7 @@ func (x *TraverseResponse) String() string {
 func (*TraverseResponse) ProtoMessage() {}
 
 func (x *TraverseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[87]
+	mi := &file_horizon_v1_service_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6591,7 +6687,7 @@ func (x *TraverseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TraverseResponse.ProtoReflect.Descriptor instead.
 func (*TraverseResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{87}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *TraverseResponse) GetNodes() []*TraversalNode {
@@ -6638,7 +6734,7 @@ type ContextBudget struct {
 
 func (x *ContextBudget) Reset() {
 	*x = ContextBudget{}
-	mi := &file_horizon_v1_service_proto_msgTypes[88]
+	mi := &file_horizon_v1_service_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6650,7 +6746,7 @@ func (x *ContextBudget) String() string {
 func (*ContextBudget) ProtoMessage() {}
 
 func (x *ContextBudget) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[88]
+	mi := &file_horizon_v1_service_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6663,7 +6759,7 @@ func (x *ContextBudget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContextBudget.ProtoReflect.Descriptor instead.
 func (*ContextBudget) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{88}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *ContextBudget) GetMaxItemsPerSection() int32 {
@@ -6709,7 +6805,7 @@ type GetContextRequest struct {
 
 func (x *GetContextRequest) Reset() {
 	*x = GetContextRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[89]
+	mi := &file_horizon_v1_service_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6721,7 +6817,7 @@ func (x *GetContextRequest) String() string {
 func (*GetContextRequest) ProtoMessage() {}
 
 func (x *GetContextRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[89]
+	mi := &file_horizon_v1_service_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6734,7 +6830,7 @@ func (x *GetContextRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetContextRequest.ProtoReflect.Descriptor instead.
 func (*GetContextRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{89}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *GetContextRequest) GetScope() *Scope {
@@ -6785,7 +6881,7 @@ type ContextItem struct {
 
 func (x *ContextItem) Reset() {
 	*x = ContextItem{}
-	mi := &file_horizon_v1_service_proto_msgTypes[90]
+	mi := &file_horizon_v1_service_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6797,7 +6893,7 @@ func (x *ContextItem) String() string {
 func (*ContextItem) ProtoMessage() {}
 
 func (x *ContextItem) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[90]
+	mi := &file_horizon_v1_service_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6810,7 +6906,7 @@ func (x *ContextItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContextItem.ProtoReflect.Descriptor instead.
 func (*ContextItem) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{90}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *ContextItem) GetResource() *Resource {
@@ -6842,7 +6938,7 @@ type ContextSectionResult struct {
 
 func (x *ContextSectionResult) Reset() {
 	*x = ContextSectionResult{}
-	mi := &file_horizon_v1_service_proto_msgTypes[91]
+	mi := &file_horizon_v1_service_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6854,7 +6950,7 @@ func (x *ContextSectionResult) String() string {
 func (*ContextSectionResult) ProtoMessage() {}
 
 func (x *ContextSectionResult) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[91]
+	mi := &file_horizon_v1_service_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6867,7 +6963,7 @@ func (x *ContextSectionResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContextSectionResult.ProtoReflect.Descriptor instead.
 func (*ContextSectionResult) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{91}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *ContextSectionResult) GetSection() ContextSection {
@@ -6913,7 +7009,7 @@ type GetContextResponse struct {
 
 func (x *GetContextResponse) Reset() {
 	*x = GetContextResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[92]
+	mi := &file_horizon_v1_service_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6925,7 +7021,7 @@ func (x *GetContextResponse) String() string {
 func (*GetContextResponse) ProtoMessage() {}
 
 func (x *GetContextResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[92]
+	mi := &file_horizon_v1_service_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6938,7 +7034,7 @@ func (x *GetContextResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetContextResponse.ProtoReflect.Descriptor instead.
 func (*GetContextResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{92}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *GetContextResponse) GetSnapshot() *Snapshot {
@@ -7004,7 +7100,7 @@ type GetRoadmapRequest struct {
 
 func (x *GetRoadmapRequest) Reset() {
 	*x = GetRoadmapRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[93]
+	mi := &file_horizon_v1_service_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7016,7 +7112,7 @@ func (x *GetRoadmapRequest) String() string {
 func (*GetRoadmapRequest) ProtoMessage() {}
 
 func (x *GetRoadmapRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[93]
+	mi := &file_horizon_v1_service_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7029,7 +7125,7 @@ func (x *GetRoadmapRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRoadmapRequest.ProtoReflect.Descriptor instead.
 func (*GetRoadmapRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{93}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *GetRoadmapRequest) GetScope() *Scope {
@@ -7083,7 +7179,7 @@ type RoadmapEntry struct {
 
 func (x *RoadmapEntry) Reset() {
 	*x = RoadmapEntry{}
-	mi := &file_horizon_v1_service_proto_msgTypes[94]
+	mi := &file_horizon_v1_service_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7095,7 +7191,7 @@ func (x *RoadmapEntry) String() string {
 func (*RoadmapEntry) ProtoMessage() {}
 
 func (x *RoadmapEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[94]
+	mi := &file_horizon_v1_service_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7108,7 +7204,7 @@ func (x *RoadmapEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RoadmapEntry.ProtoReflect.Descriptor instead.
 func (*RoadmapEntry) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{94}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *RoadmapEntry) GetSubject() *Record {
@@ -7154,7 +7250,7 @@ type GetRoadmapResponse struct {
 
 func (x *GetRoadmapResponse) Reset() {
 	*x = GetRoadmapResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[95]
+	mi := &file_horizon_v1_service_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7166,7 +7262,7 @@ func (x *GetRoadmapResponse) String() string {
 func (*GetRoadmapResponse) ProtoMessage() {}
 
 func (x *GetRoadmapResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[95]
+	mi := &file_horizon_v1_service_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7179,7 +7275,7 @@ func (x *GetRoadmapResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRoadmapResponse.ProtoReflect.Descriptor instead.
 func (*GetRoadmapResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{95}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *GetRoadmapResponse) GetEntries() []*RoadmapEntry {
@@ -7224,7 +7320,7 @@ type EffectiveAllocation struct {
 
 func (x *EffectiveAllocation) Reset() {
 	*x = EffectiveAllocation{}
-	mi := &file_horizon_v1_service_proto_msgTypes[96]
+	mi := &file_horizon_v1_service_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7236,7 +7332,7 @@ func (x *EffectiveAllocation) String() string {
 func (*EffectiveAllocation) ProtoMessage() {}
 
 func (x *EffectiveAllocation) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[96]
+	mi := &file_horizon_v1_service_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7249,7 +7345,7 @@ func (x *EffectiveAllocation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EffectiveAllocation.ProtoReflect.Descriptor instead.
 func (*EffectiveAllocation) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{96}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *EffectiveAllocation) GetAllocation() *Allocation {
@@ -7281,7 +7377,7 @@ type PortfolioCommitment struct {
 
 func (x *PortfolioCommitment) Reset() {
 	*x = PortfolioCommitment{}
-	mi := &file_horizon_v1_service_proto_msgTypes[97]
+	mi := &file_horizon_v1_service_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7293,7 +7389,7 @@ func (x *PortfolioCommitment) String() string {
 func (*PortfolioCommitment) ProtoMessage() {}
 
 func (x *PortfolioCommitment) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[97]
+	mi := &file_horizon_v1_service_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7306,7 +7402,7 @@ func (x *PortfolioCommitment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PortfolioCommitment.ProtoReflect.Descriptor instead.
 func (*PortfolioCommitment) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{97}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *PortfolioCommitment) GetCommitment() *Record {
@@ -7360,7 +7456,7 @@ type AllocationTotal struct {
 
 func (x *AllocationTotal) Reset() {
 	*x = AllocationTotal{}
-	mi := &file_horizon_v1_service_proto_msgTypes[98]
+	mi := &file_horizon_v1_service_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7372,7 +7468,7 @@ func (x *AllocationTotal) String() string {
 func (*AllocationTotal) ProtoMessage() {}
 
 func (x *AllocationTotal) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[98]
+	mi := &file_horizon_v1_service_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7385,7 +7481,7 @@ func (x *AllocationTotal) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AllocationTotal.ProtoReflect.Descriptor instead.
 func (*AllocationTotal) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{98}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *AllocationTotal) GetState() CommitmentState {
@@ -7462,7 +7558,7 @@ type GetPortfolioRequest struct {
 
 func (x *GetPortfolioRequest) Reset() {
 	*x = GetPortfolioRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[99]
+	mi := &file_horizon_v1_service_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7474,7 +7570,7 @@ func (x *GetPortfolioRequest) String() string {
 func (*GetPortfolioRequest) ProtoMessage() {}
 
 func (x *GetPortfolioRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[99]
+	mi := &file_horizon_v1_service_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7487,7 +7583,7 @@ func (x *GetPortfolioRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPortfolioRequest.ProtoReflect.Descriptor instead.
 func (*GetPortfolioRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{99}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *GetPortfolioRequest) GetScope() *Scope {
@@ -7538,7 +7634,7 @@ type GetPortfolioResponse struct {
 
 func (x *GetPortfolioResponse) Reset() {
 	*x = GetPortfolioResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[100]
+	mi := &file_horizon_v1_service_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7550,7 +7646,7 @@ func (x *GetPortfolioResponse) String() string {
 func (*GetPortfolioResponse) ProtoMessage() {}
 
 func (x *GetPortfolioResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[100]
+	mi := &file_horizon_v1_service_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7563,7 +7659,7 @@ func (x *GetPortfolioResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPortfolioResponse.ProtoReflect.Descriptor instead.
 func (*GetPortfolioResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{100}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *GetPortfolioResponse) GetCommitments() []*PortfolioCommitment {
@@ -7613,7 +7709,7 @@ type HistoryEntry struct {
 
 func (x *HistoryEntry) Reset() {
 	*x = HistoryEntry{}
-	mi := &file_horizon_v1_service_proto_msgTypes[101]
+	mi := &file_horizon_v1_service_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7625,7 +7721,7 @@ func (x *HistoryEntry) String() string {
 func (*HistoryEntry) ProtoMessage() {}
 
 func (x *HistoryEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[101]
+	mi := &file_horizon_v1_service_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7638,7 +7734,7 @@ func (x *HistoryEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HistoryEntry.ProtoReflect.Descriptor instead.
 func (*HistoryEntry) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{101}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *HistoryEntry) GetRevision() int64 {
@@ -7695,7 +7791,7 @@ type GetResourceHistoryRequest struct {
 
 func (x *GetResourceHistoryRequest) Reset() {
 	*x = GetResourceHistoryRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[102]
+	mi := &file_horizon_v1_service_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7707,7 +7803,7 @@ func (x *GetResourceHistoryRequest) String() string {
 func (*GetResourceHistoryRequest) ProtoMessage() {}
 
 func (x *GetResourceHistoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[102]
+	mi := &file_horizon_v1_service_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7720,7 +7816,7 @@ func (x *GetResourceHistoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetResourceHistoryRequest.ProtoReflect.Descriptor instead.
 func (*GetResourceHistoryRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{102}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *GetResourceHistoryRequest) GetRef() *ResourceRef {
@@ -7774,7 +7870,7 @@ type GetResourceHistoryResponse struct {
 
 func (x *GetResourceHistoryResponse) Reset() {
 	*x = GetResourceHistoryResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[103]
+	mi := &file_horizon_v1_service_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7786,7 +7882,7 @@ func (x *GetResourceHistoryResponse) String() string {
 func (*GetResourceHistoryResponse) ProtoMessage() {}
 
 func (x *GetResourceHistoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[103]
+	mi := &file_horizon_v1_service_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7799,7 +7895,7 @@ func (x *GetResourceHistoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetResourceHistoryResponse.ProtoReflect.Descriptor instead.
 func (*GetResourceHistoryResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{103}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *GetResourceHistoryResponse) GetEntries() []*HistoryEntry {
@@ -7834,7 +7930,7 @@ type GetChangeSetRequest struct {
 
 func (x *GetChangeSetRequest) Reset() {
 	*x = GetChangeSetRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[104]
+	mi := &file_horizon_v1_service_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7846,7 +7942,7 @@ func (x *GetChangeSetRequest) String() string {
 func (*GetChangeSetRequest) ProtoMessage() {}
 
 func (x *GetChangeSetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[104]
+	mi := &file_horizon_v1_service_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7859,7 +7955,7 @@ func (x *GetChangeSetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetChangeSetRequest.ProtoReflect.Descriptor instead.
 func (*GetChangeSetRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{104}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *GetChangeSetRequest) GetId() string {
@@ -7882,7 +7978,7 @@ type GetChangeSetResponse struct {
 
 func (x *GetChangeSetResponse) Reset() {
 	*x = GetChangeSetResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[105]
+	mi := &file_horizon_v1_service_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7894,7 +7990,7 @@ func (x *GetChangeSetResponse) String() string {
 func (*GetChangeSetResponse) ProtoMessage() {}
 
 func (x *GetChangeSetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[105]
+	mi := &file_horizon_v1_service_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7907,7 +8003,7 @@ func (x *GetChangeSetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetChangeSetResponse.ProtoReflect.Descriptor instead.
 func (*GetChangeSetResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{105}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *GetChangeSetResponse) GetChangeset() *ChangeSet {
@@ -7937,7 +8033,7 @@ type GetChangeHeadRequest struct {
 
 func (x *GetChangeHeadRequest) Reset() {
 	*x = GetChangeHeadRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[106]
+	mi := &file_horizon_v1_service_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7949,7 +8045,7 @@ func (x *GetChangeHeadRequest) String() string {
 func (*GetChangeHeadRequest) ProtoMessage() {}
 
 func (x *GetChangeHeadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[106]
+	mi := &file_horizon_v1_service_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7962,7 +8058,7 @@ func (x *GetChangeHeadRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetChangeHeadRequest.ProtoReflect.Descriptor instead.
 func (*GetChangeHeadRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{106}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *GetChangeHeadRequest) GetAsOf() *timestamppb.Timestamp {
@@ -7986,7 +8082,7 @@ type GetChangeHeadResponse struct {
 
 func (x *GetChangeHeadResponse) Reset() {
 	*x = GetChangeHeadResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[107]
+	mi := &file_horizon_v1_service_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7998,7 +8094,7 @@ func (x *GetChangeHeadResponse) String() string {
 func (*GetChangeHeadResponse) ProtoMessage() {}
 
 func (x *GetChangeHeadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[107]
+	mi := &file_horizon_v1_service_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8011,7 +8107,7 @@ func (x *GetChangeHeadResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetChangeHeadResponse.ProtoReflect.Descriptor instead.
 func (*GetChangeHeadResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{107}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *GetChangeHeadResponse) GetCursor() int64 {
@@ -8041,7 +8137,7 @@ type ListChangesRequest struct {
 
 func (x *ListChangesRequest) Reset() {
 	*x = ListChangesRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[108]
+	mi := &file_horizon_v1_service_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8053,7 +8149,7 @@ func (x *ListChangesRequest) String() string {
 func (*ListChangesRequest) ProtoMessage() {}
 
 func (x *ListChangesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[108]
+	mi := &file_horizon_v1_service_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8066,7 +8162,7 @@ func (x *ListChangesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListChangesRequest.ProtoReflect.Descriptor instead.
 func (*ListChangesRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{108}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *ListChangesRequest) GetAfterCursor() int64 {
@@ -8099,7 +8195,7 @@ type ListChangesResponse struct {
 
 func (x *ListChangesResponse) Reset() {
 	*x = ListChangesResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[109]
+	mi := &file_horizon_v1_service_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8111,7 +8207,7 @@ func (x *ListChangesResponse) String() string {
 func (*ListChangesResponse) ProtoMessage() {}
 
 func (x *ListChangesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[109]
+	mi := &file_horizon_v1_service_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8124,7 +8220,7 @@ func (x *ListChangesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListChangesResponse.ProtoReflect.Descriptor instead.
 func (*ListChangesResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{109}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *ListChangesResponse) GetChangesets() []*ChangeSet {
@@ -8172,7 +8268,7 @@ type ExportManifest struct {
 
 func (x *ExportManifest) Reset() {
 	*x = ExportManifest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[110]
+	mi := &file_horizon_v1_service_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8184,7 +8280,7 @@ func (x *ExportManifest) String() string {
 func (*ExportManifest) ProtoMessage() {}
 
 func (x *ExportManifest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[110]
+	mi := &file_horizon_v1_service_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8197,7 +8293,7 @@ func (x *ExportManifest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportManifest.ProtoReflect.Descriptor instead.
 func (*ExportManifest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{110}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{111}
 }
 
 func (x *ExportManifest) GetFormatVersion() int32 {
@@ -8266,7 +8362,7 @@ type ExportItem struct {
 
 func (x *ExportItem) Reset() {
 	*x = ExportItem{}
-	mi := &file_horizon_v1_service_proto_msgTypes[111]
+	mi := &file_horizon_v1_service_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8278,7 +8374,7 @@ func (x *ExportItem) String() string {
 func (*ExportItem) ProtoMessage() {}
 
 func (x *ExportItem) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[111]
+	mi := &file_horizon_v1_service_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8291,7 +8387,7 @@ func (x *ExportItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportItem.ProtoReflect.Descriptor instead.
 func (*ExportItem) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{111}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *ExportItem) GetItem() isExportItem_Item {
@@ -8351,7 +8447,7 @@ type ExportCompletion struct {
 
 func (x *ExportCompletion) Reset() {
 	*x = ExportCompletion{}
-	mi := &file_horizon_v1_service_proto_msgTypes[112]
+	mi := &file_horizon_v1_service_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8363,7 +8459,7 @@ func (x *ExportCompletion) String() string {
 func (*ExportCompletion) ProtoMessage() {}
 
 func (x *ExportCompletion) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[112]
+	mi := &file_horizon_v1_service_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8376,7 +8472,7 @@ func (x *ExportCompletion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportCompletion.ProtoReflect.Descriptor instead.
 func (*ExportCompletion) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{112}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{113}
 }
 
 func (x *ExportCompletion) GetCounts() map[string]int64 {
@@ -8406,7 +8502,7 @@ type ExportSnapshotRequest struct {
 
 func (x *ExportSnapshotRequest) Reset() {
 	*x = ExportSnapshotRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[113]
+	mi := &file_horizon_v1_service_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8418,7 +8514,7 @@ func (x *ExportSnapshotRequest) String() string {
 func (*ExportSnapshotRequest) ProtoMessage() {}
 
 func (x *ExportSnapshotRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[113]
+	mi := &file_horizon_v1_service_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8431,7 +8527,7 @@ func (x *ExportSnapshotRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportSnapshotRequest.ProtoReflect.Descriptor instead.
 func (*ExportSnapshotRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{113}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{114}
 }
 
 func (x *ExportSnapshotRequest) GetPageToken() string {
@@ -8466,7 +8562,7 @@ type ExportSnapshotResponse struct {
 
 func (x *ExportSnapshotResponse) Reset() {
 	*x = ExportSnapshotResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[114]
+	mi := &file_horizon_v1_service_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8478,7 +8574,7 @@ func (x *ExportSnapshotResponse) String() string {
 func (*ExportSnapshotResponse) ProtoMessage() {}
 
 func (x *ExportSnapshotResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[114]
+	mi := &file_horizon_v1_service_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8491,7 +8587,7 @@ func (x *ExportSnapshotResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportSnapshotResponse.ProtoReflect.Descriptor instead.
 func (*ExportSnapshotResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{114}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{115}
 }
 
 func (x *ExportSnapshotResponse) GetManifest() *ExportManifest {
@@ -8543,7 +8639,7 @@ type ApplyChangeSetRequest struct {
 
 func (x *ApplyChangeSetRequest) Reset() {
 	*x = ApplyChangeSetRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[115]
+	mi := &file_horizon_v1_service_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8555,7 +8651,7 @@ func (x *ApplyChangeSetRequest) String() string {
 func (*ApplyChangeSetRequest) ProtoMessage() {}
 
 func (x *ApplyChangeSetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[115]
+	mi := &file_horizon_v1_service_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8568,7 +8664,7 @@ func (x *ApplyChangeSetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyChangeSetRequest.ProtoReflect.Descriptor instead.
 func (*ApplyChangeSetRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{115}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{116}
 }
 
 func (x *ApplyChangeSetRequest) GetIdempotencyKey() string {
@@ -8617,7 +8713,7 @@ type ApplyChangeSetResponse struct {
 
 func (x *ApplyChangeSetResponse) Reset() {
 	*x = ApplyChangeSetResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[116]
+	mi := &file_horizon_v1_service_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8629,7 +8725,7 @@ func (x *ApplyChangeSetResponse) String() string {
 func (*ApplyChangeSetResponse) ProtoMessage() {}
 
 func (x *ApplyChangeSetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[116]
+	mi := &file_horizon_v1_service_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8642,7 +8738,7 @@ func (x *ApplyChangeSetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyChangeSetResponse.ProtoReflect.Descriptor instead.
 func (*ApplyChangeSetResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{116}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{117}
 }
 
 func (x *ApplyChangeSetResponse) GetResult() *MutationResult {
@@ -8669,7 +8765,7 @@ type ValidateChangeSetRequest struct {
 
 func (x *ValidateChangeSetRequest) Reset() {
 	*x = ValidateChangeSetRequest{}
-	mi := &file_horizon_v1_service_proto_msgTypes[117]
+	mi := &file_horizon_v1_service_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8681,7 +8777,7 @@ func (x *ValidateChangeSetRequest) String() string {
 func (*ValidateChangeSetRequest) ProtoMessage() {}
 
 func (x *ValidateChangeSetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[117]
+	mi := &file_horizon_v1_service_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8694,7 +8790,7 @@ func (x *ValidateChangeSetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateChangeSetRequest.ProtoReflect.Descriptor instead.
 func (*ValidateChangeSetRequest) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{117}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{118}
 }
 
 func (x *ValidateChangeSetRequest) GetRationale() string {
@@ -8740,7 +8836,7 @@ type ValidateChangeSetResponse struct {
 
 func (x *ValidateChangeSetResponse) Reset() {
 	*x = ValidateChangeSetResponse{}
-	mi := &file_horizon_v1_service_proto_msgTypes[118]
+	mi := &file_horizon_v1_service_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8752,7 +8848,7 @@ func (x *ValidateChangeSetResponse) String() string {
 func (*ValidateChangeSetResponse) ProtoMessage() {}
 
 func (x *ValidateChangeSetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_horizon_v1_service_proto_msgTypes[118]
+	mi := &file_horizon_v1_service_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8765,7 +8861,7 @@ func (x *ValidateChangeSetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateChangeSetResponse.ProtoReflect.Descriptor instead.
 func (*ValidateChangeSetResponse) Descriptor() ([]byte, []int) {
-	return file_horizon_v1_service_proto_rawDescGZIP(), []int{118}
+	return file_horizon_v1_service_proto_rawDescGZIP(), []int{119}
 }
 
 func (x *ValidateChangeSetResponse) GetValid() bool {
@@ -9006,7 +9102,7 @@ const file_horizon_v1_service_proto_rawDesc = "" +
 	"\x11max_context_chars\x18\t \x01(\x05R\x0fmaxContextChars\x12*\n" +
 	"\x11max_request_bytes\x18\n" +
 	" \x01(\x03R\x0fmaxRequestBytes\"\x18\n" +
-	"\x16GetCapabilitiesRequest\"\xe9\x02\n" +
+	"\x16GetCapabilitiesRequest\"\xaa\x03\n" +
 	"\x17GetCapabilitiesResponse\x12\x1f\n" +
 	"\vapi_version\x18\x01 \x01(\tR\n" +
 	"apiVersion\x12#\n" +
@@ -9017,7 +9113,14 @@ const file_horizon_v1_service_proto_rawDesc = "" +
 	"\frecord_kinds\x18\x05 \x03(\x0e2\x16.horizon.v1.RecordKindR\vrecordKinds\x12\x1c\n" +
 	"\tmutations\x18\x06 \x03(\tR\tmutations\x12*\n" +
 	"\x06limits\x18\a \x01(\v2\x12.horizon.v1.LimitsR\x06limits\x12!\n" +
-	"\fdemo_content\x18\b \x01(\bR\vdemoContent\"\xbd\x01\n" +
+	"\fdemo_content\x18\b \x01(\bR\vdemoContent\x12?\n" +
+	"\x0erelation_rules\x18\t \x03(\v2\x18.horizon.v1.RelationRuleR\rrelationRules\"\xa7\x01\n" +
+	"\fRelationRule\x12,\n" +
+	"\x04kind\x18\x01 \x01(\x0e2\x18.horizon.v1.RelationKindR\x04kind\x12\x18\n" +
+	"\asources\x18\x02 \x03(\tR\asources\x12\x18\n" +
+	"\atargets\x18\x03 \x03(\tR\atargets\x12\x1b\n" +
+	"\tsame_kind\x18\x04 \x01(\bR\bsameKind\x12\x18\n" +
+	"\aacyclic\x18\x05 \x01(\bR\aacyclic\"\xbd\x01\n" +
 	"\x12GetResourceRequest\x12+\n" +
 	"\x03ref\x18\x01 \x01(\v2\x17.horizon.v1.ResourceRefH\x00R\x03ref\x12\x12\n" +
 	"\x03uri\x18\x02 \x01(\tH\x00R\x03uri\x12\x1f\n" +
@@ -9736,7 +9839,7 @@ func file_horizon_v1_service_proto_rawDescGZIP() []byte {
 }
 
 var file_horizon_v1_service_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_horizon_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 120)
+var file_horizon_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 121)
 var file_horizon_v1_service_proto_goTypes = []any{
 	(ArchiveFilter)(0),                      // 0: horizon.v1.ArchiveFilter
 	(Direction)(0),                          // 1: horizon.v1.Direction
@@ -9805,452 +9908,455 @@ var file_horizon_v1_service_proto_goTypes = []any{
 	(*Limits)(nil),                          // 64: horizon.v1.Limits
 	(*GetCapabilitiesRequest)(nil),          // 65: horizon.v1.GetCapabilitiesRequest
 	(*GetCapabilitiesResponse)(nil),         // 66: horizon.v1.GetCapabilitiesResponse
-	(*GetResourceRequest)(nil),              // 67: horizon.v1.GetResourceRequest
-	(*GetResourceResponse)(nil),             // 68: horizon.v1.GetResourceResponse
-	(*LookupExternalKeyRequest)(nil),        // 69: horizon.v1.LookupExternalKeyRequest
-	(*LookupExternalKeyResponse)(nil),       // 70: horizon.v1.LookupExternalKeyResponse
-	(*AreaEntry)(nil),                       // 71: horizon.v1.AreaEntry
-	(*ListAreasRequest)(nil),                // 72: horizon.v1.ListAreasRequest
-	(*ListAreasResponse)(nil),               // 73: horizon.v1.ListAreasResponse
-	(*ListRecordsRequest)(nil),              // 74: horizon.v1.ListRecordsRequest
-	(*ListRecordsResponse)(nil),             // 75: horizon.v1.ListRecordsResponse
-	(*ListReferencesRequest)(nil),           // 76: horizon.v1.ListReferencesRequest
-	(*ListReferencesResponse)(nil),          // 77: horizon.v1.ListReferencesResponse
-	(*ListRelationsRequest)(nil),            // 78: horizon.v1.ListRelationsRequest
-	(*ListRelationsResponse)(nil),           // 79: horizon.v1.ListRelationsResponse
-	(*ListContributionsRequest)(nil),        // 80: horizon.v1.ListContributionsRequest
-	(*ListContributionsResponse)(nil),       // 81: horizon.v1.ListContributionsResponse
-	(*ListDecisionsRequest)(nil),            // 82: horizon.v1.ListDecisionsRequest
-	(*ListDecisionsResponse)(nil),           // 83: horizon.v1.ListDecisionsResponse
-	(*ListAssessmentsRequest)(nil),          // 84: horizon.v1.ListAssessmentsRequest
-	(*ListAssessmentsResponse)(nil),         // 85: horizon.v1.ListAssessmentsResponse
-	(*SearchRequest)(nil),                   // 86: horizon.v1.SearchRequest
-	(*SearchMatch)(nil),                     // 87: horizon.v1.SearchMatch
-	(*SearchHit)(nil),                       // 88: horizon.v1.SearchHit
-	(*SearchResponse)(nil),                  // 89: horizon.v1.SearchResponse
-	(*TraverseRequest)(nil),                 // 90: horizon.v1.TraverseRequest
-	(*TraversalNode)(nil),                   // 91: horizon.v1.TraversalNode
-	(*Truncation)(nil),                      // 92: horizon.v1.Truncation
-	(*TraverseResponse)(nil),                // 93: horizon.v1.TraverseResponse
-	(*ContextBudget)(nil),                   // 94: horizon.v1.ContextBudget
-	(*GetContextRequest)(nil),               // 95: horizon.v1.GetContextRequest
-	(*ContextItem)(nil),                     // 96: horizon.v1.ContextItem
-	(*ContextSectionResult)(nil),            // 97: horizon.v1.ContextSectionResult
-	(*GetContextResponse)(nil),              // 98: horizon.v1.GetContextResponse
-	(*GetRoadmapRequest)(nil),               // 99: horizon.v1.GetRoadmapRequest
-	(*RoadmapEntry)(nil),                    // 100: horizon.v1.RoadmapEntry
-	(*GetRoadmapResponse)(nil),              // 101: horizon.v1.GetRoadmapResponse
-	(*EffectiveAllocation)(nil),             // 102: horizon.v1.EffectiveAllocation
-	(*PortfolioCommitment)(nil),             // 103: horizon.v1.PortfolioCommitment
-	(*AllocationTotal)(nil),                 // 104: horizon.v1.AllocationTotal
-	(*GetPortfolioRequest)(nil),             // 105: horizon.v1.GetPortfolioRequest
-	(*GetPortfolioResponse)(nil),            // 106: horizon.v1.GetPortfolioResponse
-	(*HistoryEntry)(nil),                    // 107: horizon.v1.HistoryEntry
-	(*GetResourceHistoryRequest)(nil),       // 108: horizon.v1.GetResourceHistoryRequest
-	(*GetResourceHistoryResponse)(nil),      // 109: horizon.v1.GetResourceHistoryResponse
-	(*GetChangeSetRequest)(nil),             // 110: horizon.v1.GetChangeSetRequest
-	(*GetChangeSetResponse)(nil),            // 111: horizon.v1.GetChangeSetResponse
-	(*GetChangeHeadRequest)(nil),            // 112: horizon.v1.GetChangeHeadRequest
-	(*GetChangeHeadResponse)(nil),           // 113: horizon.v1.GetChangeHeadResponse
-	(*ListChangesRequest)(nil),              // 114: horizon.v1.ListChangesRequest
-	(*ListChangesResponse)(nil),             // 115: horizon.v1.ListChangesResponse
-	(*ExportManifest)(nil),                  // 116: horizon.v1.ExportManifest
-	(*ExportItem)(nil),                      // 117: horizon.v1.ExportItem
-	(*ExportCompletion)(nil),                // 118: horizon.v1.ExportCompletion
-	(*ExportSnapshotRequest)(nil),           // 119: horizon.v1.ExportSnapshotRequest
-	(*ExportSnapshotResponse)(nil),          // 120: horizon.v1.ExportSnapshotResponse
-	(*ApplyChangeSetRequest)(nil),           // 121: horizon.v1.ApplyChangeSetRequest
-	(*ApplyChangeSetResponse)(nil),          // 122: horizon.v1.ApplyChangeSetResponse
-	(*ValidateChangeSetRequest)(nil),        // 123: horizon.v1.ValidateChangeSetRequest
-	(*ValidateChangeSetResponse)(nil),       // 124: horizon.v1.ValidateChangeSetResponse
-	nil,                                     // 125: horizon.v1.ExportCompletion.CountsEntry
-	(*CreateAreaMutation)(nil),              // 126: horizon.v1.CreateAreaMutation
-	(*SourceAssociation)(nil),               // 127: horizon.v1.SourceAssociation
-	(*MutationResult)(nil),                  // 128: horizon.v1.MutationResult
-	(*UpdateAreaMutation)(nil),              // 129: horizon.v1.UpdateAreaMutation
-	(*MoveAreaMutation)(nil),                // 130: horizon.v1.MoveAreaMutation
-	(*ReorderAreaMutation)(nil),             // 131: horizon.v1.ReorderAreaMutation
-	(*ArchiveAreaMutation)(nil),             // 132: horizon.v1.ArchiveAreaMutation
-	(*RestoreAreaMutation)(nil),             // 133: horizon.v1.RestoreAreaMutation
-	(*CreateRecordMutation)(nil),            // 134: horizon.v1.CreateRecordMutation
-	(*UpdateRecordMutation)(nil),            // 135: horizon.v1.UpdateRecordMutation
-	(*TransitionRecordMutation)(nil),        // 136: horizon.v1.TransitionRecordMutation
-	(*ArchiveRecordMutation)(nil),           // 137: horizon.v1.ArchiveRecordMutation
-	(*RestoreRecordMutation)(nil),           // 138: horizon.v1.RestoreRecordMutation
-	(*SetRecordAreasMutation)(nil),          // 139: horizon.v1.SetRecordAreasMutation
-	(*AdoptPossibilityMutation)(nil),        // 140: horizon.v1.AdoptPossibilityMutation
-	(*CreateReferenceMutation)(nil),         // 141: horizon.v1.CreateReferenceMutation
-	(*UpdateReferenceMutation)(nil),         // 142: horizon.v1.UpdateReferenceMutation
-	(*ArchiveReferenceMutation)(nil),        // 143: horizon.v1.ArchiveReferenceMutation
-	(*RestoreReferenceMutation)(nil),        // 144: horizon.v1.RestoreReferenceMutation
-	(*CreateRelationMutation)(nil),          // 145: horizon.v1.CreateRelationMutation
-	(*UpdateRelationMutation)(nil),          // 146: horizon.v1.UpdateRelationMutation
-	(*RemoveRelationMutation)(nil),          // 147: horizon.v1.RemoveRelationMutation
-	(*AddContributionMutation)(nil),         // 148: horizon.v1.AddContributionMutation
-	(*SupersedeContributionMutation)(nil),   // 149: horizon.v1.SupersedeContributionMutation
-	(*RecordDecisionMutation)(nil),          // 150: horizon.v1.RecordDecisionMutation
-	(*SupersedeDecisionMutation)(nil),       // 151: horizon.v1.SupersedeDecisionMutation
-	(*RecordAssessmentMutation)(nil),        // 152: horizon.v1.RecordAssessmentMutation
-	(*SupersedeAssessmentMutation)(nil),     // 153: horizon.v1.SupersedeAssessmentMutation
-	(*SetPlanningPlacementMutation)(nil),    // 154: horizon.v1.SetPlanningPlacementMutation
-	(*RemovePlanningPlacementMutation)(nil), // 155: horizon.v1.RemovePlanningPlacementMutation
-	(*Unit)(nil),                            // 156: horizon.v1.Unit
-	(ResourceType)(0),                       // 157: horizon.v1.ResourceType
-	(RecordKind)(0),                         // 158: horizon.v1.RecordKind
-	(*ResourceRef)(nil),                     // 159: horizon.v1.ResourceRef
-	(*Resource)(nil),                        // 160: horizon.v1.Resource
-	(*Record)(nil),                          // 161: horizon.v1.Record
-	(*Link)(nil),                            // 162: horizon.v1.Link
-	(*Snapshot)(nil),                        // 163: horizon.v1.Snapshot
-	(*RecordState)(nil),                     // 164: horizon.v1.RecordState
-	(*Area)(nil),                            // 165: horizon.v1.Area
-	(*timestamppb.Timestamp)(nil),           // 166: google.protobuf.Timestamp
-	(*ExternalKey)(nil),                     // 167: horizon.v1.ExternalKey
-	(*Reference)(nil),                       // 168: horizon.v1.Reference
-	(RelationKind)(0),                       // 169: horizon.v1.RelationKind
-	(*Relation)(nil),                        // 170: horizon.v1.Relation
-	(ContributionKind)(0),                   // 171: horizon.v1.ContributionKind
-	(*Contribution)(nil),                    // 172: horizon.v1.Contribution
-	(*Decision)(nil),                        // 173: horizon.v1.Decision
-	(*Assessment)(nil),                      // 174: horizon.v1.Assessment
-	(StructuralKind)(0),                     // 175: horizon.v1.StructuralKind
-	(*ChangeSet)(nil),                       // 176: horizon.v1.ChangeSet
-	(*PlanningPlacement)(nil),               // 177: horizon.v1.PlanningPlacement
-	(*Allocation)(nil),                      // 178: horizon.v1.Allocation
-	(*Period)(nil),                          // 179: horizon.v1.Period
-	(CommitmentState)(0),                    // 180: horizon.v1.CommitmentState
-	(AllocationIntent)(0),                   // 181: horizon.v1.AllocationIntent
-	(*Mutation)(nil),                        // 182: horizon.v1.Mutation
-	(*Precondition)(nil),                    // 183: horizon.v1.Precondition
-	(*ErrorDetail)(nil),                     // 184: horizon.v1.ErrorDetail
+	(*RelationRule)(nil),                    // 67: horizon.v1.RelationRule
+	(*GetResourceRequest)(nil),              // 68: horizon.v1.GetResourceRequest
+	(*GetResourceResponse)(nil),             // 69: horizon.v1.GetResourceResponse
+	(*LookupExternalKeyRequest)(nil),        // 70: horizon.v1.LookupExternalKeyRequest
+	(*LookupExternalKeyResponse)(nil),       // 71: horizon.v1.LookupExternalKeyResponse
+	(*AreaEntry)(nil),                       // 72: horizon.v1.AreaEntry
+	(*ListAreasRequest)(nil),                // 73: horizon.v1.ListAreasRequest
+	(*ListAreasResponse)(nil),               // 74: horizon.v1.ListAreasResponse
+	(*ListRecordsRequest)(nil),              // 75: horizon.v1.ListRecordsRequest
+	(*ListRecordsResponse)(nil),             // 76: horizon.v1.ListRecordsResponse
+	(*ListReferencesRequest)(nil),           // 77: horizon.v1.ListReferencesRequest
+	(*ListReferencesResponse)(nil),          // 78: horizon.v1.ListReferencesResponse
+	(*ListRelationsRequest)(nil),            // 79: horizon.v1.ListRelationsRequest
+	(*ListRelationsResponse)(nil),           // 80: horizon.v1.ListRelationsResponse
+	(*ListContributionsRequest)(nil),        // 81: horizon.v1.ListContributionsRequest
+	(*ListContributionsResponse)(nil),       // 82: horizon.v1.ListContributionsResponse
+	(*ListDecisionsRequest)(nil),            // 83: horizon.v1.ListDecisionsRequest
+	(*ListDecisionsResponse)(nil),           // 84: horizon.v1.ListDecisionsResponse
+	(*ListAssessmentsRequest)(nil),          // 85: horizon.v1.ListAssessmentsRequest
+	(*ListAssessmentsResponse)(nil),         // 86: horizon.v1.ListAssessmentsResponse
+	(*SearchRequest)(nil),                   // 87: horizon.v1.SearchRequest
+	(*SearchMatch)(nil),                     // 88: horizon.v1.SearchMatch
+	(*SearchHit)(nil),                       // 89: horizon.v1.SearchHit
+	(*SearchResponse)(nil),                  // 90: horizon.v1.SearchResponse
+	(*TraverseRequest)(nil),                 // 91: horizon.v1.TraverseRequest
+	(*TraversalNode)(nil),                   // 92: horizon.v1.TraversalNode
+	(*Truncation)(nil),                      // 93: horizon.v1.Truncation
+	(*TraverseResponse)(nil),                // 94: horizon.v1.TraverseResponse
+	(*ContextBudget)(nil),                   // 95: horizon.v1.ContextBudget
+	(*GetContextRequest)(nil),               // 96: horizon.v1.GetContextRequest
+	(*ContextItem)(nil),                     // 97: horizon.v1.ContextItem
+	(*ContextSectionResult)(nil),            // 98: horizon.v1.ContextSectionResult
+	(*GetContextResponse)(nil),              // 99: horizon.v1.GetContextResponse
+	(*GetRoadmapRequest)(nil),               // 100: horizon.v1.GetRoadmapRequest
+	(*RoadmapEntry)(nil),                    // 101: horizon.v1.RoadmapEntry
+	(*GetRoadmapResponse)(nil),              // 102: horizon.v1.GetRoadmapResponse
+	(*EffectiveAllocation)(nil),             // 103: horizon.v1.EffectiveAllocation
+	(*PortfolioCommitment)(nil),             // 104: horizon.v1.PortfolioCommitment
+	(*AllocationTotal)(nil),                 // 105: horizon.v1.AllocationTotal
+	(*GetPortfolioRequest)(nil),             // 106: horizon.v1.GetPortfolioRequest
+	(*GetPortfolioResponse)(nil),            // 107: horizon.v1.GetPortfolioResponse
+	(*HistoryEntry)(nil),                    // 108: horizon.v1.HistoryEntry
+	(*GetResourceHistoryRequest)(nil),       // 109: horizon.v1.GetResourceHistoryRequest
+	(*GetResourceHistoryResponse)(nil),      // 110: horizon.v1.GetResourceHistoryResponse
+	(*GetChangeSetRequest)(nil),             // 111: horizon.v1.GetChangeSetRequest
+	(*GetChangeSetResponse)(nil),            // 112: horizon.v1.GetChangeSetResponse
+	(*GetChangeHeadRequest)(nil),            // 113: horizon.v1.GetChangeHeadRequest
+	(*GetChangeHeadResponse)(nil),           // 114: horizon.v1.GetChangeHeadResponse
+	(*ListChangesRequest)(nil),              // 115: horizon.v1.ListChangesRequest
+	(*ListChangesResponse)(nil),             // 116: horizon.v1.ListChangesResponse
+	(*ExportManifest)(nil),                  // 117: horizon.v1.ExportManifest
+	(*ExportItem)(nil),                      // 118: horizon.v1.ExportItem
+	(*ExportCompletion)(nil),                // 119: horizon.v1.ExportCompletion
+	(*ExportSnapshotRequest)(nil),           // 120: horizon.v1.ExportSnapshotRequest
+	(*ExportSnapshotResponse)(nil),          // 121: horizon.v1.ExportSnapshotResponse
+	(*ApplyChangeSetRequest)(nil),           // 122: horizon.v1.ApplyChangeSetRequest
+	(*ApplyChangeSetResponse)(nil),          // 123: horizon.v1.ApplyChangeSetResponse
+	(*ValidateChangeSetRequest)(nil),        // 124: horizon.v1.ValidateChangeSetRequest
+	(*ValidateChangeSetResponse)(nil),       // 125: horizon.v1.ValidateChangeSetResponse
+	nil,                                     // 126: horizon.v1.ExportCompletion.CountsEntry
+	(*CreateAreaMutation)(nil),              // 127: horizon.v1.CreateAreaMutation
+	(*SourceAssociation)(nil),               // 128: horizon.v1.SourceAssociation
+	(*MutationResult)(nil),                  // 129: horizon.v1.MutationResult
+	(*UpdateAreaMutation)(nil),              // 130: horizon.v1.UpdateAreaMutation
+	(*MoveAreaMutation)(nil),                // 131: horizon.v1.MoveAreaMutation
+	(*ReorderAreaMutation)(nil),             // 132: horizon.v1.ReorderAreaMutation
+	(*ArchiveAreaMutation)(nil),             // 133: horizon.v1.ArchiveAreaMutation
+	(*RestoreAreaMutation)(nil),             // 134: horizon.v1.RestoreAreaMutation
+	(*CreateRecordMutation)(nil),            // 135: horizon.v1.CreateRecordMutation
+	(*UpdateRecordMutation)(nil),            // 136: horizon.v1.UpdateRecordMutation
+	(*TransitionRecordMutation)(nil),        // 137: horizon.v1.TransitionRecordMutation
+	(*ArchiveRecordMutation)(nil),           // 138: horizon.v1.ArchiveRecordMutation
+	(*RestoreRecordMutation)(nil),           // 139: horizon.v1.RestoreRecordMutation
+	(*SetRecordAreasMutation)(nil),          // 140: horizon.v1.SetRecordAreasMutation
+	(*AdoptPossibilityMutation)(nil),        // 141: horizon.v1.AdoptPossibilityMutation
+	(*CreateReferenceMutation)(nil),         // 142: horizon.v1.CreateReferenceMutation
+	(*UpdateReferenceMutation)(nil),         // 143: horizon.v1.UpdateReferenceMutation
+	(*ArchiveReferenceMutation)(nil),        // 144: horizon.v1.ArchiveReferenceMutation
+	(*RestoreReferenceMutation)(nil),        // 145: horizon.v1.RestoreReferenceMutation
+	(*CreateRelationMutation)(nil),          // 146: horizon.v1.CreateRelationMutation
+	(*UpdateRelationMutation)(nil),          // 147: horizon.v1.UpdateRelationMutation
+	(*RemoveRelationMutation)(nil),          // 148: horizon.v1.RemoveRelationMutation
+	(*AddContributionMutation)(nil),         // 149: horizon.v1.AddContributionMutation
+	(*SupersedeContributionMutation)(nil),   // 150: horizon.v1.SupersedeContributionMutation
+	(*RecordDecisionMutation)(nil),          // 151: horizon.v1.RecordDecisionMutation
+	(*SupersedeDecisionMutation)(nil),       // 152: horizon.v1.SupersedeDecisionMutation
+	(*RecordAssessmentMutation)(nil),        // 153: horizon.v1.RecordAssessmentMutation
+	(*SupersedeAssessmentMutation)(nil),     // 154: horizon.v1.SupersedeAssessmentMutation
+	(*SetPlanningPlacementMutation)(nil),    // 155: horizon.v1.SetPlanningPlacementMutation
+	(*RemovePlanningPlacementMutation)(nil), // 156: horizon.v1.RemovePlanningPlacementMutation
+	(*Unit)(nil),                            // 157: horizon.v1.Unit
+	(ResourceType)(0),                       // 158: horizon.v1.ResourceType
+	(RecordKind)(0),                         // 159: horizon.v1.RecordKind
+	(RelationKind)(0),                       // 160: horizon.v1.RelationKind
+	(*ResourceRef)(nil),                     // 161: horizon.v1.ResourceRef
+	(*Resource)(nil),                        // 162: horizon.v1.Resource
+	(*Record)(nil),                          // 163: horizon.v1.Record
+	(*Link)(nil),                            // 164: horizon.v1.Link
+	(*Snapshot)(nil),                        // 165: horizon.v1.Snapshot
+	(*RecordState)(nil),                     // 166: horizon.v1.RecordState
+	(*Area)(nil),                            // 167: horizon.v1.Area
+	(*timestamppb.Timestamp)(nil),           // 168: google.protobuf.Timestamp
+	(*ExternalKey)(nil),                     // 169: horizon.v1.ExternalKey
+	(*Reference)(nil),                       // 170: horizon.v1.Reference
+	(*Relation)(nil),                        // 171: horizon.v1.Relation
+	(ContributionKind)(0),                   // 172: horizon.v1.ContributionKind
+	(*Contribution)(nil),                    // 173: horizon.v1.Contribution
+	(*Decision)(nil),                        // 174: horizon.v1.Decision
+	(*Assessment)(nil),                      // 175: horizon.v1.Assessment
+	(StructuralKind)(0),                     // 176: horizon.v1.StructuralKind
+	(*ChangeSet)(nil),                       // 177: horizon.v1.ChangeSet
+	(*PlanningPlacement)(nil),               // 178: horizon.v1.PlanningPlacement
+	(*Allocation)(nil),                      // 179: horizon.v1.Allocation
+	(*Period)(nil),                          // 180: horizon.v1.Period
+	(CommitmentState)(0),                    // 181: horizon.v1.CommitmentState
+	(AllocationIntent)(0),                   // 182: horizon.v1.AllocationIntent
+	(*Mutation)(nil),                        // 183: horizon.v1.Mutation
+	(*Precondition)(nil),                    // 184: horizon.v1.Precondition
+	(*ErrorDetail)(nil),                     // 185: horizon.v1.ErrorDetail
 }
 var file_horizon_v1_service_proto_depIdxs = []int32{
-	126, // 0: horizon.v1.CreateAreaRequest.mutation:type_name -> horizon.v1.CreateAreaMutation
-	127, // 1: horizon.v1.CreateAreaRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 2: horizon.v1.CreateAreaResponse.result:type_name -> horizon.v1.MutationResult
-	129, // 3: horizon.v1.UpdateAreaRequest.mutation:type_name -> horizon.v1.UpdateAreaMutation
-	127, // 4: horizon.v1.UpdateAreaRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 5: horizon.v1.UpdateAreaResponse.result:type_name -> horizon.v1.MutationResult
-	130, // 6: horizon.v1.MoveAreaRequest.mutation:type_name -> horizon.v1.MoveAreaMutation
-	127, // 7: horizon.v1.MoveAreaRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 8: horizon.v1.MoveAreaResponse.result:type_name -> horizon.v1.MutationResult
-	131, // 9: horizon.v1.ReorderAreaRequest.mutation:type_name -> horizon.v1.ReorderAreaMutation
-	127, // 10: horizon.v1.ReorderAreaRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 11: horizon.v1.ReorderAreaResponse.result:type_name -> horizon.v1.MutationResult
-	132, // 12: horizon.v1.ArchiveAreaRequest.mutation:type_name -> horizon.v1.ArchiveAreaMutation
-	127, // 13: horizon.v1.ArchiveAreaRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 14: horizon.v1.ArchiveAreaResponse.result:type_name -> horizon.v1.MutationResult
-	133, // 15: horizon.v1.RestoreAreaRequest.mutation:type_name -> horizon.v1.RestoreAreaMutation
-	127, // 16: horizon.v1.RestoreAreaRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 17: horizon.v1.RestoreAreaResponse.result:type_name -> horizon.v1.MutationResult
-	134, // 18: horizon.v1.CreateRecordRequest.mutation:type_name -> horizon.v1.CreateRecordMutation
-	127, // 19: horizon.v1.CreateRecordRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 20: horizon.v1.CreateRecordResponse.result:type_name -> horizon.v1.MutationResult
-	135, // 21: horizon.v1.UpdateRecordRequest.mutation:type_name -> horizon.v1.UpdateRecordMutation
-	127, // 22: horizon.v1.UpdateRecordRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 23: horizon.v1.UpdateRecordResponse.result:type_name -> horizon.v1.MutationResult
-	136, // 24: horizon.v1.TransitionRecordRequest.mutation:type_name -> horizon.v1.TransitionRecordMutation
-	127, // 25: horizon.v1.TransitionRecordRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 26: horizon.v1.TransitionRecordResponse.result:type_name -> horizon.v1.MutationResult
-	137, // 27: horizon.v1.ArchiveRecordRequest.mutation:type_name -> horizon.v1.ArchiveRecordMutation
-	127, // 28: horizon.v1.ArchiveRecordRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 29: horizon.v1.ArchiveRecordResponse.result:type_name -> horizon.v1.MutationResult
-	138, // 30: horizon.v1.RestoreRecordRequest.mutation:type_name -> horizon.v1.RestoreRecordMutation
-	127, // 31: horizon.v1.RestoreRecordRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 32: horizon.v1.RestoreRecordResponse.result:type_name -> horizon.v1.MutationResult
-	139, // 33: horizon.v1.SetRecordAreasRequest.mutation:type_name -> horizon.v1.SetRecordAreasMutation
-	127, // 34: horizon.v1.SetRecordAreasRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 35: horizon.v1.SetRecordAreasResponse.result:type_name -> horizon.v1.MutationResult
-	140, // 36: horizon.v1.AdoptPossibilityRequest.mutation:type_name -> horizon.v1.AdoptPossibilityMutation
-	127, // 37: horizon.v1.AdoptPossibilityRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 38: horizon.v1.AdoptPossibilityResponse.result:type_name -> horizon.v1.MutationResult
-	141, // 39: horizon.v1.CreateReferenceRequest.mutation:type_name -> horizon.v1.CreateReferenceMutation
-	127, // 40: horizon.v1.CreateReferenceRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 41: horizon.v1.CreateReferenceResponse.result:type_name -> horizon.v1.MutationResult
-	142, // 42: horizon.v1.UpdateReferenceRequest.mutation:type_name -> horizon.v1.UpdateReferenceMutation
-	127, // 43: horizon.v1.UpdateReferenceRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 44: horizon.v1.UpdateReferenceResponse.result:type_name -> horizon.v1.MutationResult
-	143, // 45: horizon.v1.ArchiveReferenceRequest.mutation:type_name -> horizon.v1.ArchiveReferenceMutation
-	127, // 46: horizon.v1.ArchiveReferenceRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 47: horizon.v1.ArchiveReferenceResponse.result:type_name -> horizon.v1.MutationResult
-	144, // 48: horizon.v1.RestoreReferenceRequest.mutation:type_name -> horizon.v1.RestoreReferenceMutation
-	127, // 49: horizon.v1.RestoreReferenceRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 50: horizon.v1.RestoreReferenceResponse.result:type_name -> horizon.v1.MutationResult
-	145, // 51: horizon.v1.CreateRelationRequest.mutation:type_name -> horizon.v1.CreateRelationMutation
-	127, // 52: horizon.v1.CreateRelationRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 53: horizon.v1.CreateRelationResponse.result:type_name -> horizon.v1.MutationResult
-	146, // 54: horizon.v1.UpdateRelationRequest.mutation:type_name -> horizon.v1.UpdateRelationMutation
-	127, // 55: horizon.v1.UpdateRelationRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 56: horizon.v1.UpdateRelationResponse.result:type_name -> horizon.v1.MutationResult
-	147, // 57: horizon.v1.RemoveRelationRequest.mutation:type_name -> horizon.v1.RemoveRelationMutation
-	127, // 58: horizon.v1.RemoveRelationRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 59: horizon.v1.RemoveRelationResponse.result:type_name -> horizon.v1.MutationResult
-	148, // 60: horizon.v1.AddContributionRequest.mutation:type_name -> horizon.v1.AddContributionMutation
-	127, // 61: horizon.v1.AddContributionRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 62: horizon.v1.AddContributionResponse.result:type_name -> horizon.v1.MutationResult
-	149, // 63: horizon.v1.SupersedeContributionRequest.mutation:type_name -> horizon.v1.SupersedeContributionMutation
-	127, // 64: horizon.v1.SupersedeContributionRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 65: horizon.v1.SupersedeContributionResponse.result:type_name -> horizon.v1.MutationResult
-	150, // 66: horizon.v1.RecordDecisionRequest.mutation:type_name -> horizon.v1.RecordDecisionMutation
-	127, // 67: horizon.v1.RecordDecisionRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 68: horizon.v1.RecordDecisionResponse.result:type_name -> horizon.v1.MutationResult
-	151, // 69: horizon.v1.SupersedeDecisionRequest.mutation:type_name -> horizon.v1.SupersedeDecisionMutation
-	127, // 70: horizon.v1.SupersedeDecisionRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 71: horizon.v1.SupersedeDecisionResponse.result:type_name -> horizon.v1.MutationResult
-	152, // 72: horizon.v1.RecordAssessmentRequest.mutation:type_name -> horizon.v1.RecordAssessmentMutation
-	127, // 73: horizon.v1.RecordAssessmentRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 74: horizon.v1.RecordAssessmentResponse.result:type_name -> horizon.v1.MutationResult
-	153, // 75: horizon.v1.SupersedeAssessmentRequest.mutation:type_name -> horizon.v1.SupersedeAssessmentMutation
-	127, // 76: horizon.v1.SupersedeAssessmentRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 77: horizon.v1.SupersedeAssessmentResponse.result:type_name -> horizon.v1.MutationResult
-	154, // 78: horizon.v1.SetPlanningPlacementRequest.mutation:type_name -> horizon.v1.SetPlanningPlacementMutation
-	127, // 79: horizon.v1.SetPlanningPlacementRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 80: horizon.v1.SetPlanningPlacementResponse.result:type_name -> horizon.v1.MutationResult
-	155, // 81: horizon.v1.RemovePlanningPlacementRequest.mutation:type_name -> horizon.v1.RemovePlanningPlacementMutation
-	127, // 82: horizon.v1.RemovePlanningPlacementRequest.sources:type_name -> horizon.v1.SourceAssociation
-	128, // 83: horizon.v1.RemovePlanningPlacementResponse.result:type_name -> horizon.v1.MutationResult
-	156, // 84: horizon.v1.Scope.global:type_name -> horizon.v1.Unit
+	127, // 0: horizon.v1.CreateAreaRequest.mutation:type_name -> horizon.v1.CreateAreaMutation
+	128, // 1: horizon.v1.CreateAreaRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 2: horizon.v1.CreateAreaResponse.result:type_name -> horizon.v1.MutationResult
+	130, // 3: horizon.v1.UpdateAreaRequest.mutation:type_name -> horizon.v1.UpdateAreaMutation
+	128, // 4: horizon.v1.UpdateAreaRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 5: horizon.v1.UpdateAreaResponse.result:type_name -> horizon.v1.MutationResult
+	131, // 6: horizon.v1.MoveAreaRequest.mutation:type_name -> horizon.v1.MoveAreaMutation
+	128, // 7: horizon.v1.MoveAreaRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 8: horizon.v1.MoveAreaResponse.result:type_name -> horizon.v1.MutationResult
+	132, // 9: horizon.v1.ReorderAreaRequest.mutation:type_name -> horizon.v1.ReorderAreaMutation
+	128, // 10: horizon.v1.ReorderAreaRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 11: horizon.v1.ReorderAreaResponse.result:type_name -> horizon.v1.MutationResult
+	133, // 12: horizon.v1.ArchiveAreaRequest.mutation:type_name -> horizon.v1.ArchiveAreaMutation
+	128, // 13: horizon.v1.ArchiveAreaRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 14: horizon.v1.ArchiveAreaResponse.result:type_name -> horizon.v1.MutationResult
+	134, // 15: horizon.v1.RestoreAreaRequest.mutation:type_name -> horizon.v1.RestoreAreaMutation
+	128, // 16: horizon.v1.RestoreAreaRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 17: horizon.v1.RestoreAreaResponse.result:type_name -> horizon.v1.MutationResult
+	135, // 18: horizon.v1.CreateRecordRequest.mutation:type_name -> horizon.v1.CreateRecordMutation
+	128, // 19: horizon.v1.CreateRecordRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 20: horizon.v1.CreateRecordResponse.result:type_name -> horizon.v1.MutationResult
+	136, // 21: horizon.v1.UpdateRecordRequest.mutation:type_name -> horizon.v1.UpdateRecordMutation
+	128, // 22: horizon.v1.UpdateRecordRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 23: horizon.v1.UpdateRecordResponse.result:type_name -> horizon.v1.MutationResult
+	137, // 24: horizon.v1.TransitionRecordRequest.mutation:type_name -> horizon.v1.TransitionRecordMutation
+	128, // 25: horizon.v1.TransitionRecordRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 26: horizon.v1.TransitionRecordResponse.result:type_name -> horizon.v1.MutationResult
+	138, // 27: horizon.v1.ArchiveRecordRequest.mutation:type_name -> horizon.v1.ArchiveRecordMutation
+	128, // 28: horizon.v1.ArchiveRecordRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 29: horizon.v1.ArchiveRecordResponse.result:type_name -> horizon.v1.MutationResult
+	139, // 30: horizon.v1.RestoreRecordRequest.mutation:type_name -> horizon.v1.RestoreRecordMutation
+	128, // 31: horizon.v1.RestoreRecordRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 32: horizon.v1.RestoreRecordResponse.result:type_name -> horizon.v1.MutationResult
+	140, // 33: horizon.v1.SetRecordAreasRequest.mutation:type_name -> horizon.v1.SetRecordAreasMutation
+	128, // 34: horizon.v1.SetRecordAreasRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 35: horizon.v1.SetRecordAreasResponse.result:type_name -> horizon.v1.MutationResult
+	141, // 36: horizon.v1.AdoptPossibilityRequest.mutation:type_name -> horizon.v1.AdoptPossibilityMutation
+	128, // 37: horizon.v1.AdoptPossibilityRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 38: horizon.v1.AdoptPossibilityResponse.result:type_name -> horizon.v1.MutationResult
+	142, // 39: horizon.v1.CreateReferenceRequest.mutation:type_name -> horizon.v1.CreateReferenceMutation
+	128, // 40: horizon.v1.CreateReferenceRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 41: horizon.v1.CreateReferenceResponse.result:type_name -> horizon.v1.MutationResult
+	143, // 42: horizon.v1.UpdateReferenceRequest.mutation:type_name -> horizon.v1.UpdateReferenceMutation
+	128, // 43: horizon.v1.UpdateReferenceRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 44: horizon.v1.UpdateReferenceResponse.result:type_name -> horizon.v1.MutationResult
+	144, // 45: horizon.v1.ArchiveReferenceRequest.mutation:type_name -> horizon.v1.ArchiveReferenceMutation
+	128, // 46: horizon.v1.ArchiveReferenceRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 47: horizon.v1.ArchiveReferenceResponse.result:type_name -> horizon.v1.MutationResult
+	145, // 48: horizon.v1.RestoreReferenceRequest.mutation:type_name -> horizon.v1.RestoreReferenceMutation
+	128, // 49: horizon.v1.RestoreReferenceRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 50: horizon.v1.RestoreReferenceResponse.result:type_name -> horizon.v1.MutationResult
+	146, // 51: horizon.v1.CreateRelationRequest.mutation:type_name -> horizon.v1.CreateRelationMutation
+	128, // 52: horizon.v1.CreateRelationRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 53: horizon.v1.CreateRelationResponse.result:type_name -> horizon.v1.MutationResult
+	147, // 54: horizon.v1.UpdateRelationRequest.mutation:type_name -> horizon.v1.UpdateRelationMutation
+	128, // 55: horizon.v1.UpdateRelationRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 56: horizon.v1.UpdateRelationResponse.result:type_name -> horizon.v1.MutationResult
+	148, // 57: horizon.v1.RemoveRelationRequest.mutation:type_name -> horizon.v1.RemoveRelationMutation
+	128, // 58: horizon.v1.RemoveRelationRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 59: horizon.v1.RemoveRelationResponse.result:type_name -> horizon.v1.MutationResult
+	149, // 60: horizon.v1.AddContributionRequest.mutation:type_name -> horizon.v1.AddContributionMutation
+	128, // 61: horizon.v1.AddContributionRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 62: horizon.v1.AddContributionResponse.result:type_name -> horizon.v1.MutationResult
+	150, // 63: horizon.v1.SupersedeContributionRequest.mutation:type_name -> horizon.v1.SupersedeContributionMutation
+	128, // 64: horizon.v1.SupersedeContributionRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 65: horizon.v1.SupersedeContributionResponse.result:type_name -> horizon.v1.MutationResult
+	151, // 66: horizon.v1.RecordDecisionRequest.mutation:type_name -> horizon.v1.RecordDecisionMutation
+	128, // 67: horizon.v1.RecordDecisionRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 68: horizon.v1.RecordDecisionResponse.result:type_name -> horizon.v1.MutationResult
+	152, // 69: horizon.v1.SupersedeDecisionRequest.mutation:type_name -> horizon.v1.SupersedeDecisionMutation
+	128, // 70: horizon.v1.SupersedeDecisionRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 71: horizon.v1.SupersedeDecisionResponse.result:type_name -> horizon.v1.MutationResult
+	153, // 72: horizon.v1.RecordAssessmentRequest.mutation:type_name -> horizon.v1.RecordAssessmentMutation
+	128, // 73: horizon.v1.RecordAssessmentRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 74: horizon.v1.RecordAssessmentResponse.result:type_name -> horizon.v1.MutationResult
+	154, // 75: horizon.v1.SupersedeAssessmentRequest.mutation:type_name -> horizon.v1.SupersedeAssessmentMutation
+	128, // 76: horizon.v1.SupersedeAssessmentRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 77: horizon.v1.SupersedeAssessmentResponse.result:type_name -> horizon.v1.MutationResult
+	155, // 78: horizon.v1.SetPlanningPlacementRequest.mutation:type_name -> horizon.v1.SetPlanningPlacementMutation
+	128, // 79: horizon.v1.SetPlanningPlacementRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 80: horizon.v1.SetPlanningPlacementResponse.result:type_name -> horizon.v1.MutationResult
+	156, // 81: horizon.v1.RemovePlanningPlacementRequest.mutation:type_name -> horizon.v1.RemovePlanningPlacementMutation
+	128, // 82: horizon.v1.RemovePlanningPlacementRequest.sources:type_name -> horizon.v1.SourceAssociation
+	129, // 83: horizon.v1.RemovePlanningPlacementResponse.result:type_name -> horizon.v1.MutationResult
+	157, // 84: horizon.v1.Scope.global:type_name -> horizon.v1.Unit
 	62,  // 85: horizon.v1.Scope.area:type_name -> horizon.v1.AreaScope
-	156, // 86: horizon.v1.Scope.unassigned:type_name -> horizon.v1.Unit
-	157, // 87: horizon.v1.GetCapabilitiesResponse.resource_types:type_name -> horizon.v1.ResourceType
-	158, // 88: horizon.v1.GetCapabilitiesResponse.record_kinds:type_name -> horizon.v1.RecordKind
+	157, // 86: horizon.v1.Scope.unassigned:type_name -> horizon.v1.Unit
+	158, // 87: horizon.v1.GetCapabilitiesResponse.resource_types:type_name -> horizon.v1.ResourceType
+	159, // 88: horizon.v1.GetCapabilitiesResponse.record_kinds:type_name -> horizon.v1.RecordKind
 	64,  // 89: horizon.v1.GetCapabilitiesResponse.limits:type_name -> horizon.v1.Limits
-	159, // 90: horizon.v1.GetResourceRequest.ref:type_name -> horizon.v1.ResourceRef
-	160, // 91: horizon.v1.GetResourceResponse.resource:type_name -> horizon.v1.Resource
-	161, // 92: horizon.v1.GetResourceResponse.owner:type_name -> horizon.v1.Record
-	162, // 93: horizon.v1.GetResourceResponse.links:type_name -> horizon.v1.Link
-	163, // 94: horizon.v1.GetResourceResponse.snapshot:type_name -> horizon.v1.Snapshot
-	164, // 95: horizon.v1.GetResourceResponse.next_states:type_name -> horizon.v1.RecordState
-	157, // 96: horizon.v1.LookupExternalKeyRequest.type:type_name -> horizon.v1.ResourceType
-	160, // 97: horizon.v1.LookupExternalKeyResponse.resource:type_name -> horizon.v1.Resource
-	161, // 98: horizon.v1.LookupExternalKeyResponse.owner:type_name -> horizon.v1.Record
-	163, // 99: horizon.v1.LookupExternalKeyResponse.snapshot:type_name -> horizon.v1.Snapshot
-	165, // 100: horizon.v1.AreaEntry.area:type_name -> horizon.v1.Area
-	156, // 101: horizon.v1.ListAreasRequest.roots:type_name -> horizon.v1.Unit
-	0,   // 102: horizon.v1.ListAreasRequest.archive:type_name -> horizon.v1.ArchiveFilter
-	71,  // 103: horizon.v1.ListAreasResponse.areas:type_name -> horizon.v1.AreaEntry
-	163, // 104: horizon.v1.ListAreasResponse.snapshot:type_name -> horizon.v1.Snapshot
-	63,  // 105: horizon.v1.ListRecordsRequest.scope:type_name -> horizon.v1.Scope
-	158, // 106: horizon.v1.ListRecordsRequest.kinds:type_name -> horizon.v1.RecordKind
-	164, // 107: horizon.v1.ListRecordsRequest.states:type_name -> horizon.v1.RecordState
-	0,   // 108: horizon.v1.ListRecordsRequest.archive:type_name -> horizon.v1.ArchiveFilter
-	166, // 109: horizon.v1.ListRecordsRequest.updated_after:type_name -> google.protobuf.Timestamp
-	166, // 110: horizon.v1.ListRecordsRequest.updated_before:type_name -> google.protobuf.Timestamp
-	167, // 111: horizon.v1.ListRecordsRequest.external_key:type_name -> horizon.v1.ExternalKey
-	2,   // 112: horizon.v1.ListRecordsRequest.sort:type_name -> horizon.v1.RecordSort
-	3,   // 113: horizon.v1.ListRecordsRequest.view:type_name -> horizon.v1.RecordView
-	161, // 114: horizon.v1.ListRecordsResponse.records:type_name -> horizon.v1.Record
-	163, // 115: horizon.v1.ListRecordsResponse.snapshot:type_name -> horizon.v1.Snapshot
-	0,   // 116: horizon.v1.ListReferencesRequest.archive:type_name -> horizon.v1.ArchiveFilter
-	168, // 117: horizon.v1.ListReferencesResponse.references:type_name -> horizon.v1.Reference
-	163, // 118: horizon.v1.ListReferencesResponse.snapshot:type_name -> horizon.v1.Snapshot
-	159, // 119: horizon.v1.ListRelationsRequest.endpoint:type_name -> horizon.v1.ResourceRef
-	1,   // 120: horizon.v1.ListRelationsRequest.direction:type_name -> horizon.v1.Direction
-	169, // 121: horizon.v1.ListRelationsRequest.kinds:type_name -> horizon.v1.RelationKind
-	170, // 122: horizon.v1.ListRelationsResponse.relations:type_name -> horizon.v1.Relation
-	162, // 123: horizon.v1.ListRelationsResponse.structural:type_name -> horizon.v1.Link
-	163, // 124: horizon.v1.ListRelationsResponse.snapshot:type_name -> horizon.v1.Snapshot
-	63,  // 125: horizon.v1.ListContributionsRequest.scope:type_name -> horizon.v1.Scope
-	171, // 126: horizon.v1.ListContributionsRequest.kinds:type_name -> horizon.v1.ContributionKind
-	166, // 127: horizon.v1.ListContributionsRequest.source_after:type_name -> google.protobuf.Timestamp
-	166, // 128: horizon.v1.ListContributionsRequest.source_before:type_name -> google.protobuf.Timestamp
-	172, // 129: horizon.v1.ListContributionsResponse.contributions:type_name -> horizon.v1.Contribution
-	163, // 130: horizon.v1.ListContributionsResponse.snapshot:type_name -> horizon.v1.Snapshot
-	63,  // 131: horizon.v1.ListDecisionsRequest.scope:type_name -> horizon.v1.Scope
-	173, // 132: horizon.v1.ListDecisionsResponse.decisions:type_name -> horizon.v1.Decision
-	163, // 133: horizon.v1.ListDecisionsResponse.snapshot:type_name -> horizon.v1.Snapshot
-	166, // 134: horizon.v1.ListAssessmentsRequest.as_of_after:type_name -> google.protobuf.Timestamp
-	166, // 135: horizon.v1.ListAssessmentsRequest.as_of_before:type_name -> google.protobuf.Timestamp
-	174, // 136: horizon.v1.ListAssessmentsResponse.assessments:type_name -> horizon.v1.Assessment
-	163, // 137: horizon.v1.ListAssessmentsResponse.snapshot:type_name -> horizon.v1.Snapshot
-	63,  // 138: horizon.v1.SearchRequest.scope:type_name -> horizon.v1.Scope
-	157, // 139: horizon.v1.SearchRequest.types:type_name -> horizon.v1.ResourceType
-	158, // 140: horizon.v1.SearchRequest.kinds:type_name -> horizon.v1.RecordKind
-	164, // 141: horizon.v1.SearchRequest.states:type_name -> horizon.v1.RecordState
-	0,   // 142: horizon.v1.SearchRequest.archive:type_name -> horizon.v1.ArchiveFilter
-	159, // 143: horizon.v1.SearchHit.resource:type_name -> horizon.v1.ResourceRef
-	158, // 144: horizon.v1.SearchHit.kind:type_name -> horizon.v1.RecordKind
-	164, // 145: horizon.v1.SearchHit.state:type_name -> horizon.v1.RecordState
-	87,  // 146: horizon.v1.SearchHit.matches:type_name -> horizon.v1.SearchMatch
-	88,  // 147: horizon.v1.SearchResponse.hits:type_name -> horizon.v1.SearchHit
-	163, // 148: horizon.v1.SearchResponse.snapshot:type_name -> horizon.v1.Snapshot
-	159, // 149: horizon.v1.TraverseRequest.start:type_name -> horizon.v1.ResourceRef
-	1,   // 150: horizon.v1.TraverseRequest.direction:type_name -> horizon.v1.Direction
-	169, // 151: horizon.v1.TraverseRequest.relation_kinds:type_name -> horizon.v1.RelationKind
-	175, // 152: horizon.v1.TraverseRequest.structural_kinds:type_name -> horizon.v1.StructuralKind
-	63,  // 153: horizon.v1.TraverseRequest.area_boundary:type_name -> horizon.v1.Scope
-	160, // 154: horizon.v1.TraversalNode.resource:type_name -> horizon.v1.Resource
-	159, // 155: horizon.v1.Truncation.frontier:type_name -> horizon.v1.ResourceRef
-	91,  // 156: horizon.v1.TraverseResponse.nodes:type_name -> horizon.v1.TraversalNode
-	162, // 157: horizon.v1.TraverseResponse.links:type_name -> horizon.v1.Link
-	92,  // 158: horizon.v1.TraverseResponse.truncation:type_name -> horizon.v1.Truncation
-	163, // 159: horizon.v1.TraverseResponse.snapshot:type_name -> horizon.v1.Snapshot
-	63,  // 160: horizon.v1.GetContextRequest.scope:type_name -> horizon.v1.Scope
-	159, // 161: horizon.v1.GetContextRequest.focus:type_name -> horizon.v1.ResourceRef
-	5,   // 162: horizon.v1.GetContextRequest.sections:type_name -> horizon.v1.ContextSection
-	94,  // 163: horizon.v1.GetContextRequest.budget:type_name -> horizon.v1.ContextBudget
-	160, // 164: horizon.v1.ContextItem.resource:type_name -> horizon.v1.Resource
-	5,   // 165: horizon.v1.ContextSectionResult.section:type_name -> horizon.v1.ContextSection
-	96,  // 166: horizon.v1.ContextSectionResult.items:type_name -> horizon.v1.ContextItem
-	163, // 167: horizon.v1.GetContextResponse.snapshot:type_name -> horizon.v1.Snapshot
-	63,  // 168: horizon.v1.GetContextResponse.scope:type_name -> horizon.v1.Scope
-	160, // 169: horizon.v1.GetContextResponse.focus:type_name -> horizon.v1.Resource
-	97,  // 170: horizon.v1.GetContextResponse.sections:type_name -> horizon.v1.ContextSectionResult
-	176, // 171: horizon.v1.GetContextResponse.changes:type_name -> horizon.v1.ChangeSet
-	92,  // 172: horizon.v1.GetContextResponse.truncation:type_name -> horizon.v1.Truncation
-	63,  // 173: horizon.v1.GetRoadmapRequest.scope:type_name -> horizon.v1.Scope
-	158, // 174: horizon.v1.GetRoadmapRequest.kinds:type_name -> horizon.v1.RecordKind
-	0,   // 175: horizon.v1.GetRoadmapRequest.archive:type_name -> horizon.v1.ArchiveFilter
-	161, // 176: horizon.v1.RoadmapEntry.subject:type_name -> horizon.v1.Record
-	177, // 177: horizon.v1.RoadmapEntry.placement:type_name -> horizon.v1.PlanningPlacement
-	4,   // 178: horizon.v1.RoadmapEntry.source:type_name -> horizon.v1.PlacementSource
-	100, // 179: horizon.v1.GetRoadmapResponse.entries:type_name -> horizon.v1.RoadmapEntry
-	162, // 180: horizon.v1.GetRoadmapResponse.sequencing:type_name -> horizon.v1.Link
-	163, // 181: horizon.v1.GetRoadmapResponse.snapshot:type_name -> horizon.v1.Snapshot
-	178, // 182: horizon.v1.EffectiveAllocation.allocation:type_name -> horizon.v1.Allocation
-	179, // 183: horizon.v1.EffectiveAllocation.effective_period:type_name -> horizon.v1.Period
-	161, // 184: horizon.v1.PortfolioCommitment.commitment:type_name -> horizon.v1.Record
-	161, // 185: horizon.v1.PortfolioCommitment.target:type_name -> horizon.v1.Record
-	102, // 186: horizon.v1.PortfolioCommitment.allocations:type_name -> horizon.v1.EffectiveAllocation
-	180, // 187: horizon.v1.AllocationTotal.state:type_name -> horizon.v1.CommitmentState
-	181, // 188: horizon.v1.AllocationTotal.intent:type_name -> horizon.v1.AllocationIntent
-	179, // 189: horizon.v1.AllocationTotal.effective_period:type_name -> horizon.v1.Period
-	63,  // 190: horizon.v1.GetPortfolioRequest.scope:type_name -> horizon.v1.Scope
-	180, // 191: horizon.v1.GetPortfolioRequest.states:type_name -> horizon.v1.CommitmentState
-	103, // 192: horizon.v1.GetPortfolioResponse.commitments:type_name -> horizon.v1.PortfolioCommitment
-	104, // 193: horizon.v1.GetPortfolioResponse.totals:type_name -> horizon.v1.AllocationTotal
-	163, // 194: horizon.v1.GetPortfolioResponse.snapshot:type_name -> horizon.v1.Snapshot
-	176, // 195: horizon.v1.HistoryEntry.changeset:type_name -> horizon.v1.ChangeSet
-	160, // 196: horizon.v1.HistoryEntry.before:type_name -> horizon.v1.Resource
-	160, // 197: horizon.v1.HistoryEntry.after:type_name -> horizon.v1.Resource
-	159, // 198: horizon.v1.GetResourceHistoryRequest.ref:type_name -> horizon.v1.ResourceRef
-	107, // 199: horizon.v1.GetResourceHistoryResponse.entries:type_name -> horizon.v1.HistoryEntry
-	163, // 200: horizon.v1.GetResourceHistoryResponse.snapshot:type_name -> horizon.v1.Snapshot
-	176, // 201: horizon.v1.GetChangeSetResponse.changeset:type_name -> horizon.v1.ChangeSet
-	160, // 202: horizon.v1.GetChangeSetResponse.resources:type_name -> horizon.v1.Resource
-	166, // 203: horizon.v1.GetChangeHeadRequest.as_of:type_name -> google.protobuf.Timestamp
-	166, // 204: horizon.v1.GetChangeHeadResponse.observed_at:type_name -> google.protobuf.Timestamp
-	176, // 205: horizon.v1.ListChangesResponse.changesets:type_name -> horizon.v1.ChangeSet
-	166, // 206: horizon.v1.ExportManifest.exported_at:type_name -> google.protobuf.Timestamp
-	160, // 207: horizon.v1.ExportItem.resource:type_name -> horizon.v1.Resource
-	176, // 208: horizon.v1.ExportItem.changeset:type_name -> horizon.v1.ChangeSet
-	125, // 209: horizon.v1.ExportCompletion.counts:type_name -> horizon.v1.ExportCompletion.CountsEntry
-	116, // 210: horizon.v1.ExportSnapshotResponse.manifest:type_name -> horizon.v1.ExportManifest
-	117, // 211: horizon.v1.ExportSnapshotResponse.items:type_name -> horizon.v1.ExportItem
-	118, // 212: horizon.v1.ExportSnapshotResponse.completion:type_name -> horizon.v1.ExportCompletion
-	127, // 213: horizon.v1.ApplyChangeSetRequest.sources:type_name -> horizon.v1.SourceAssociation
-	182, // 214: horizon.v1.ApplyChangeSetRequest.mutations:type_name -> horizon.v1.Mutation
-	183, // 215: horizon.v1.ApplyChangeSetRequest.preconditions:type_name -> horizon.v1.Precondition
-	128, // 216: horizon.v1.ApplyChangeSetResponse.result:type_name -> horizon.v1.MutationResult
-	127, // 217: horizon.v1.ValidateChangeSetRequest.sources:type_name -> horizon.v1.SourceAssociation
-	182, // 218: horizon.v1.ValidateChangeSetRequest.mutations:type_name -> horizon.v1.Mutation
-	183, // 219: horizon.v1.ValidateChangeSetRequest.preconditions:type_name -> horizon.v1.Precondition
-	184, // 220: horizon.v1.ValidateChangeSetResponse.violation:type_name -> horizon.v1.ErrorDetail
-	65,  // 221: horizon.v1.HorizonService.GetCapabilities:input_type -> horizon.v1.GetCapabilitiesRequest
-	67,  // 222: horizon.v1.HorizonService.GetResource:input_type -> horizon.v1.GetResourceRequest
-	69,  // 223: horizon.v1.HorizonService.LookupExternalKey:input_type -> horizon.v1.LookupExternalKeyRequest
-	72,  // 224: horizon.v1.HorizonService.ListAreas:input_type -> horizon.v1.ListAreasRequest
-	74,  // 225: horizon.v1.HorizonService.ListRecords:input_type -> horizon.v1.ListRecordsRequest
-	76,  // 226: horizon.v1.HorizonService.ListReferences:input_type -> horizon.v1.ListReferencesRequest
-	78,  // 227: horizon.v1.HorizonService.ListRelations:input_type -> horizon.v1.ListRelationsRequest
-	80,  // 228: horizon.v1.HorizonService.ListContributions:input_type -> horizon.v1.ListContributionsRequest
-	82,  // 229: horizon.v1.HorizonService.ListDecisions:input_type -> horizon.v1.ListDecisionsRequest
-	84,  // 230: horizon.v1.HorizonService.ListAssessments:input_type -> horizon.v1.ListAssessmentsRequest
-	86,  // 231: horizon.v1.HorizonService.Search:input_type -> horizon.v1.SearchRequest
-	90,  // 232: horizon.v1.HorizonService.Traverse:input_type -> horizon.v1.TraverseRequest
-	95,  // 233: horizon.v1.HorizonService.GetContext:input_type -> horizon.v1.GetContextRequest
-	99,  // 234: horizon.v1.HorizonService.GetRoadmap:input_type -> horizon.v1.GetRoadmapRequest
-	105, // 235: horizon.v1.HorizonService.GetPortfolio:input_type -> horizon.v1.GetPortfolioRequest
-	108, // 236: horizon.v1.HorizonService.GetResourceHistory:input_type -> horizon.v1.GetResourceHistoryRequest
-	110, // 237: horizon.v1.HorizonService.GetChangeSet:input_type -> horizon.v1.GetChangeSetRequest
-	112, // 238: horizon.v1.HorizonService.GetChangeHead:input_type -> horizon.v1.GetChangeHeadRequest
-	114, // 239: horizon.v1.HorizonService.ListChanges:input_type -> horizon.v1.ListChangesRequest
-	119, // 240: horizon.v1.HorizonService.ExportSnapshot:input_type -> horizon.v1.ExportSnapshotRequest
-	6,   // 241: horizon.v1.HorizonService.CreateArea:input_type -> horizon.v1.CreateAreaRequest
-	8,   // 242: horizon.v1.HorizonService.UpdateArea:input_type -> horizon.v1.UpdateAreaRequest
-	10,  // 243: horizon.v1.HorizonService.MoveArea:input_type -> horizon.v1.MoveAreaRequest
-	12,  // 244: horizon.v1.HorizonService.ReorderArea:input_type -> horizon.v1.ReorderAreaRequest
-	14,  // 245: horizon.v1.HorizonService.ArchiveArea:input_type -> horizon.v1.ArchiveAreaRequest
-	16,  // 246: horizon.v1.HorizonService.RestoreArea:input_type -> horizon.v1.RestoreAreaRequest
-	18,  // 247: horizon.v1.HorizonService.CreateRecord:input_type -> horizon.v1.CreateRecordRequest
-	20,  // 248: horizon.v1.HorizonService.UpdateRecord:input_type -> horizon.v1.UpdateRecordRequest
-	22,  // 249: horizon.v1.HorizonService.TransitionRecord:input_type -> horizon.v1.TransitionRecordRequest
-	24,  // 250: horizon.v1.HorizonService.ArchiveRecord:input_type -> horizon.v1.ArchiveRecordRequest
-	26,  // 251: horizon.v1.HorizonService.RestoreRecord:input_type -> horizon.v1.RestoreRecordRequest
-	28,  // 252: horizon.v1.HorizonService.SetRecordAreas:input_type -> horizon.v1.SetRecordAreasRequest
-	30,  // 253: horizon.v1.HorizonService.AdoptPossibility:input_type -> horizon.v1.AdoptPossibilityRequest
-	32,  // 254: horizon.v1.HorizonService.CreateReference:input_type -> horizon.v1.CreateReferenceRequest
-	34,  // 255: horizon.v1.HorizonService.UpdateReference:input_type -> horizon.v1.UpdateReferenceRequest
-	36,  // 256: horizon.v1.HorizonService.ArchiveReference:input_type -> horizon.v1.ArchiveReferenceRequest
-	38,  // 257: horizon.v1.HorizonService.RestoreReference:input_type -> horizon.v1.RestoreReferenceRequest
-	40,  // 258: horizon.v1.HorizonService.CreateRelation:input_type -> horizon.v1.CreateRelationRequest
-	42,  // 259: horizon.v1.HorizonService.UpdateRelation:input_type -> horizon.v1.UpdateRelationRequest
-	44,  // 260: horizon.v1.HorizonService.RemoveRelation:input_type -> horizon.v1.RemoveRelationRequest
-	46,  // 261: horizon.v1.HorizonService.AddContribution:input_type -> horizon.v1.AddContributionRequest
-	48,  // 262: horizon.v1.HorizonService.SupersedeContribution:input_type -> horizon.v1.SupersedeContributionRequest
-	50,  // 263: horizon.v1.HorizonService.RecordDecision:input_type -> horizon.v1.RecordDecisionRequest
-	52,  // 264: horizon.v1.HorizonService.SupersedeDecision:input_type -> horizon.v1.SupersedeDecisionRequest
-	54,  // 265: horizon.v1.HorizonService.RecordAssessment:input_type -> horizon.v1.RecordAssessmentRequest
-	56,  // 266: horizon.v1.HorizonService.SupersedeAssessment:input_type -> horizon.v1.SupersedeAssessmentRequest
-	58,  // 267: horizon.v1.HorizonService.SetPlanningPlacement:input_type -> horizon.v1.SetPlanningPlacementRequest
-	60,  // 268: horizon.v1.HorizonService.RemovePlanningPlacement:input_type -> horizon.v1.RemovePlanningPlacementRequest
-	121, // 269: horizon.v1.HorizonService.ApplyChangeSet:input_type -> horizon.v1.ApplyChangeSetRequest
-	123, // 270: horizon.v1.HorizonService.ValidateChangeSet:input_type -> horizon.v1.ValidateChangeSetRequest
-	66,  // 271: horizon.v1.HorizonService.GetCapabilities:output_type -> horizon.v1.GetCapabilitiesResponse
-	68,  // 272: horizon.v1.HorizonService.GetResource:output_type -> horizon.v1.GetResourceResponse
-	70,  // 273: horizon.v1.HorizonService.LookupExternalKey:output_type -> horizon.v1.LookupExternalKeyResponse
-	73,  // 274: horizon.v1.HorizonService.ListAreas:output_type -> horizon.v1.ListAreasResponse
-	75,  // 275: horizon.v1.HorizonService.ListRecords:output_type -> horizon.v1.ListRecordsResponse
-	77,  // 276: horizon.v1.HorizonService.ListReferences:output_type -> horizon.v1.ListReferencesResponse
-	79,  // 277: horizon.v1.HorizonService.ListRelations:output_type -> horizon.v1.ListRelationsResponse
-	81,  // 278: horizon.v1.HorizonService.ListContributions:output_type -> horizon.v1.ListContributionsResponse
-	83,  // 279: horizon.v1.HorizonService.ListDecisions:output_type -> horizon.v1.ListDecisionsResponse
-	85,  // 280: horizon.v1.HorizonService.ListAssessments:output_type -> horizon.v1.ListAssessmentsResponse
-	89,  // 281: horizon.v1.HorizonService.Search:output_type -> horizon.v1.SearchResponse
-	93,  // 282: horizon.v1.HorizonService.Traverse:output_type -> horizon.v1.TraverseResponse
-	98,  // 283: horizon.v1.HorizonService.GetContext:output_type -> horizon.v1.GetContextResponse
-	101, // 284: horizon.v1.HorizonService.GetRoadmap:output_type -> horizon.v1.GetRoadmapResponse
-	106, // 285: horizon.v1.HorizonService.GetPortfolio:output_type -> horizon.v1.GetPortfolioResponse
-	109, // 286: horizon.v1.HorizonService.GetResourceHistory:output_type -> horizon.v1.GetResourceHistoryResponse
-	111, // 287: horizon.v1.HorizonService.GetChangeSet:output_type -> horizon.v1.GetChangeSetResponse
-	113, // 288: horizon.v1.HorizonService.GetChangeHead:output_type -> horizon.v1.GetChangeHeadResponse
-	115, // 289: horizon.v1.HorizonService.ListChanges:output_type -> horizon.v1.ListChangesResponse
-	120, // 290: horizon.v1.HorizonService.ExportSnapshot:output_type -> horizon.v1.ExportSnapshotResponse
-	7,   // 291: horizon.v1.HorizonService.CreateArea:output_type -> horizon.v1.CreateAreaResponse
-	9,   // 292: horizon.v1.HorizonService.UpdateArea:output_type -> horizon.v1.UpdateAreaResponse
-	11,  // 293: horizon.v1.HorizonService.MoveArea:output_type -> horizon.v1.MoveAreaResponse
-	13,  // 294: horizon.v1.HorizonService.ReorderArea:output_type -> horizon.v1.ReorderAreaResponse
-	15,  // 295: horizon.v1.HorizonService.ArchiveArea:output_type -> horizon.v1.ArchiveAreaResponse
-	17,  // 296: horizon.v1.HorizonService.RestoreArea:output_type -> horizon.v1.RestoreAreaResponse
-	19,  // 297: horizon.v1.HorizonService.CreateRecord:output_type -> horizon.v1.CreateRecordResponse
-	21,  // 298: horizon.v1.HorizonService.UpdateRecord:output_type -> horizon.v1.UpdateRecordResponse
-	23,  // 299: horizon.v1.HorizonService.TransitionRecord:output_type -> horizon.v1.TransitionRecordResponse
-	25,  // 300: horizon.v1.HorizonService.ArchiveRecord:output_type -> horizon.v1.ArchiveRecordResponse
-	27,  // 301: horizon.v1.HorizonService.RestoreRecord:output_type -> horizon.v1.RestoreRecordResponse
-	29,  // 302: horizon.v1.HorizonService.SetRecordAreas:output_type -> horizon.v1.SetRecordAreasResponse
-	31,  // 303: horizon.v1.HorizonService.AdoptPossibility:output_type -> horizon.v1.AdoptPossibilityResponse
-	33,  // 304: horizon.v1.HorizonService.CreateReference:output_type -> horizon.v1.CreateReferenceResponse
-	35,  // 305: horizon.v1.HorizonService.UpdateReference:output_type -> horizon.v1.UpdateReferenceResponse
-	37,  // 306: horizon.v1.HorizonService.ArchiveReference:output_type -> horizon.v1.ArchiveReferenceResponse
-	39,  // 307: horizon.v1.HorizonService.RestoreReference:output_type -> horizon.v1.RestoreReferenceResponse
-	41,  // 308: horizon.v1.HorizonService.CreateRelation:output_type -> horizon.v1.CreateRelationResponse
-	43,  // 309: horizon.v1.HorizonService.UpdateRelation:output_type -> horizon.v1.UpdateRelationResponse
-	45,  // 310: horizon.v1.HorizonService.RemoveRelation:output_type -> horizon.v1.RemoveRelationResponse
-	47,  // 311: horizon.v1.HorizonService.AddContribution:output_type -> horizon.v1.AddContributionResponse
-	49,  // 312: horizon.v1.HorizonService.SupersedeContribution:output_type -> horizon.v1.SupersedeContributionResponse
-	51,  // 313: horizon.v1.HorizonService.RecordDecision:output_type -> horizon.v1.RecordDecisionResponse
-	53,  // 314: horizon.v1.HorizonService.SupersedeDecision:output_type -> horizon.v1.SupersedeDecisionResponse
-	55,  // 315: horizon.v1.HorizonService.RecordAssessment:output_type -> horizon.v1.RecordAssessmentResponse
-	57,  // 316: horizon.v1.HorizonService.SupersedeAssessment:output_type -> horizon.v1.SupersedeAssessmentResponse
-	59,  // 317: horizon.v1.HorizonService.SetPlanningPlacement:output_type -> horizon.v1.SetPlanningPlacementResponse
-	61,  // 318: horizon.v1.HorizonService.RemovePlanningPlacement:output_type -> horizon.v1.RemovePlanningPlacementResponse
-	122, // 319: horizon.v1.HorizonService.ApplyChangeSet:output_type -> horizon.v1.ApplyChangeSetResponse
-	124, // 320: horizon.v1.HorizonService.ValidateChangeSet:output_type -> horizon.v1.ValidateChangeSetResponse
-	271, // [271:321] is the sub-list for method output_type
-	221, // [221:271] is the sub-list for method input_type
-	221, // [221:221] is the sub-list for extension type_name
-	221, // [221:221] is the sub-list for extension extendee
-	0,   // [0:221] is the sub-list for field type_name
+	67,  // 90: horizon.v1.GetCapabilitiesResponse.relation_rules:type_name -> horizon.v1.RelationRule
+	160, // 91: horizon.v1.RelationRule.kind:type_name -> horizon.v1.RelationKind
+	161, // 92: horizon.v1.GetResourceRequest.ref:type_name -> horizon.v1.ResourceRef
+	162, // 93: horizon.v1.GetResourceResponse.resource:type_name -> horizon.v1.Resource
+	163, // 94: horizon.v1.GetResourceResponse.owner:type_name -> horizon.v1.Record
+	164, // 95: horizon.v1.GetResourceResponse.links:type_name -> horizon.v1.Link
+	165, // 96: horizon.v1.GetResourceResponse.snapshot:type_name -> horizon.v1.Snapshot
+	166, // 97: horizon.v1.GetResourceResponse.next_states:type_name -> horizon.v1.RecordState
+	158, // 98: horizon.v1.LookupExternalKeyRequest.type:type_name -> horizon.v1.ResourceType
+	162, // 99: horizon.v1.LookupExternalKeyResponse.resource:type_name -> horizon.v1.Resource
+	163, // 100: horizon.v1.LookupExternalKeyResponse.owner:type_name -> horizon.v1.Record
+	165, // 101: horizon.v1.LookupExternalKeyResponse.snapshot:type_name -> horizon.v1.Snapshot
+	167, // 102: horizon.v1.AreaEntry.area:type_name -> horizon.v1.Area
+	157, // 103: horizon.v1.ListAreasRequest.roots:type_name -> horizon.v1.Unit
+	0,   // 104: horizon.v1.ListAreasRequest.archive:type_name -> horizon.v1.ArchiveFilter
+	72,  // 105: horizon.v1.ListAreasResponse.areas:type_name -> horizon.v1.AreaEntry
+	165, // 106: horizon.v1.ListAreasResponse.snapshot:type_name -> horizon.v1.Snapshot
+	63,  // 107: horizon.v1.ListRecordsRequest.scope:type_name -> horizon.v1.Scope
+	159, // 108: horizon.v1.ListRecordsRequest.kinds:type_name -> horizon.v1.RecordKind
+	166, // 109: horizon.v1.ListRecordsRequest.states:type_name -> horizon.v1.RecordState
+	0,   // 110: horizon.v1.ListRecordsRequest.archive:type_name -> horizon.v1.ArchiveFilter
+	168, // 111: horizon.v1.ListRecordsRequest.updated_after:type_name -> google.protobuf.Timestamp
+	168, // 112: horizon.v1.ListRecordsRequest.updated_before:type_name -> google.protobuf.Timestamp
+	169, // 113: horizon.v1.ListRecordsRequest.external_key:type_name -> horizon.v1.ExternalKey
+	2,   // 114: horizon.v1.ListRecordsRequest.sort:type_name -> horizon.v1.RecordSort
+	3,   // 115: horizon.v1.ListRecordsRequest.view:type_name -> horizon.v1.RecordView
+	163, // 116: horizon.v1.ListRecordsResponse.records:type_name -> horizon.v1.Record
+	165, // 117: horizon.v1.ListRecordsResponse.snapshot:type_name -> horizon.v1.Snapshot
+	0,   // 118: horizon.v1.ListReferencesRequest.archive:type_name -> horizon.v1.ArchiveFilter
+	170, // 119: horizon.v1.ListReferencesResponse.references:type_name -> horizon.v1.Reference
+	165, // 120: horizon.v1.ListReferencesResponse.snapshot:type_name -> horizon.v1.Snapshot
+	161, // 121: horizon.v1.ListRelationsRequest.endpoint:type_name -> horizon.v1.ResourceRef
+	1,   // 122: horizon.v1.ListRelationsRequest.direction:type_name -> horizon.v1.Direction
+	160, // 123: horizon.v1.ListRelationsRequest.kinds:type_name -> horizon.v1.RelationKind
+	171, // 124: horizon.v1.ListRelationsResponse.relations:type_name -> horizon.v1.Relation
+	164, // 125: horizon.v1.ListRelationsResponse.structural:type_name -> horizon.v1.Link
+	165, // 126: horizon.v1.ListRelationsResponse.snapshot:type_name -> horizon.v1.Snapshot
+	63,  // 127: horizon.v1.ListContributionsRequest.scope:type_name -> horizon.v1.Scope
+	172, // 128: horizon.v1.ListContributionsRequest.kinds:type_name -> horizon.v1.ContributionKind
+	168, // 129: horizon.v1.ListContributionsRequest.source_after:type_name -> google.protobuf.Timestamp
+	168, // 130: horizon.v1.ListContributionsRequest.source_before:type_name -> google.protobuf.Timestamp
+	173, // 131: horizon.v1.ListContributionsResponse.contributions:type_name -> horizon.v1.Contribution
+	165, // 132: horizon.v1.ListContributionsResponse.snapshot:type_name -> horizon.v1.Snapshot
+	63,  // 133: horizon.v1.ListDecisionsRequest.scope:type_name -> horizon.v1.Scope
+	174, // 134: horizon.v1.ListDecisionsResponse.decisions:type_name -> horizon.v1.Decision
+	165, // 135: horizon.v1.ListDecisionsResponse.snapshot:type_name -> horizon.v1.Snapshot
+	168, // 136: horizon.v1.ListAssessmentsRequest.as_of_after:type_name -> google.protobuf.Timestamp
+	168, // 137: horizon.v1.ListAssessmentsRequest.as_of_before:type_name -> google.protobuf.Timestamp
+	175, // 138: horizon.v1.ListAssessmentsResponse.assessments:type_name -> horizon.v1.Assessment
+	165, // 139: horizon.v1.ListAssessmentsResponse.snapshot:type_name -> horizon.v1.Snapshot
+	63,  // 140: horizon.v1.SearchRequest.scope:type_name -> horizon.v1.Scope
+	158, // 141: horizon.v1.SearchRequest.types:type_name -> horizon.v1.ResourceType
+	159, // 142: horizon.v1.SearchRequest.kinds:type_name -> horizon.v1.RecordKind
+	166, // 143: horizon.v1.SearchRequest.states:type_name -> horizon.v1.RecordState
+	0,   // 144: horizon.v1.SearchRequest.archive:type_name -> horizon.v1.ArchiveFilter
+	161, // 145: horizon.v1.SearchHit.resource:type_name -> horizon.v1.ResourceRef
+	159, // 146: horizon.v1.SearchHit.kind:type_name -> horizon.v1.RecordKind
+	166, // 147: horizon.v1.SearchHit.state:type_name -> horizon.v1.RecordState
+	88,  // 148: horizon.v1.SearchHit.matches:type_name -> horizon.v1.SearchMatch
+	89,  // 149: horizon.v1.SearchResponse.hits:type_name -> horizon.v1.SearchHit
+	165, // 150: horizon.v1.SearchResponse.snapshot:type_name -> horizon.v1.Snapshot
+	161, // 151: horizon.v1.TraverseRequest.start:type_name -> horizon.v1.ResourceRef
+	1,   // 152: horizon.v1.TraverseRequest.direction:type_name -> horizon.v1.Direction
+	160, // 153: horizon.v1.TraverseRequest.relation_kinds:type_name -> horizon.v1.RelationKind
+	176, // 154: horizon.v1.TraverseRequest.structural_kinds:type_name -> horizon.v1.StructuralKind
+	63,  // 155: horizon.v1.TraverseRequest.area_boundary:type_name -> horizon.v1.Scope
+	162, // 156: horizon.v1.TraversalNode.resource:type_name -> horizon.v1.Resource
+	161, // 157: horizon.v1.Truncation.frontier:type_name -> horizon.v1.ResourceRef
+	92,  // 158: horizon.v1.TraverseResponse.nodes:type_name -> horizon.v1.TraversalNode
+	164, // 159: horizon.v1.TraverseResponse.links:type_name -> horizon.v1.Link
+	93,  // 160: horizon.v1.TraverseResponse.truncation:type_name -> horizon.v1.Truncation
+	165, // 161: horizon.v1.TraverseResponse.snapshot:type_name -> horizon.v1.Snapshot
+	63,  // 162: horizon.v1.GetContextRequest.scope:type_name -> horizon.v1.Scope
+	161, // 163: horizon.v1.GetContextRequest.focus:type_name -> horizon.v1.ResourceRef
+	5,   // 164: horizon.v1.GetContextRequest.sections:type_name -> horizon.v1.ContextSection
+	95,  // 165: horizon.v1.GetContextRequest.budget:type_name -> horizon.v1.ContextBudget
+	162, // 166: horizon.v1.ContextItem.resource:type_name -> horizon.v1.Resource
+	5,   // 167: horizon.v1.ContextSectionResult.section:type_name -> horizon.v1.ContextSection
+	97,  // 168: horizon.v1.ContextSectionResult.items:type_name -> horizon.v1.ContextItem
+	165, // 169: horizon.v1.GetContextResponse.snapshot:type_name -> horizon.v1.Snapshot
+	63,  // 170: horizon.v1.GetContextResponse.scope:type_name -> horizon.v1.Scope
+	162, // 171: horizon.v1.GetContextResponse.focus:type_name -> horizon.v1.Resource
+	98,  // 172: horizon.v1.GetContextResponse.sections:type_name -> horizon.v1.ContextSectionResult
+	177, // 173: horizon.v1.GetContextResponse.changes:type_name -> horizon.v1.ChangeSet
+	93,  // 174: horizon.v1.GetContextResponse.truncation:type_name -> horizon.v1.Truncation
+	63,  // 175: horizon.v1.GetRoadmapRequest.scope:type_name -> horizon.v1.Scope
+	159, // 176: horizon.v1.GetRoadmapRequest.kinds:type_name -> horizon.v1.RecordKind
+	0,   // 177: horizon.v1.GetRoadmapRequest.archive:type_name -> horizon.v1.ArchiveFilter
+	163, // 178: horizon.v1.RoadmapEntry.subject:type_name -> horizon.v1.Record
+	178, // 179: horizon.v1.RoadmapEntry.placement:type_name -> horizon.v1.PlanningPlacement
+	4,   // 180: horizon.v1.RoadmapEntry.source:type_name -> horizon.v1.PlacementSource
+	101, // 181: horizon.v1.GetRoadmapResponse.entries:type_name -> horizon.v1.RoadmapEntry
+	164, // 182: horizon.v1.GetRoadmapResponse.sequencing:type_name -> horizon.v1.Link
+	165, // 183: horizon.v1.GetRoadmapResponse.snapshot:type_name -> horizon.v1.Snapshot
+	179, // 184: horizon.v1.EffectiveAllocation.allocation:type_name -> horizon.v1.Allocation
+	180, // 185: horizon.v1.EffectiveAllocation.effective_period:type_name -> horizon.v1.Period
+	163, // 186: horizon.v1.PortfolioCommitment.commitment:type_name -> horizon.v1.Record
+	163, // 187: horizon.v1.PortfolioCommitment.target:type_name -> horizon.v1.Record
+	103, // 188: horizon.v1.PortfolioCommitment.allocations:type_name -> horizon.v1.EffectiveAllocation
+	181, // 189: horizon.v1.AllocationTotal.state:type_name -> horizon.v1.CommitmentState
+	182, // 190: horizon.v1.AllocationTotal.intent:type_name -> horizon.v1.AllocationIntent
+	180, // 191: horizon.v1.AllocationTotal.effective_period:type_name -> horizon.v1.Period
+	63,  // 192: horizon.v1.GetPortfolioRequest.scope:type_name -> horizon.v1.Scope
+	181, // 193: horizon.v1.GetPortfolioRequest.states:type_name -> horizon.v1.CommitmentState
+	104, // 194: horizon.v1.GetPortfolioResponse.commitments:type_name -> horizon.v1.PortfolioCommitment
+	105, // 195: horizon.v1.GetPortfolioResponse.totals:type_name -> horizon.v1.AllocationTotal
+	165, // 196: horizon.v1.GetPortfolioResponse.snapshot:type_name -> horizon.v1.Snapshot
+	177, // 197: horizon.v1.HistoryEntry.changeset:type_name -> horizon.v1.ChangeSet
+	162, // 198: horizon.v1.HistoryEntry.before:type_name -> horizon.v1.Resource
+	162, // 199: horizon.v1.HistoryEntry.after:type_name -> horizon.v1.Resource
+	161, // 200: horizon.v1.GetResourceHistoryRequest.ref:type_name -> horizon.v1.ResourceRef
+	108, // 201: horizon.v1.GetResourceHistoryResponse.entries:type_name -> horizon.v1.HistoryEntry
+	165, // 202: horizon.v1.GetResourceHistoryResponse.snapshot:type_name -> horizon.v1.Snapshot
+	177, // 203: horizon.v1.GetChangeSetResponse.changeset:type_name -> horizon.v1.ChangeSet
+	162, // 204: horizon.v1.GetChangeSetResponse.resources:type_name -> horizon.v1.Resource
+	168, // 205: horizon.v1.GetChangeHeadRequest.as_of:type_name -> google.protobuf.Timestamp
+	168, // 206: horizon.v1.GetChangeHeadResponse.observed_at:type_name -> google.protobuf.Timestamp
+	177, // 207: horizon.v1.ListChangesResponse.changesets:type_name -> horizon.v1.ChangeSet
+	168, // 208: horizon.v1.ExportManifest.exported_at:type_name -> google.protobuf.Timestamp
+	162, // 209: horizon.v1.ExportItem.resource:type_name -> horizon.v1.Resource
+	177, // 210: horizon.v1.ExportItem.changeset:type_name -> horizon.v1.ChangeSet
+	126, // 211: horizon.v1.ExportCompletion.counts:type_name -> horizon.v1.ExportCompletion.CountsEntry
+	117, // 212: horizon.v1.ExportSnapshotResponse.manifest:type_name -> horizon.v1.ExportManifest
+	118, // 213: horizon.v1.ExportSnapshotResponse.items:type_name -> horizon.v1.ExportItem
+	119, // 214: horizon.v1.ExportSnapshotResponse.completion:type_name -> horizon.v1.ExportCompletion
+	128, // 215: horizon.v1.ApplyChangeSetRequest.sources:type_name -> horizon.v1.SourceAssociation
+	183, // 216: horizon.v1.ApplyChangeSetRequest.mutations:type_name -> horizon.v1.Mutation
+	184, // 217: horizon.v1.ApplyChangeSetRequest.preconditions:type_name -> horizon.v1.Precondition
+	129, // 218: horizon.v1.ApplyChangeSetResponse.result:type_name -> horizon.v1.MutationResult
+	128, // 219: horizon.v1.ValidateChangeSetRequest.sources:type_name -> horizon.v1.SourceAssociation
+	183, // 220: horizon.v1.ValidateChangeSetRequest.mutations:type_name -> horizon.v1.Mutation
+	184, // 221: horizon.v1.ValidateChangeSetRequest.preconditions:type_name -> horizon.v1.Precondition
+	185, // 222: horizon.v1.ValidateChangeSetResponse.violation:type_name -> horizon.v1.ErrorDetail
+	65,  // 223: horizon.v1.HorizonService.GetCapabilities:input_type -> horizon.v1.GetCapabilitiesRequest
+	68,  // 224: horizon.v1.HorizonService.GetResource:input_type -> horizon.v1.GetResourceRequest
+	70,  // 225: horizon.v1.HorizonService.LookupExternalKey:input_type -> horizon.v1.LookupExternalKeyRequest
+	73,  // 226: horizon.v1.HorizonService.ListAreas:input_type -> horizon.v1.ListAreasRequest
+	75,  // 227: horizon.v1.HorizonService.ListRecords:input_type -> horizon.v1.ListRecordsRequest
+	77,  // 228: horizon.v1.HorizonService.ListReferences:input_type -> horizon.v1.ListReferencesRequest
+	79,  // 229: horizon.v1.HorizonService.ListRelations:input_type -> horizon.v1.ListRelationsRequest
+	81,  // 230: horizon.v1.HorizonService.ListContributions:input_type -> horizon.v1.ListContributionsRequest
+	83,  // 231: horizon.v1.HorizonService.ListDecisions:input_type -> horizon.v1.ListDecisionsRequest
+	85,  // 232: horizon.v1.HorizonService.ListAssessments:input_type -> horizon.v1.ListAssessmentsRequest
+	87,  // 233: horizon.v1.HorizonService.Search:input_type -> horizon.v1.SearchRequest
+	91,  // 234: horizon.v1.HorizonService.Traverse:input_type -> horizon.v1.TraverseRequest
+	96,  // 235: horizon.v1.HorizonService.GetContext:input_type -> horizon.v1.GetContextRequest
+	100, // 236: horizon.v1.HorizonService.GetRoadmap:input_type -> horizon.v1.GetRoadmapRequest
+	106, // 237: horizon.v1.HorizonService.GetPortfolio:input_type -> horizon.v1.GetPortfolioRequest
+	109, // 238: horizon.v1.HorizonService.GetResourceHistory:input_type -> horizon.v1.GetResourceHistoryRequest
+	111, // 239: horizon.v1.HorizonService.GetChangeSet:input_type -> horizon.v1.GetChangeSetRequest
+	113, // 240: horizon.v1.HorizonService.GetChangeHead:input_type -> horizon.v1.GetChangeHeadRequest
+	115, // 241: horizon.v1.HorizonService.ListChanges:input_type -> horizon.v1.ListChangesRequest
+	120, // 242: horizon.v1.HorizonService.ExportSnapshot:input_type -> horizon.v1.ExportSnapshotRequest
+	6,   // 243: horizon.v1.HorizonService.CreateArea:input_type -> horizon.v1.CreateAreaRequest
+	8,   // 244: horizon.v1.HorizonService.UpdateArea:input_type -> horizon.v1.UpdateAreaRequest
+	10,  // 245: horizon.v1.HorizonService.MoveArea:input_type -> horizon.v1.MoveAreaRequest
+	12,  // 246: horizon.v1.HorizonService.ReorderArea:input_type -> horizon.v1.ReorderAreaRequest
+	14,  // 247: horizon.v1.HorizonService.ArchiveArea:input_type -> horizon.v1.ArchiveAreaRequest
+	16,  // 248: horizon.v1.HorizonService.RestoreArea:input_type -> horizon.v1.RestoreAreaRequest
+	18,  // 249: horizon.v1.HorizonService.CreateRecord:input_type -> horizon.v1.CreateRecordRequest
+	20,  // 250: horizon.v1.HorizonService.UpdateRecord:input_type -> horizon.v1.UpdateRecordRequest
+	22,  // 251: horizon.v1.HorizonService.TransitionRecord:input_type -> horizon.v1.TransitionRecordRequest
+	24,  // 252: horizon.v1.HorizonService.ArchiveRecord:input_type -> horizon.v1.ArchiveRecordRequest
+	26,  // 253: horizon.v1.HorizonService.RestoreRecord:input_type -> horizon.v1.RestoreRecordRequest
+	28,  // 254: horizon.v1.HorizonService.SetRecordAreas:input_type -> horizon.v1.SetRecordAreasRequest
+	30,  // 255: horizon.v1.HorizonService.AdoptPossibility:input_type -> horizon.v1.AdoptPossibilityRequest
+	32,  // 256: horizon.v1.HorizonService.CreateReference:input_type -> horizon.v1.CreateReferenceRequest
+	34,  // 257: horizon.v1.HorizonService.UpdateReference:input_type -> horizon.v1.UpdateReferenceRequest
+	36,  // 258: horizon.v1.HorizonService.ArchiveReference:input_type -> horizon.v1.ArchiveReferenceRequest
+	38,  // 259: horizon.v1.HorizonService.RestoreReference:input_type -> horizon.v1.RestoreReferenceRequest
+	40,  // 260: horizon.v1.HorizonService.CreateRelation:input_type -> horizon.v1.CreateRelationRequest
+	42,  // 261: horizon.v1.HorizonService.UpdateRelation:input_type -> horizon.v1.UpdateRelationRequest
+	44,  // 262: horizon.v1.HorizonService.RemoveRelation:input_type -> horizon.v1.RemoveRelationRequest
+	46,  // 263: horizon.v1.HorizonService.AddContribution:input_type -> horizon.v1.AddContributionRequest
+	48,  // 264: horizon.v1.HorizonService.SupersedeContribution:input_type -> horizon.v1.SupersedeContributionRequest
+	50,  // 265: horizon.v1.HorizonService.RecordDecision:input_type -> horizon.v1.RecordDecisionRequest
+	52,  // 266: horizon.v1.HorizonService.SupersedeDecision:input_type -> horizon.v1.SupersedeDecisionRequest
+	54,  // 267: horizon.v1.HorizonService.RecordAssessment:input_type -> horizon.v1.RecordAssessmentRequest
+	56,  // 268: horizon.v1.HorizonService.SupersedeAssessment:input_type -> horizon.v1.SupersedeAssessmentRequest
+	58,  // 269: horizon.v1.HorizonService.SetPlanningPlacement:input_type -> horizon.v1.SetPlanningPlacementRequest
+	60,  // 270: horizon.v1.HorizonService.RemovePlanningPlacement:input_type -> horizon.v1.RemovePlanningPlacementRequest
+	122, // 271: horizon.v1.HorizonService.ApplyChangeSet:input_type -> horizon.v1.ApplyChangeSetRequest
+	124, // 272: horizon.v1.HorizonService.ValidateChangeSet:input_type -> horizon.v1.ValidateChangeSetRequest
+	66,  // 273: horizon.v1.HorizonService.GetCapabilities:output_type -> horizon.v1.GetCapabilitiesResponse
+	69,  // 274: horizon.v1.HorizonService.GetResource:output_type -> horizon.v1.GetResourceResponse
+	71,  // 275: horizon.v1.HorizonService.LookupExternalKey:output_type -> horizon.v1.LookupExternalKeyResponse
+	74,  // 276: horizon.v1.HorizonService.ListAreas:output_type -> horizon.v1.ListAreasResponse
+	76,  // 277: horizon.v1.HorizonService.ListRecords:output_type -> horizon.v1.ListRecordsResponse
+	78,  // 278: horizon.v1.HorizonService.ListReferences:output_type -> horizon.v1.ListReferencesResponse
+	80,  // 279: horizon.v1.HorizonService.ListRelations:output_type -> horizon.v1.ListRelationsResponse
+	82,  // 280: horizon.v1.HorizonService.ListContributions:output_type -> horizon.v1.ListContributionsResponse
+	84,  // 281: horizon.v1.HorizonService.ListDecisions:output_type -> horizon.v1.ListDecisionsResponse
+	86,  // 282: horizon.v1.HorizonService.ListAssessments:output_type -> horizon.v1.ListAssessmentsResponse
+	90,  // 283: horizon.v1.HorizonService.Search:output_type -> horizon.v1.SearchResponse
+	94,  // 284: horizon.v1.HorizonService.Traverse:output_type -> horizon.v1.TraverseResponse
+	99,  // 285: horizon.v1.HorizonService.GetContext:output_type -> horizon.v1.GetContextResponse
+	102, // 286: horizon.v1.HorizonService.GetRoadmap:output_type -> horizon.v1.GetRoadmapResponse
+	107, // 287: horizon.v1.HorizonService.GetPortfolio:output_type -> horizon.v1.GetPortfolioResponse
+	110, // 288: horizon.v1.HorizonService.GetResourceHistory:output_type -> horizon.v1.GetResourceHistoryResponse
+	112, // 289: horizon.v1.HorizonService.GetChangeSet:output_type -> horizon.v1.GetChangeSetResponse
+	114, // 290: horizon.v1.HorizonService.GetChangeHead:output_type -> horizon.v1.GetChangeHeadResponse
+	116, // 291: horizon.v1.HorizonService.ListChanges:output_type -> horizon.v1.ListChangesResponse
+	121, // 292: horizon.v1.HorizonService.ExportSnapshot:output_type -> horizon.v1.ExportSnapshotResponse
+	7,   // 293: horizon.v1.HorizonService.CreateArea:output_type -> horizon.v1.CreateAreaResponse
+	9,   // 294: horizon.v1.HorizonService.UpdateArea:output_type -> horizon.v1.UpdateAreaResponse
+	11,  // 295: horizon.v1.HorizonService.MoveArea:output_type -> horizon.v1.MoveAreaResponse
+	13,  // 296: horizon.v1.HorizonService.ReorderArea:output_type -> horizon.v1.ReorderAreaResponse
+	15,  // 297: horizon.v1.HorizonService.ArchiveArea:output_type -> horizon.v1.ArchiveAreaResponse
+	17,  // 298: horizon.v1.HorizonService.RestoreArea:output_type -> horizon.v1.RestoreAreaResponse
+	19,  // 299: horizon.v1.HorizonService.CreateRecord:output_type -> horizon.v1.CreateRecordResponse
+	21,  // 300: horizon.v1.HorizonService.UpdateRecord:output_type -> horizon.v1.UpdateRecordResponse
+	23,  // 301: horizon.v1.HorizonService.TransitionRecord:output_type -> horizon.v1.TransitionRecordResponse
+	25,  // 302: horizon.v1.HorizonService.ArchiveRecord:output_type -> horizon.v1.ArchiveRecordResponse
+	27,  // 303: horizon.v1.HorizonService.RestoreRecord:output_type -> horizon.v1.RestoreRecordResponse
+	29,  // 304: horizon.v1.HorizonService.SetRecordAreas:output_type -> horizon.v1.SetRecordAreasResponse
+	31,  // 305: horizon.v1.HorizonService.AdoptPossibility:output_type -> horizon.v1.AdoptPossibilityResponse
+	33,  // 306: horizon.v1.HorizonService.CreateReference:output_type -> horizon.v1.CreateReferenceResponse
+	35,  // 307: horizon.v1.HorizonService.UpdateReference:output_type -> horizon.v1.UpdateReferenceResponse
+	37,  // 308: horizon.v1.HorizonService.ArchiveReference:output_type -> horizon.v1.ArchiveReferenceResponse
+	39,  // 309: horizon.v1.HorizonService.RestoreReference:output_type -> horizon.v1.RestoreReferenceResponse
+	41,  // 310: horizon.v1.HorizonService.CreateRelation:output_type -> horizon.v1.CreateRelationResponse
+	43,  // 311: horizon.v1.HorizonService.UpdateRelation:output_type -> horizon.v1.UpdateRelationResponse
+	45,  // 312: horizon.v1.HorizonService.RemoveRelation:output_type -> horizon.v1.RemoveRelationResponse
+	47,  // 313: horizon.v1.HorizonService.AddContribution:output_type -> horizon.v1.AddContributionResponse
+	49,  // 314: horizon.v1.HorizonService.SupersedeContribution:output_type -> horizon.v1.SupersedeContributionResponse
+	51,  // 315: horizon.v1.HorizonService.RecordDecision:output_type -> horizon.v1.RecordDecisionResponse
+	53,  // 316: horizon.v1.HorizonService.SupersedeDecision:output_type -> horizon.v1.SupersedeDecisionResponse
+	55,  // 317: horizon.v1.HorizonService.RecordAssessment:output_type -> horizon.v1.RecordAssessmentResponse
+	57,  // 318: horizon.v1.HorizonService.SupersedeAssessment:output_type -> horizon.v1.SupersedeAssessmentResponse
+	59,  // 319: horizon.v1.HorizonService.SetPlanningPlacement:output_type -> horizon.v1.SetPlanningPlacementResponse
+	61,  // 320: horizon.v1.HorizonService.RemovePlanningPlacement:output_type -> horizon.v1.RemovePlanningPlacementResponse
+	123, // 321: horizon.v1.HorizonService.ApplyChangeSet:output_type -> horizon.v1.ApplyChangeSetResponse
+	125, // 322: horizon.v1.HorizonService.ValidateChangeSet:output_type -> horizon.v1.ValidateChangeSetResponse
+	273, // [273:323] is the sub-list for method output_type
+	223, // [223:273] is the sub-list for method input_type
+	223, // [223:223] is the sub-list for extension type_name
+	223, // [223:223] is the sub-list for extension extendee
+	0,   // [0:223] is the sub-list for field type_name
 }
 
 func init() { file_horizon_v1_service_proto_init() }
@@ -10267,19 +10373,19 @@ func file_horizon_v1_service_proto_init() {
 		(*Scope_Area)(nil),
 		(*Scope_Unassigned)(nil),
 	}
-	file_horizon_v1_service_proto_msgTypes[61].OneofWrappers = []any{
+	file_horizon_v1_service_proto_msgTypes[62].OneofWrappers = []any{
 		(*GetResourceRequest_Ref)(nil),
 		(*GetResourceRequest_Uri)(nil),
 	}
-	file_horizon_v1_service_proto_msgTypes[66].OneofWrappers = []any{
+	file_horizon_v1_service_proto_msgTypes[67].OneofWrappers = []any{
 		(*ListAreasRequest_ParentId)(nil),
 		(*ListAreasRequest_Roots)(nil),
 	}
-	file_horizon_v1_service_proto_msgTypes[84].OneofWrappers = []any{}
-	file_horizon_v1_service_proto_msgTypes[89].OneofWrappers = []any{}
-	file_horizon_v1_service_proto_msgTypes[102].OneofWrappers = []any{}
-	file_horizon_v1_service_proto_msgTypes[106].OneofWrappers = []any{}
-	file_horizon_v1_service_proto_msgTypes[111].OneofWrappers = []any{
+	file_horizon_v1_service_proto_msgTypes[85].OneofWrappers = []any{}
+	file_horizon_v1_service_proto_msgTypes[90].OneofWrappers = []any{}
+	file_horizon_v1_service_proto_msgTypes[103].OneofWrappers = []any{}
+	file_horizon_v1_service_proto_msgTypes[107].OneofWrappers = []any{}
+	file_horizon_v1_service_proto_msgTypes[112].OneofWrappers = []any{
 		(*ExportItem_Resource)(nil),
 		(*ExportItem_Changeset)(nil),
 	}
@@ -10289,7 +10395,7 @@ func file_horizon_v1_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_horizon_v1_service_proto_rawDesc), len(file_horizon_v1_service_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   120,
+			NumMessages:   121,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

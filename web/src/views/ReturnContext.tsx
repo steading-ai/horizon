@@ -3,6 +3,7 @@ import { timestampFromDate, TimestampSchema, type Timestamp } from "@bufbuild/pr
 import { useQuery } from "@connectrpc/connect-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 
+import { Markdown, UriText } from "../components/Markdown";
 import { Loading, Problem } from "../components/RecordTable";
 import {
   ActorKind,
@@ -295,7 +296,7 @@ function RecordItem({ record }: { record: RecordMessage }) {
       <p className="row-fact muted">
         Last changed <time dateTime={isoOf(record.meta?.updatedAt)}>{when(record.meta?.updatedAt)}</time>
       </p>
-      {record.body ? <p className="row-summary">{record.body}</p> : null}
+      {record.body ? <Markdown text={record.body} className="row-summary" /> : null}
       <ViewFields record={record} />
     </>
   );
@@ -305,7 +306,7 @@ function DecisionItem({ decision }: { decision: Decision }) {
   return (
     <>
       <p className="row-head decision-choice">{decision.choice}</p>
-      {decision.rationale ? <p className="row-summary">{decision.rationale}</p> : null}
+      {decision.rationale ? <Markdown text={decision.rationale} className="row-summary" /> : null}
       <p className="row-fact muted">
         {decision.decidedAt ? (
           <>
@@ -364,7 +365,7 @@ function SynthesisItem({ contribution }: { contribution: Contribution }) {
       <p className="row-head">
         <span className="fact-label">Interpretation of</span> <RecordLink id={contribution.recordId} />
       </p>
-      <blockquote className="synthesis">{contribution.body}</blockquote>
+      <Markdown text={contribution.body} className="synthesis" />
       <p className="row-fact muted">
         By {by?.name ? `${by.name}${kind ? ` (${kind})` : ""}` : "an author not stated"}, written <time dateTime={isoOf(contribution.meta?.createdAt)}>{when(contribution.meta?.createdAt)}</time>
         {contribution.supersedesId ? " · replaces an earlier synthesis" : ""}
@@ -394,7 +395,7 @@ function ReferenceItem({ reference }: { reference: Reference }) {
         <strong>{reference.label || reference.uri}</strong> {reference.typeHint ? <span className="row-kind">{reference.typeHint}</span> : null}
       </p>
       <p className="row-fact muted">
-        {reference.uri}
+        <UriText uri={reference.uri} />
         {reference.locator ? ` · ${reference.locator}` : ""}
         {reference.sourceTime ? (
           <>
