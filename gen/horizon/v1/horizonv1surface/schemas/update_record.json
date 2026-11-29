@@ -1,0 +1,517 @@
+{
+  "$defs": {
+    "horizon.v1.Actor": {
+      "additionalProperties": false,
+      "description": "Actor is an asserted actor: whom a statement, decision, or ownership is attributed to.",
+      "properties": {
+        "kind": {
+          "description": "kind is a person, an agent, or unknown.",
+          "enum": [
+            "agent",
+            "person",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "description": "name is how the actor is named, such as a person's name or an agent's label.",
+          "type": "string"
+        },
+        "uri": {
+          "description": "uri optionally identifies the actor elsewhere.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Allocation": {
+      "additionalProperties": false,
+      "description": "Allocation is a declared investment amount or limit, a child of exactly one commitment.",
+      "properties": {
+        "amount": {
+          "description": "amount is a finite, nonnegative decimal string. Absent means unspecified, which is different from \"0\" and never means unlimited.",
+          "type": "string"
+        },
+        "external_keys": {
+          "description": "external_keys are the allocation's namespaced keys. Like every external key, they stay attached once given: an update that omits them keeps them.",
+          "items": {
+            "$ref": "#/$defs/horizon.v1.ExternalKey"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "id is the allocation's ULID, assigned when it is created and stable when its amount is revised. Give it in a commitment update to revise the allocation in place; omit it to add a new one.",
+          "type": "string"
+        },
+        "intent": {
+          "description": "intent says whether the amount is a target or a limit.",
+          "enum": [
+            "limit",
+            "target"
+          ],
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/horizon.v1.Period",
+          "description": "period overrides the commitment's period for this allocation."
+        },
+        "resource": {
+          "description": "resource names what is invested, such as agent-compute.",
+          "type": "string"
+        },
+        "unit": {
+          "description": "unit is the unit of amount, such as tokens, USD, or hours. Unlike units are never added together.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Assumption": {
+      "additionalProperties": false,
+      "description": "Assumption is one assumption a strategy rests on.",
+      "properties": {
+        "id": {
+          "description": "id is unique within the strategy's revision: a slug, or a server-assigned ID when omitted.",
+          "type": "string"
+        },
+        "statement": {
+          "description": "statement is the assumption.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.AuthorityBasis": {
+      "additionalProperties": false,
+      "description": "AuthorityBasis is the attributable basis for an active investment.",
+      "properties": {
+        "decision_ids": {
+          "description": "decision_ids are recorded Decisions the authority rests on. At least one reference or decision is required.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "explanation": {
+          "description": "explanation says what the authority is.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "kind is a direct decision or an existing delegation.",
+          "enum": [
+            "direct_decision",
+            "existing_delegation"
+          ],
+          "type": "string"
+        },
+        "reference_ids": {
+          "description": "reference_ids are source References for the authority.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.CommitmentPatch": {
+      "additionalProperties": false,
+      "description": "CommitmentPatch holds a commitment's editable typed fields.",
+      "properties": {
+        "allocations": {
+          "description": "allocations replaces the allocations. An allocation given with its existing ID is revised in place and keeps its external keys; one without an ID is new; one left out is removed.",
+          "items": {
+            "$ref": "#/$defs/horizon.v1.Allocation"
+          },
+          "type": "array"
+        },
+        "authority_basis": {
+          "$ref": "#/$defs/horizon.v1.AuthorityBasis",
+          "description": "authority_basis is the basis for the revised investment."
+        },
+        "decision_maker": {
+          "$ref": "#/$defs/horizon.v1.Actor",
+          "description": "decision_maker is the deciding actor."
+        },
+        "owner": {
+          "$ref": "#/$defs/horizon.v1.Actor",
+          "description": "owner is the responsible actor."
+        },
+        "period": {
+          "$ref": "#/$defs/horizon.v1.Period",
+          "description": "period is the period the investment applies to."
+        },
+        "review_condition": {
+          "description": "review_condition says when to reconsider.",
+          "type": "string"
+        },
+        "scope": {
+          "description": "scope says what the investment covers; it cannot be cleared.",
+          "type": "string"
+        },
+        "target_id": {
+          "description": "target_id retargets the commitment; it cannot be cleared.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Criterion": {
+      "additionalProperties": false,
+      "description": "Criterion is one success criterion of an outcome.",
+      "properties": {
+        "description": {
+          "description": "description says what the criterion measures or requires.",
+          "type": "string"
+        },
+        "id": {
+          "description": "id is unique within the outcome's revision and never reused for a different measure: a slug, or a server-assigned ID when omitted.",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/horizon.v1.NumericTarget",
+          "description": "target is the numeric target, if the criterion is quantitative."
+        },
+        "unit": {
+          "description": "unit is the unit of the measured value, such as users or hours.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.ExternalKey": {
+      "additionalProperties": false,
+      "description": "ExternalKey is a namespaced key an importer or agent attaches to find a resource it created before.",
+      "properties": {
+        "key": {
+          "description": "key is unique within the namespace and resource type.",
+          "type": "string"
+        },
+        "namespace": {
+          "description": "namespace groups keys from one source, such as horizon.demo.v1.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.InquiryPatch": {
+      "additionalProperties": false,
+      "description": "InquiryPatch holds an inquiry's editable typed fields.",
+      "properties": {
+        "open_questions": {
+          "description": "open_questions replaces the subsidiary questions. An ID that appeared in an earlier revision keeps its meaning.",
+          "items": {
+            "$ref": "#/$defs/horizon.v1.OpenQuestion"
+          },
+          "type": "array"
+        },
+        "question": {
+          "description": "question is the main question; it cannot be cleared.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.InterestPatch": {
+      "additionalProperties": false,
+      "description": "InterestPatch holds an interest's editable typed fields.",
+      "properties": {
+        "focus": {
+          "description": "focus adds detail to the title and body.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.NumericTarget": {
+      "additionalProperties": false,
+      "description": "NumericTarget is the quantitative part of a criterion.",
+      "properties": {
+        "decimal_value": {
+          "description": "decimal_value is the target as a decimal string.",
+          "type": "string"
+        },
+        "operator": {
+          "description": "operator relates a measured value to decimal_value.",
+          "enum": [
+            "eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.OpenQuestion": {
+      "additionalProperties": false,
+      "description": "OpenQuestion is a subsidiary question within an inquiry.",
+      "properties": {
+        "id": {
+          "description": "id is unique within the inquiry's revision: a slug of lowercase letters, digits, dots, hyphens, and underscores, or a server-assigned ID when omitted.",
+          "type": "string"
+        },
+        "question": {
+          "description": "question is the question's text.",
+          "type": "string"
+        },
+        "resolved": {
+          "description": "resolved records a judgment that the question has been answered.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.OutcomePatch": {
+      "additionalProperties": false,
+      "description": "OutcomePatch holds an outcome's editable typed fields.",
+      "properties": {
+        "criteria": {
+          "description": "criteria replaces the success criteria. A criterion that changes what it measures takes a new ID; earlier revisions keep the old one.",
+          "items": {
+            "$ref": "#/$defs/horizon.v1.Criterion"
+          },
+          "type": "array"
+        },
+        "desired_condition": {
+          "description": "desired_condition is the desired condition; it cannot be cleared.",
+          "type": "string"
+        },
+        "mode": {
+          "description": "mode is achieve or maintain.",
+          "enum": [
+            "achieve",
+            "maintain"
+          ],
+          "type": "string"
+        },
+        "review_condition": {
+          "description": "review_condition says when to reconsider.",
+          "type": "string"
+        },
+        "scale": {
+          "description": "scale is the presentation label.",
+          "enum": [
+            "ambition",
+            "goal",
+            "objective"
+          ],
+          "type": "string"
+        },
+        "target_date": {
+          "description": "target_date is a calendar date, YYYY-MM-DD.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Period": {
+      "additionalProperties": false,
+      "description": "Period is an interval of instants: start inclusive, end exclusive.",
+      "properties": {
+        "end": {
+          "description": "end is the first instant after the period, if bounded; later than start.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "start": {
+          "description": "start is the first instant of the period, if bounded.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Provenance": {
+      "additionalProperties": false,
+      "description": "Provenance is a caller's assertion about where content came from and whom it is attributed to.",
+      "properties": {
+        "attributed_to": {
+          "$ref": "#/$defs/horizon.v1.Actor",
+          "description": "attributed_to is whose thought or decision the content represents, when known."
+        },
+        "explanation": {
+          "description": "explanation says how the content was derived.",
+          "type": "string"
+        },
+        "origin": {
+          "description": "origin is a direct statement, an agent interpretation, an import, or unspecified for unknown.",
+          "enum": [
+            "agent_interpretation",
+            "direct_statement",
+            "import"
+          ],
+          "type": "string"
+        },
+        "sources": {
+          "description": "sources are the references the content was taken from.",
+          "items": {
+            "$ref": "#/$defs/horizon.v1.SourceAssociation"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.RecordPatch": {
+      "additionalProperties": false,
+      "description": "RecordPatch holds a record's editable fields. Give at most one of interest, inquiry, outcome, strategy, commitment.",
+      "properties": {
+        "body": {
+          "description": "body is the record's body.",
+          "type": "string"
+        },
+        "commitment": {
+          "$ref": "#/$defs/horizon.v1.CommitmentPatch",
+          "description": "commitment holds commitment fields."
+        },
+        "inquiry": {
+          "$ref": "#/$defs/horizon.v1.InquiryPatch",
+          "description": "inquiry holds inquiry fields."
+        },
+        "interest": {
+          "$ref": "#/$defs/horizon.v1.InterestPatch",
+          "description": "interest holds interest fields."
+        },
+        "outcome": {
+          "$ref": "#/$defs/horizon.v1.OutcomePatch",
+          "description": "outcome holds outcome fields."
+        },
+        "provenance": {
+          "$ref": "#/$defs/horizon.v1.Provenance",
+          "description": "provenance replaces the record's provenance."
+        },
+        "strategy": {
+          "$ref": "#/$defs/horizon.v1.StrategyPatch",
+          "description": "strategy holds strategy fields."
+        },
+        "tags": {
+          "description": "tags replaces the record's tags.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "title": {
+          "description": "title is the record's title; it cannot be cleared.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.SourceAssociation": {
+      "additionalProperties": false,
+      "description": "SourceAssociation cites a Reference as the basis for some content, with the part of it that was used.",
+      "properties": {
+        "locator": {
+          "description": "locator identifies the relevant part of the source, such as a line range or a timestamp within a conversation.",
+          "type": "string"
+        },
+        "reference_id": {
+          "description": "reference_id is the cited Reference's ID, or an alias inside a ChangeSet.",
+          "type": "string"
+        },
+        "source_time": {
+          "description": "source_time is when the cited material was said, written, or observed, as distinct from when it was recorded here.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.StrategyPatch": {
+      "additionalProperties": false,
+      "description": "StrategyPatch holds a strategy's editable typed fields.",
+      "properties": {
+        "approach": {
+          "description": "approach is the approach; it cannot be cleared.",
+          "type": "string"
+        },
+        "assumptions": {
+          "description": "assumptions replaces the assumptions.",
+          "items": {
+            "$ref": "#/$defs/horizon.v1.Assumption"
+          },
+          "type": "array"
+        },
+        "review_conditions": {
+          "description": "review_conditions replaces the review conditions.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.UpdateRecordMutation": {
+      "additionalProperties": false,
+      "description": "UpdateRecordMutation edits a record's content.",
+      "properties": {
+        "clear_mask": {
+          "description": "clear_mask names the patch fields to clear.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "expected_revision": {
+          "description": "expected_revision is the record's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "patch": {
+          "$ref": "#/$defs/horizon.v1.RecordPatch",
+          "description": "patch holds the new values. Required."
+        },
+        "record_id": {
+          "description": "record_id is the record to edit. Required.",
+          "type": "string"
+        },
+        "update_mask": {
+          "description": "update_mask names the patch fields to assign.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "record_id",
+        "patch"
+      ],
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "UpdateRecordRequest is the request of UpdateRecord.",
+  "properties": {
+    "idempotency_key": {
+      "description": "Identifies this intended action. Omit it and the tool mints one, returned as idempotency_key; retry an unanswered or failed call with that same key, never a new one.",
+      "type": "string"
+    },
+    "mutation": {
+      "$ref": "#/$defs/horizon.v1.UpdateRecordMutation",
+      "description": "mutation is the operation. Required."
+    },
+    "rationale": {
+      "description": "rationale optionally says why, and is recorded on the ChangeSet.",
+      "type": "string"
+    },
+    "sources": {
+      "description": "sources optionally cite the change's basis, recorded on the ChangeSet.",
+      "items": {
+        "$ref": "#/$defs/horizon.v1.SourceAssociation"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "mutation"
+  ],
+  "type": "object"
+}

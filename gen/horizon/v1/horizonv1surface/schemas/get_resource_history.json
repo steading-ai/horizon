@@ -1,0 +1,62 @@
+{
+  "$defs": {
+    "horizon.v1.ResourceRef": {
+      "additionalProperties": false,
+      "description": "ResourceRef is a typed reference to one resource by its ID.",
+      "properties": {
+        "id": {
+          "description": "id is the resource's ULID or, inside a ChangeSet, a declared alias.",
+          "type": "string"
+        },
+        "type": {
+          "description": "type is the resource's type.",
+          "enum": [
+            "allocation",
+            "area",
+            "assessment",
+            "changeset",
+            "contribution",
+            "decision",
+            "placement",
+            "record",
+            "reference",
+            "relation"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "GetResourceHistoryRequest is the request of GetResourceHistory.",
+  "properties": {
+    "from_revision": {
+      "description": "from_revision is the first revision to return.",
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "page_size": {
+      "description": "page_size is the most revisions to return.",
+      "type": "integer"
+    },
+    "page_token": {
+      "description": "page_token continues a previous list.",
+      "type": "string"
+    },
+    "ref": {
+      "$ref": "#/$defs/horizon.v1.ResourceRef",
+      "description": "ref is the resource."
+    },
+    "to_revision": {
+      "description": "to_revision is the last revision to return.",
+      "type": [
+        "integer",
+        "string"
+      ]
+    }
+  },
+  "type": "object"
+}

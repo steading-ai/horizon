@@ -31,6 +31,19 @@ option go_package = "github.com/steading-ai/horizon/gen/horizon/v1;horizonv1";
 
 // HorizonService is horizon's whole public API.
 service HorizonService {
+  option (horizon.v1.service_surface) = {
+    idempotency_key_field: "idempotency_key"
+    key_description: "Identifies this intended action. Omit it and the tool mints one, returned as idempotency_key; retry an unanswered or failed call with that same key, never a new one."
+    write_note: "This writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried."
+    read_note: "This reads; it changes nothing."
+    reach_notes: {
+      message: "horizon.v1.AuthorityBasis"
+      note: "It never activates a commitment unless the request names the active state, and activating or resuming one needs an authority basis citing a decision or reference."
+    }
+    mutation_field: "mutation"
+    presence_message: "horizon.v1.Unit"
+  };
+
   // GetCapabilities returns the API and build versions, the instance, the
   // supported resources and mutations, and the request and output bounds.
   rpc GetCapabilities(GetCapabilitiesRequest) returns (GetCapabilitiesResponse) {

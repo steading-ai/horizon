@@ -185,13 +185,13 @@ horizon export --output horizon-export.jsonl
 horizon mcp --address SERVICE_ADDRESS
 ```
 
-The CLI's own help is the authoritative grammar; examples, documentation, and tests stay aligned with it. Its commands, flags, and help are derived from the contract, each procedure's `horizon.v1.surface` option and comments, so every procedure is reachable from it ([ADR-010](adrs/010-clients-derived-from-the-contract.md)). Seeding/import uses these public authoring operations with deterministic external keys, not an alternate SQL loader.
+The CLI's own help is the authoritative grammar; examples, documentation, and tests stay aligned with it. Its commands, flags, and help are generated from the contract at build time, from each procedure's `horizon.v1.surface` option and comments, so every procedure is reachable from it ([ADR-010](adrs/010-clients-derived-from-the-contract.md)). Seeding/import uses these public authoring operations with deterministic external keys, not an alternate SQL loader.
 
 ## 8. MCP as an agent-oriented adapter
 
 MCP stdio is the baseline through the CLI. A hosted transport can follow the suite's conventions later; the first version has none ([ADR-008](adrs/008-what-the-first-version-leaves-out.md)). The adapter is a Connect-RPC client, even when packaged with the server; it cannot bypass revisions, audit, or permissions.
 
-Each procedure is one tool, with an input schema derived from its request message and descriptions from the contract's comments ([ADR-010](adrs/010-clients-derived-from-the-contract.md)). Tools should expose focused operations with useful descriptions and typed schemas: search, get, context, traverse, roadmap, portfolio, author/update records, transition state, organize areas, contribute, decide, assess, relate, place, inspect history, and apply an atomic ChangeSet. Avoid making an agent repeatedly fetch whole records to discover simple constraints, or requiring a generic tool to invent every payload shape from prose.
+Each procedure is one tool, with an input schema generated from its request message and descriptions from the contract's comments ([ADR-010](adrs/010-clients-derived-from-the-contract.md)). Tools should expose focused operations with useful descriptions and typed schemas: search, get, context, traverse, roadmap, portfolio, author/update records, transition state, organize areas, contribute, decide, assess, relate, place, inspect history, and apply an atomic ChangeSet. Avoid making an agent repeatedly fetch whole records to discover simple constraints, or requiring a generic tool to invent every payload shape from prose.
 
 Each mutation tool describes what it changes, which values remain unchanged, revision requirements, idempotency behavior, and any activation guard. A transition tool does not perform inference about the user's intent. A tool that creates a proposed commitment must not activate it by default. Context tools report truncation, snapshot time, and source provenance.
 

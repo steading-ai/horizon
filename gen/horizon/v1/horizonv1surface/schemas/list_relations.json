@@ -1,0 +1,82 @@
+{
+  "$defs": {
+    "horizon.v1.ResourceRef": {
+      "additionalProperties": false,
+      "description": "ResourceRef is a typed reference to one resource by its ID.",
+      "properties": {
+        "id": {
+          "description": "id is the resource's ULID or, inside a ChangeSet, a declared alias.",
+          "type": "string"
+        },
+        "type": {
+          "description": "type is the resource's type.",
+          "enum": [
+            "allocation",
+            "area",
+            "assessment",
+            "changeset",
+            "contribution",
+            "decision",
+            "placement",
+            "record",
+            "reference",
+            "relation"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "ListRelationsRequest is the request of ListRelations.",
+  "properties": {
+    "direction": {
+      "description": "direction is which way to look from the endpoint.",
+      "enum": [
+        "both",
+        "incoming",
+        "outgoing"
+      ],
+      "type": "string"
+    },
+    "endpoint": {
+      "$ref": "#/$defs/horizon.v1.ResourceRef",
+      "description": "endpoint is the resource whose relations to list."
+    },
+    "include_removed": {
+      "description": "include_removed also lists retracted relations.",
+      "type": "boolean"
+    },
+    "include_structural": {
+      "description": "include_structural also returns the endpoint's structural links.",
+      "type": "boolean"
+    },
+    "kinds": {
+      "description": "kinds restricts the list to these relation kinds.",
+      "items": {
+        "enum": [
+          "advances",
+          "challenges",
+          "informs",
+          "inspires",
+          "precedes",
+          "relates_to",
+          "supersedes",
+          "supports"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "page_size": {
+      "description": "page_size is the most relations to return.",
+      "type": "integer"
+    },
+    "page_token": {
+      "description": "page_token continues a previous list.",
+      "type": "string"
+    }
+  },
+  "type": "object"
+}

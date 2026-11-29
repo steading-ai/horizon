@@ -1,8 +1,11 @@
-// Package protodoc gives the running binary the contract's own
-// documentation: the comment above every message, field, enum, value,
-// service, and procedure in proto/horizon/v1.
+// Package protodoc gives specs the contract's own documentation: the
+// comment above every message, field, enum, value, service, and procedure
+// in proto/horizon/v1, so a spec can hold an annotation to its comment, and
+// the surface plugin's specs can generate from the contract as buf hands it
+// over.
 //
-// The CLI's help and the MCP tools' descriptions are those comments
+// The binary needs none of it: the CLI's help and the MCP tools'
+// descriptions are generated with those comments
 // (docs/adrs/010-clients-derived-from-the-contract.md). protoc-gen-go strips
 // source information from the descriptors it embeds in gen/, so the build
 // writes a descriptor set that keeps it, beside this file, and this package

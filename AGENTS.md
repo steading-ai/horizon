@@ -30,8 +30,9 @@ Work in your own worktree on your own branch (`git worktree add ../horizon-<alia
 
 ```text
 cmd/horizon/       the binary: client commands, `horizon serve`, `horizon mcp`, `admin`, `doctor`
+cmd/protoc-gen-horizon-surface/  the buf plugin that generates the CLI and MCP surface
 proto/horizon/v1/  the Connect-RPC contract; the proto is the shape, docs/api.md the semantics
-gen/               generated Go, committed; web/src/gen/ holds the generated TypeScript
+gen/               generated Go, committed, the CLI and MCP surface included; web/src/gen/ holds the generated TypeScript
 internal/
   domain/          rules and use cases; never writes SQL
   store/           all SQL: sqlc queries, embedded .sql files, goose migrations, the schema dump
@@ -45,7 +46,8 @@ internal/
   codec/           the JSON codec with short enum names
   ulid/            the identifiers every resource carries
   tools/           build-time programs, such as the schema dump
-  protodoc/        the contract's comments at runtime, from a committed descriptor set
+  surface/         the runtime the generated CLI and MCP surface calls
+  protodoc/        the contract's comments for specs, from a committed descriptor set
   testsupport/     the PostgreSQL harness for specs
 web/               the React application, built into the binary
 fixtures/          the fictional demo seed and the example conversation
@@ -68,7 +70,7 @@ make lint          # hk check --all
 make db-up         # a local PostgreSQL for interactive work, on DB_PORT from .env
 ```
 
-To run the service by hand against that database: `horizon admin migrate`, then `horizon admin bootstrap` to map your uid, then `horizon serve`, each with `--database-url` (or `HORIZON_DATABASE_URL`). [docs/configuration.md](docs/configuration.md) lists every setting and its precedence. Client commands are derived from the contract ([ADR-010](docs/adrs/010-clients-derived-from-the-contract.md)): a procedure's commands come from its `horizon.v1.surface` option, so adding a procedure adds its command. Every mutation runs through the ChangeSet engine in `internal/domain/plan.go`: a resource type registers a `kind` (load, identity, write, get, revisions, links), its `operations`, and any `validators` over the final staged state, as `internal/domain/areas.go` does, and gets atomicity, idempotency, aliases, history, and the change log from the engine.
+To run the service by hand against that database: `horizon admin migrate`, then `horizon admin bootstrap` to map your uid, then `horizon serve`, each with `--database-url` (or `HORIZON_DATABASE_URL`). [docs/configuration.md](docs/configuration.md) lists every setting and its precedence. Client commands and MCP tools are generated from the contract ([ADR-010](docs/adrs/010-clients-derived-from-the-contract.md)): a procedure's commands come from its `horizon.v1.surface` option, so adding a procedure and running `make generate` adds its command and its tool. Every mutation runs through the ChangeSet engine in `internal/domain/plan.go`: a resource type registers a `kind` (load, identity, write, get, revisions, links), its `operations`, and any `validators` over the final staged state, as `internal/domain/areas.go` does, and gets atomicity, idempotency, aliases, history, and the change log from the engine.
 
 `PKGS=./internal/cli` narrows any test target to part of the tree. A spec that opens PostgreSQL carries the `db` label and takes its own database with `testsupport.Postgres.Database`, cloned from a migrated template. A suite that starts PostgreSQL holds only `db` specs, because its setup runs whenever any of its specs is selected. `HORIZON_TEST_POSTGRES_URL` points a suite at a running server instead of a container. A spec outside the store that must lay a fixture in SQL uses `testsupport.Exec`, since pgx is the store's alone. `internal/store/schema.sql` is the schema a fresh migration produces; a db spec fails when it is stale. The root suite holds the repository's hygiene: links, the licence, pins, and the lint boundaries, each proven against a copy of the tree. `.claude/settings.json` runs `hk agent stop-hook`, so an agent's turn ends with the checks passing.
 

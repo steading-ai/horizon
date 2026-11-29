@@ -3,6 +3,7 @@ package horizon_test
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	. "github.com/onsi/ginkgo/v2"
@@ -115,6 +116,64 @@ var _ = Describe("Lint and package boundaries", func() {
 			ContainSubstring("internal/admin/around.go"),
 			ContainSubstring("for spec fixtures only"),
 		))
+	})
+
+	It("Only the generator walks a service's procedures to build a surface", func() {
+		By("given a copy of the tree with a non-test file in internal/cli that iterates HorizonService's methods")
+		dir := checkout()
+		writeFile(dir, "internal/cli/walk.go",
+			"package cli\n\nimport horizonv1 \"github.com/steading-ai/horizon/gen/horizon/v1\"\n\n// Walk counts the procedures to build commands of its own.\nfunc Walk() int {\n\treturn horizonv1.File_horizon_v1_service_proto.Services().Get(0).Methods().Len()\n}\n")
+
+		By(`when I run "make lint"`)
+		session := makeIn(dir, "lint")
+
+		By("then it fails naming the file and the generated surface")
+		Expect(session).NotTo(gexec.Exit(0))
+		Expect(string(session.Out.Contents())).To(SatisfyAll(
+			ContainSubstring("internal/cli/walk.go"),
+			ContainSubstring("the surface is generated"),
+		))
+	})
+
+	It("The commented descriptor set is only for specs", func() {
+		By("given a copy of the tree with a non-test file in internal/mcptools that imports internal/protodoc")
+		dir := checkout()
+		writeFile(dir, "internal/mcptools/doc.go",
+			"package mcptools\n\nimport \"github.com/steading-ai/horizon/internal/protodoc\"\n\n// Doc reads a comment at run time.\nvar Doc = protodoc.Comment\n")
+
+		By(`when I run "make lint"`)
+		session := makeIn(dir, "lint")
+
+		By("then it fails naming the file and the depguard rule")
+		Expect(session).NotTo(gexec.Exit(0))
+		Expect(string(session.Out.Contents())).To(SatisfyAll(
+			ContainSubstring("internal/mcptools/doc.go"),
+			ContainSubstring("protodoc-only-in-specs"),
+		))
+	})
+
+	It("The generated surface may not lag the contract", func() {
+		By("given a copy of the tree whose contract renames a command without regenerating")
+		dir := checkout()
+		service := filepath.Join(dir, "proto/horizon/v1/service.proto")
+		raw, err := os.ReadFile(service)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(string(raw)).To(ContainSubstring(`path: "area get"`))
+		Expect(os.WriteFile(service, []byte(strings.Replace(string(raw), `path: "area get"`, `path: "area show"`, 1)), 0o644)).To(Succeed())
+
+		By(`when I run "make check-generated"`)
+		session := makeIn(dir, "check-generated")
+
+		By("then it fails saying the generated code is stale")
+		Expect(session).NotTo(gexec.Exit(0))
+		Expect(string(session.Out.Contents())).To(ContainSubstring("generated code is stale"))
+
+		By("and a hand edit to a generated schema fails it the same way")
+		dir = checkout()
+		writeFile(dir, "gen/horizon/v1/horizonv1surface/schemas/get_resource.json", "{}\n")
+		session = makeIn(dir, "check-generated")
+		Expect(session).NotTo(gexec.Exit(0))
+		Expect(string(session.Out.Contents())).To(ContainSubstring("generated code is stale"))
 	})
 
 	It("A spec may not use the testing package outside a suite file", func() {

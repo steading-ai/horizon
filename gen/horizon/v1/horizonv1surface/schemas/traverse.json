@@ -1,0 +1,154 @@
+{
+  "$defs": {
+    "horizon.v1.AreaScope": {
+      "additionalProperties": false,
+      "description": "AreaScope is one area, with or without its descendants.",
+      "properties": {
+        "area_id": {
+          "description": "area_id is the area.",
+          "type": "string"
+        },
+        "include_descendants": {
+          "description": "include_descendants also selects records in the area's descendants, each once.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.ResourceRef": {
+      "additionalProperties": false,
+      "description": "ResourceRef is a typed reference to one resource by its ID.",
+      "properties": {
+        "id": {
+          "description": "id is the resource's ULID or, inside a ChangeSet, a declared alias.",
+          "type": "string"
+        },
+        "type": {
+          "description": "type is the resource's type.",
+          "enum": [
+            "allocation",
+            "area",
+            "assessment",
+            "changeset",
+            "contribution",
+            "decision",
+            "placement",
+            "record",
+            "reference",
+            "relation"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Scope": {
+      "additionalProperties": false,
+      "description": "Scope selects records by membership: globally, in one area, or with no area at all. Give at most one of global, area, unassigned.",
+      "properties": {
+        "area": {
+          "$ref": "#/$defs/horizon.v1.AreaScope",
+          "description": "area selects an area's records."
+        },
+        "global": {
+          "$ref": "#/$defs/horizon.v1.Unit",
+          "description": "global selects every record."
+        },
+        "unassigned": {
+          "$ref": "#/$defs/horizon.v1.Unit",
+          "description": "unassigned selects records with no area."
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Unit": {
+      "additionalProperties": false,
+      "description": "Unit marks a choice that carries no value, such as the global scope or the end of a list.",
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "TraverseRequest is the request of Traverse.",
+  "properties": {
+    "area_boundary": {
+      "$ref": "#/$defs/horizon.v1.Scope",
+      "description": "area_boundary keeps the walk to records in this scope, reporting what it excluded."
+    },
+    "direction": {
+      "description": "direction is which way along links to walk.",
+      "enum": [
+        "both",
+        "incoming",
+        "outgoing"
+      ],
+      "type": "string"
+    },
+    "include_removed": {
+      "description": "include_removed also follows retracted relations.",
+      "type": "boolean"
+    },
+    "max_depth": {
+      "description": "max_depth is the deepest level, 2 by default.",
+      "type": "integer"
+    },
+    "max_links": {
+      "description": "max_links is the most links to return.",
+      "type": "integer"
+    },
+    "max_nodes": {
+      "description": "max_nodes is the most resources to return.",
+      "type": "integer"
+    },
+    "relation_kinds": {
+      "description": "relation_kinds are the semantic relations to follow; all when both kinds lists are empty.",
+      "items": {
+        "enum": [
+          "advances",
+          "challenges",
+          "informs",
+          "inspires",
+          "precedes",
+          "relates_to",
+          "supersedes",
+          "supports"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "snapshot": {
+      "description": "snapshot walks the graph as of a watermark; the latest when absent.",
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "start": {
+      "description": "start are the resources to walk from; at least one.",
+      "items": {
+        "$ref": "#/$defs/horizon.v1.ResourceRef"
+      },
+      "type": "array"
+    },
+    "structural_kinds": {
+      "description": "structural_kinds are the structural links to follow.",
+      "items": {
+        "enum": [
+          "adoption_target",
+          "area_membership",
+          "area_parent",
+          "assessment_outcome",
+          "commitment_target",
+          "contribution_record",
+          "decision_affects",
+          "source",
+          "supersedes"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "type": "object"
+}

@@ -1,0 +1,31 @@
+{
+  "additionalProperties": false,
+  "description": "LookupExternalKeyRequest is the request of LookupExternalKey.",
+  "properties": {
+    "key": {
+      "description": "key is the key.",
+      "type": "string"
+    },
+    "namespace": {
+      "description": "namespace is the key's namespace.",
+      "type": "string"
+    },
+    "type": {
+      "description": "type is the resource type the key belongs to.",
+      "enum": [
+        "allocation",
+        "area",
+        "assessment",
+        "changeset",
+        "contribution",
+        "decision",
+        "placement",
+        "record",
+        "reference",
+        "relation"
+      ],
+      "type": "string"
+    }
+  },
+  "type": "object"
+}

@@ -1,0 +1,6 @@
+{
+  "additionalProperties": false,
+  "description": "GetCapabilitiesRequest is the request of GetCapabilities.",
+  "properties": {},
+  "type": "object"
+}

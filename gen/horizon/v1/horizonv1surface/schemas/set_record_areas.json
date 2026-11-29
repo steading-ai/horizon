@@ -1,0 +1,79 @@
+{
+  "$defs": {
+    "horizon.v1.SetRecordAreasMutation": {
+      "additionalProperties": false,
+      "description": "SetRecordAreasMutation replaces a record's area memberships.",
+      "properties": {
+        "area_ids": {
+          "description": "area_ids are the record's new areas; empty leaves it unassigned.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "expected_revision": {
+          "description": "expected_revision is the record's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "record_id": {
+          "description": "record_id is the record to reorganize. Required.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "record_id"
+      ],
+      "type": "object"
+    },
+    "horizon.v1.SourceAssociation": {
+      "additionalProperties": false,
+      "description": "SourceAssociation cites a Reference as the basis for some content, with the part of it that was used.",
+      "properties": {
+        "locator": {
+          "description": "locator identifies the relevant part of the source, such as a line range or a timestamp within a conversation.",
+          "type": "string"
+        },
+        "reference_id": {
+          "description": "reference_id is the cited Reference's ID, or an alias inside a ChangeSet.",
+          "type": "string"
+        },
+        "source_time": {
+          "description": "source_time is when the cited material was said, written, or observed, as distinct from when it was recorded here.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "SetRecordAreasRequest is the request of SetRecordAreas.",
+  "properties": {
+    "idempotency_key": {
+      "description": "Identifies this intended action. Omit it and the tool mints one, returned as idempotency_key; retry an unanswered or failed call with that same key, never a new one.",
+      "type": "string"
+    },
+    "mutation": {
+      "$ref": "#/$defs/horizon.v1.SetRecordAreasMutation",
+      "description": "mutation is the operation. Required."
+    },
+    "rationale": {
+      "description": "rationale optionally says why, and is recorded on the ChangeSet.",
+      "type": "string"
+    },
+    "sources": {
+      "description": "sources optionally cite the change's basis, recorded on the ChangeSet.",
+      "items": {
+        "$ref": "#/$defs/horizon.v1.SourceAssociation"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "mutation"
+  ],
+  "type": "object"
+}

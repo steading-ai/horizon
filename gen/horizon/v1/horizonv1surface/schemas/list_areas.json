@@ -1,0 +1,40 @@
+{
+  "$defs": {
+    "horizon.v1.Unit": {
+      "additionalProperties": false,
+      "description": "Unit marks a choice that carries no value, such as the global scope or the end of a list.",
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "ListAreasRequest is the request of ListAreas. Give at most one of parent_id, roots.",
+  "properties": {
+    "archive": {
+      "description": "archive says whether archived areas are listed.",
+      "enum": [
+        "exclude",
+        "include",
+        "only"
+      ],
+      "type": "string"
+    },
+    "page_size": {
+      "description": "page_size is the most areas to return.",
+      "type": "integer"
+    },
+    "page_token": {
+      "description": "page_token continues a previous list.",
+      "type": "string"
+    },
+    "parent_id": {
+      "description": "parent_id lists this area's children.",
+      "type": "string"
+    },
+    "roots": {
+      "$ref": "#/$defs/horizon.v1.Unit",
+      "description": "roots lists root areas."
+    }
+  },
+  "type": "object"
+}

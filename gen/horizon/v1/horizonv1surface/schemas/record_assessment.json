@@ -1,0 +1,218 @@
+{
+  "$defs": {
+    "horizon.v1.Actor": {
+      "additionalProperties": false,
+      "description": "Actor is an asserted actor: whom a statement, decision, or ownership is attributed to.",
+      "properties": {
+        "kind": {
+          "description": "kind is a person, an agent, or unknown.",
+          "enum": [
+            "agent",
+            "person",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "description": "name is how the actor is named, such as a person's name or an agent's label.",
+          "type": "string"
+        },
+        "uri": {
+          "description": "uri optionally identifies the actor elsewhere.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.AssessmentDraft": {
+      "additionalProperties": false,
+      "description": "AssessmentDraft is the content of a new or replacement assessment.",
+      "properties": {
+        "as_of": {
+          "description": "as_of is the time the judgment describes. Required.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "external_keys": {
+          "description": "external_keys are namespaced keys for the new assessment.",
+          "items": {
+            "$ref": "#/$defs/horizon.v1.ExternalKey"
+          },
+          "type": "array"
+        },
+        "judgment": {
+          "description": "judgment is the caller's explicit judgment. Required.",
+          "enum": [
+            "met",
+            "not_met",
+            "partly_met",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "observations": {
+          "description": "observations are the evidence.",
+          "items": {
+            "$ref": "#/$defs/horizon.v1.Observation"
+          },
+          "type": "array"
+        },
+        "outcome_revision": {
+          "description": "outcome_revision is the outcome revision assessed; the current one when absent. A historical revision is legitimate evidence, not a conflict.",
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "provenance": {
+          "$ref": "#/$defs/horizon.v1.Provenance",
+          "description": "provenance is the attribution and the evidence references."
+        }
+      },
+      "required": [
+        "as_of",
+        "judgment"
+      ],
+      "type": "object"
+    },
+    "horizon.v1.ExternalKey": {
+      "additionalProperties": false,
+      "description": "ExternalKey is a namespaced key an importer or agent attaches to find a resource it created before.",
+      "properties": {
+        "key": {
+          "description": "key is unique within the namespace and resource type.",
+          "type": "string"
+        },
+        "namespace": {
+          "description": "namespace groups keys from one source, such as horizon.demo.v1.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Observation": {
+      "additionalProperties": false,
+      "description": "Observation is one piece of evidence within an assessment.",
+      "properties": {
+        "criterion_id": {
+          "description": "criterion_id is the criterion observed, resolved against the assessed outcome revision.",
+          "type": "string"
+        },
+        "decimal_value": {
+          "description": "decimal_value is a measured value, if any.",
+          "type": "string"
+        },
+        "text": {
+          "description": "text describes the observation.",
+          "type": "string"
+        },
+        "unit": {
+          "description": "unit is the unit of decimal_value.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Provenance": {
+      "additionalProperties": false,
+      "description": "Provenance is a caller's assertion about where content came from and whom it is attributed to.",
+      "properties": {
+        "attributed_to": {
+          "$ref": "#/$defs/horizon.v1.Actor",
+          "description": "attributed_to is whose thought or decision the content represents, when known."
+        },
+        "explanation": {
+          "description": "explanation says how the content was derived.",
+          "type": "string"
+        },
+        "origin": {
+          "description": "origin is a direct statement, an agent interpretation, an import, or unspecified for unknown.",
+          "enum": [
+            "agent_interpretation",
+            "direct_statement",
+            "import"
+          ],
+          "type": "string"
+        },
+        "sources": {
+          "description": "sources are the references the content was taken from.",
+          "items": {
+            "$ref": "#/$defs/horizon.v1.SourceAssociation"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.RecordAssessmentMutation": {
+      "additionalProperties": false,
+      "description": "RecordAssessmentMutation records an assessment of an outcome.",
+      "properties": {
+        "alias": {
+          "description": "alias is an optional request-local name for the new assessment.",
+          "type": "string"
+        },
+        "assessment": {
+          "$ref": "#/$defs/horizon.v1.AssessmentDraft",
+          "description": "assessment is the content. Required."
+        },
+        "outcome_id": {
+          "description": "outcome_id is the outcome assessed. Required.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "outcome_id",
+        "assessment"
+      ],
+      "type": "object"
+    },
+    "horizon.v1.SourceAssociation": {
+      "additionalProperties": false,
+      "description": "SourceAssociation cites a Reference as the basis for some content, with the part of it that was used.",
+      "properties": {
+        "locator": {
+          "description": "locator identifies the relevant part of the source, such as a line range or a timestamp within a conversation.",
+          "type": "string"
+        },
+        "reference_id": {
+          "description": "reference_id is the cited Reference's ID, or an alias inside a ChangeSet.",
+          "type": "string"
+        },
+        "source_time": {
+          "description": "source_time is when the cited material was said, written, or observed, as distinct from when it was recorded here.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "RecordAssessmentRequest is the request of RecordAssessment.",
+  "properties": {
+    "idempotency_key": {
+      "description": "Identifies this intended action. Omit it and the tool mints one, returned as idempotency_key; retry an unanswered or failed call with that same key, never a new one.",
+      "type": "string"
+    },
+    "mutation": {
+      "$ref": "#/$defs/horizon.v1.RecordAssessmentMutation",
+      "description": "mutation is the operation. Required."
+    },
+    "rationale": {
+      "description": "rationale optionally says why, and is recorded on the ChangeSet.",
+      "type": "string"
+    },
+    "sources": {
+      "description": "sources optionally cite the change's basis, recorded on the ChangeSet.",
+      "items": {
+        "$ref": "#/$defs/horizon.v1.SourceAssociation"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "mutation"
+  ],
+  "type": "object"
+}

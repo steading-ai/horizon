@@ -1,0 +1,608 @@
+{
+  "$defs": {
+    "horizon.v1.Actor": {
+      "additionalProperties": false,
+      "description": "Actor is an asserted actor: whom a statement, decision, or ownership is attributed to.",
+      "properties": {
+        "kind": {
+          "description": "kind is a person, an agent, or unknown.",
+          "enum": [
+            "agent",
+            "person",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "description": "name is how the actor is named, such as a person's name or an agent's label.",
+          "type": "string"
+        },
+        "uri": {
+          "description": "uri optionally identifies the actor elsewhere.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Allocation": {
+      "additionalProperties": false,
+      "description": "Allocation is a declared investment amount or limit, a child of exactly one commitment.",
+      "properties": {
+        "amount": {
+          "description": "amount is a finite, nonnegative decimal string. Absent means unspecified, which is different from \"0\" and never means unlimited.",
+          "type": "string"
+        },
+        "external_keys": {
+          "description": "external_keys are the allocation's namespaced keys. Like every external key, they stay attached once given: an update that omits them keeps them.",
+          "items": {
+            "$ref": "#/$defs/horizon.v1.ExternalKey"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "id is the allocation's ULID, assigned when it is created and stable when its amount is revised. Give it in a commitment update to revise the allocation in place; omit it to add a new one.",
+          "type": "string"
+        },
+        "intent": {
+          "description": "intent says whether the amount is a target or a limit.",
+          "enum": [
+            "limit",
+            "target"
+          ],
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/horizon.v1.Period",
+          "description": "period overrides the commitment's period for this allocation."
+        },
+        "resource": {
+          "description": "resource names what is invested, such as agent-compute.",
+          "type": "string"
+        },
+        "unit": {
+          "description": "unit is the unit of amount, such as tokens, USD, or hours. Unlike units are never added together.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Assumption": {
+      "additionalProperties": false,
+      "description": "Assumption is one assumption a strategy rests on.",
+      "properties": {
+        "id": {
+          "description": "id is unique within the strategy's revision: a slug, or a server-assigned ID when omitted.",
+          "type": "string"
+        },
+        "statement": {
+          "description": "statement is the assumption.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.AuthorityBasis": {
+      "additionalProperties": false,
+      "description": "AuthorityBasis is the attributable basis for an active investment.",
+      "properties": {
+        "decision_ids": {
+          "description": "decision_ids are recorded Decisions the authority rests on. At least one reference or decision is required.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "explanation": {
+          "description": "explanation says what the authority is.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "kind is a direct decision or an existing delegation.",
+          "enum": [
+            "direct_decision",
+            "existing_delegation"
+          ],
+          "type": "string"
+        },
+        "reference_ids": {
+          "description": "reference_ids are source References for the authority.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Commitment": {
+      "additionalProperties": false,
+      "description": "Commitment is the payload of a commitment record: a decision to invest in one target.",
+      "properties": {
+        "allocations": {
+          "description": "allocations are the declared amounts and limits.",
+          "items": {
+            "$ref": "#/$defs/horizon.v1.Allocation"
+          },
+          "type": "array"
+        },
+        "authority_basis": {
+          "$ref": "#/$defs/horizon.v1.AuthorityBasis",
+          "description": "authority_basis is the basis for the investment; required while active or paused."
+        },
+        "decision_maker": {
+          "$ref": "#/$defs/horizon.v1.Actor",
+          "description": "decision_maker is the actor who decided the investment; required while active or paused."
+        },
+        "owner": {
+          "$ref": "#/$defs/horizon.v1.Actor",
+          "description": "owner is the actor responsible for the investment, if named."
+        },
+        "period": {
+          "$ref": "#/$defs/horizon.v1.Period",
+          "description": "period is the period the investment applies to, if any."
+        },
+        "review_condition": {
+          "description": "review_condition says when the investment should be reconsidered.",
+          "type": "string"
+        },
+        "scope": {
+          "description": "scope says what the investment covers. Required.",
+          "type": "string"
+        },
+        "state": {
+          "description": "state is the lifecycle state.",
+          "enum": [
+            "active",
+            "fulfilled",
+            "paused",
+            "proposed",
+            "withdrawn"
+          ],
+          "type": "string"
+        },
+        "target_id": {
+          "description": "target_id is the one inquiry, possibility, outcome, or strategy invested in. Required.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target_id",
+        "scope"
+      ],
+      "type": "object"
+    },
+    "horizon.v1.CreateRecordMutation": {
+      "additionalProperties": false,
+      "description": "CreateRecordMutation creates a record of the kind its payload names.",
+      "properties": {
+        "alias": {
+          "description": "alias is an optional request-local name for the new record.",
+          "type": "string"
+        },
+        "record": {
+          "$ref": "#/$defs/horizon.v1.Record",
+          "description": "record is the new record. Required. Output-only fields are ignored; area_ids, tags, provenance, and external_keys may be set."
+        }
+      },
+      "required": [
+        "record"
+      ],
+      "type": "object"
+    },
+    "horizon.v1.Criterion": {
+      "additionalProperties": false,
+      "description": "Criterion is one success criterion of an outcome.",
+      "properties": {
+        "description": {
+          "description": "description says what the criterion measures or requires.",
+          "type": "string"
+        },
+        "id": {
+          "description": "id is unique within the outcome's revision and never reused for a different measure: a slug, or a server-assigned ID when omitted.",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/horizon.v1.NumericTarget",
+          "description": "target is the numeric target, if the criterion is quantitative."
+        },
+        "unit": {
+          "description": "unit is the unit of the measured value, such as users or hours.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.ExternalKey": {
+      "additionalProperties": false,
+      "description": "ExternalKey is a namespaced key an importer or agent attaches to find a resource it created before.",
+      "properties": {
+        "key": {
+          "description": "key is unique within the namespace and resource type.",
+          "type": "string"
+        },
+        "namespace": {
+          "description": "namespace groups keys from one source, such as horizon.demo.v1.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Inquiry": {
+      "additionalProperties": false,
+      "description": "Inquiry is the payload of an inquiry record.",
+      "properties": {
+        "open_questions": {
+          "description": "open_questions are subsidiary questions with stable local IDs.",
+          "items": {
+            "$ref": "#/$defs/horizon.v1.OpenQuestion"
+          },
+          "type": "array"
+        },
+        "question": {
+          "description": "question is the main question. Required.",
+          "type": "string"
+        },
+        "state": {
+          "description": "state is where the main question stands.",
+          "enum": [
+            "answered",
+            "closed",
+            "open",
+            "paused"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "type": "object"
+    },
+    "horizon.v1.Interest": {
+      "additionalProperties": false,
+      "description": "Interest is the payload of an interest record.",
+      "properties": {
+        "focus": {
+          "description": "focus adds detail to the title and body.",
+          "type": "string"
+        },
+        "state": {
+          "description": "state is the recorded relationship to the interest.",
+          "enum": [
+            "active",
+            "dormant",
+            "retired"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.NumericTarget": {
+      "additionalProperties": false,
+      "description": "NumericTarget is the quantitative part of a criterion.",
+      "properties": {
+        "decimal_value": {
+          "description": "decimal_value is the target as a decimal string.",
+          "type": "string"
+        },
+        "operator": {
+          "description": "operator relates a measured value to decimal_value.",
+          "enum": [
+            "eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.OpenQuestion": {
+      "additionalProperties": false,
+      "description": "OpenQuestion is a subsidiary question within an inquiry.",
+      "properties": {
+        "id": {
+          "description": "id is unique within the inquiry's revision: a slug of lowercase letters, digits, dots, hyphens, and underscores, or a server-assigned ID when omitted.",
+          "type": "string"
+        },
+        "question": {
+          "description": "question is the question's text.",
+          "type": "string"
+        },
+        "resolved": {
+          "description": "resolved records a judgment that the question has been answered.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Outcome": {
+      "additionalProperties": false,
+      "description": "Outcome is the payload of an outcome record: a desired condition.",
+      "properties": {
+        "criteria": {
+          "description": "criteria are the success criteria, which need not be complete.",
+          "items": {
+            "$ref": "#/$defs/horizon.v1.Criterion"
+          },
+          "type": "array"
+        },
+        "desired_condition": {
+          "description": "desired_condition is what should become, or remain, true. Required.",
+          "type": "string"
+        },
+        "mode": {
+          "description": "mode is achieve or maintain; achieve by default.",
+          "enum": [
+            "achieve",
+            "maintain"
+          ],
+          "type": "string"
+        },
+        "review_condition": {
+          "description": "review_condition says when the outcome should be reconsidered.",
+          "type": "string"
+        },
+        "scale": {
+          "description": "scale is an optional presentation label.",
+          "enum": [
+            "ambition",
+            "goal",
+            "objective"
+          ],
+          "type": "string"
+        },
+        "state": {
+          "description": "state is the recorded state.",
+          "enum": [
+            "achieved",
+            "paused",
+            "proposed",
+            "pursuing",
+            "retired"
+          ],
+          "type": "string"
+        },
+        "target_date": {
+          "description": "target_date is a calendar date, YYYY-MM-DD, that implies no scheduler action.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "desired_condition"
+      ],
+      "type": "object"
+    },
+    "horizon.v1.Period": {
+      "additionalProperties": false,
+      "description": "Period is an interval of instants: start inclusive, end exclusive.",
+      "properties": {
+        "end": {
+          "description": "end is the first instant after the period, if bounded; later than start.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "start": {
+          "description": "start is the first instant of the period, if bounded.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Possibility": {
+      "additionalProperties": false,
+      "description": "Possibility is the payload of a possibility record.",
+      "properties": {
+        "adoption_target_ids": {
+          "description": "adoption_target_ids are the inquiries, outcomes, or strategies the possibility was adopted as. Given on creation, which then may create the possibility as adopted, or added by AdoptPossibility; kept when the possibility is reconsidered.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "state": {
+          "description": "state is what has become of the possibility.",
+          "enum": [
+            "adopted",
+            "open",
+            "rejected",
+            "set_aside"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Provenance": {
+      "additionalProperties": false,
+      "description": "Provenance is a caller's assertion about where content came from and whom it is attributed to.",
+      "properties": {
+        "attributed_to": {
+          "$ref": "#/$defs/horizon.v1.Actor",
+          "description": "attributed_to is whose thought or decision the content represents, when known."
+        },
+        "explanation": {
+          "description": "explanation says how the content was derived.",
+          "type": "string"
+        },
+        "origin": {
+          "description": "origin is a direct statement, an agent interpretation, an import, or unspecified for unknown.",
+          "enum": [
+            "agent_interpretation",
+            "direct_statement",
+            "import"
+          ],
+          "type": "string"
+        },
+        "sources": {
+          "description": "sources are the references the content was taken from.",
+          "items": {
+            "$ref": "#/$defs/horizon.v1.SourceAssociation"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Record": {
+      "additionalProperties": false,
+      "description": "Record is the common envelope of the six record kinds, with exactly one typed payload. Give at most one of interest, inquiry, possibility, outcome, strategy, commitment.",
+      "properties": {
+        "archived": {
+          "description": "archived hides the record from default navigation. It is orthogonal to the lifecycle state: an archived active commitment is still active.",
+          "type": "boolean"
+        },
+        "area_ids": {
+          "description": "area_ids are the areas the record belongs to; possibly none. Set through SetRecordAreas.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "body": {
+          "description": "body is the current account, in Markdown.",
+          "type": "string"
+        },
+        "commitment": {
+          "$ref": "#/$defs/horizon.v1.Commitment",
+          "description": "commitment is the payload of a commitment."
+        },
+        "external_keys": {
+          "description": "external_keys are the record's namespaced keys.",
+          "items": {
+            "$ref": "#/$defs/horizon.v1.ExternalKey"
+          },
+          "type": "array"
+        },
+        "inquiry": {
+          "$ref": "#/$defs/horizon.v1.Inquiry",
+          "description": "inquiry is the payload of an inquiry."
+        },
+        "interest": {
+          "$ref": "#/$defs/horizon.v1.Interest",
+          "description": "interest is the payload of an interest."
+        },
+        "outcome": {
+          "$ref": "#/$defs/horizon.v1.Outcome",
+          "description": "outcome is the payload of an outcome."
+        },
+        "possibility": {
+          "$ref": "#/$defs/horizon.v1.Possibility",
+          "description": "possibility is the payload of a possibility."
+        },
+        "provenance": {
+          "$ref": "#/$defs/horizon.v1.Provenance",
+          "description": "provenance is the caller's assertion about the content's origin."
+        },
+        "strategy": {
+          "$ref": "#/$defs/horizon.v1.Strategy",
+          "description": "strategy is the payload of a strategy."
+        },
+        "tags": {
+          "description": "tags are caller-defined labels.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "title": {
+          "description": "title is the human-readable name. Required and nonempty.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "type": "object"
+    },
+    "horizon.v1.SourceAssociation": {
+      "additionalProperties": false,
+      "description": "SourceAssociation cites a Reference as the basis for some content, with the part of it that was used.",
+      "properties": {
+        "locator": {
+          "description": "locator identifies the relevant part of the source, such as a line range or a timestamp within a conversation.",
+          "type": "string"
+        },
+        "reference_id": {
+          "description": "reference_id is the cited Reference's ID, or an alias inside a ChangeSet.",
+          "type": "string"
+        },
+        "source_time": {
+          "description": "source_time is when the cited material was said, written, or observed, as distinct from when it was recorded here.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Strategy": {
+      "additionalProperties": false,
+      "description": "Strategy is the payload of a strategy record: an approach.",
+      "properties": {
+        "approach": {
+          "description": "approach describes the approach. Required.",
+          "type": "string"
+        },
+        "assumptions": {
+          "description": "assumptions are what the approach rests on.",
+          "items": {
+            "$ref": "#/$defs/horizon.v1.Assumption"
+          },
+          "type": "array"
+        },
+        "review_conditions": {
+          "description": "review_conditions say when the approach should be reconsidered.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "state": {
+          "description": "state is the recorded preference.",
+          "enum": [
+            "proposed",
+            "retired",
+            "selected",
+            "superseded"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "approach"
+      ],
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "CreateRecordRequest is the request of CreateRecord.",
+  "properties": {
+    "idempotency_key": {
+      "description": "Identifies this intended action. Omit it and the tool mints one, returned as idempotency_key; retry an unanswered or failed call with that same key, never a new one.",
+      "type": "string"
+    },
+    "mutation": {
+      "$ref": "#/$defs/horizon.v1.CreateRecordMutation",
+      "description": "mutation is the operation. Required."
+    },
+    "rationale": {
+      "description": "rationale optionally says why, and is recorded on the ChangeSet.",
+      "type": "string"
+    },
+    "sources": {
+      "description": "sources optionally cite the change's basis, recorded on the ChangeSet.",
+      "items": {
+        "$ref": "#/$defs/horizon.v1.SourceAssociation"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "mutation"
+  ],
+  "type": "object"
+}

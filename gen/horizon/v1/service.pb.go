@@ -9376,7 +9376,7 @@ const file_horizon_v1_service_proto_rawDesc = "" +
 	"\x19CONTEXT_SECTION_SYNTHESES\x10\t\x12\x1e\n" +
 	"\x1aCONTEXT_SECTION_REFERENCES\x10\n" +
 	"\x12\x1b\n" +
-	"\x17CONTEXT_SECTION_CHANGES\x10\v2\xa5?\n" +
+	"\x17CONTEXT_SECTION_CHANGES\x10\v2\xc0F\n" +
 	"\x0eHorizonService\x12s\n" +
 	"\x0fGetCapabilities\x12\".horizon.v1.GetCapabilitiesRequest\x1a#.horizon.v1.GetCapabilitiesResponse\"\x17\xea\xe0\x18\x10\n" +
 	"\x0e\n" +
@@ -9621,7 +9621,9 @@ const file_horizon_v1_service_proto_rawDesc = "" +
 	"\rchanges apply\x12}\n" +
 	"\x11ValidateChangeSet\x12$.horizon.v1.ValidateChangeSetRequest\x1a%.horizon.v1.ValidateChangeSetResponse\"\x1b\xea\xe0\x18\x14\n" +
 	"\x12\n" +
-	"\x10changes validate\x90\x02\x01B9Z7github.com/steading-ai/horizon/gen/horizon/v1;horizonv1b\x06proto3"
+	"\x10changes validate\x90\x02\x01\x1a\x98\a\xfa\xe0\x18\x93\a\n" +
+	"\x0fidempotency_key\x12\xa5\x01Identifies this intended action. Omit it and the tool mints one, returned as idempotency_key; retry an unanswered or failed call with that same key, never a new one.\x1a\xd8\x03This writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.\"\x1fThis reads; it changes nothing.*\xc0\x01\n" +
+	"\x19horizon.v1.AuthorityBasis\x12\xa2\x01It never activates a commitment unless the request names the active state, and activating or resuming one needs an authority basis citing a decision or reference.2\bmutation:\x0fhorizon.v1.UnitB9Z7github.com/steading-ai/horizon/gen/horizon/v1;horizonv1b\x06proto3"
 
 var (
 	file_horizon_v1_service_proto_rawDescOnce sync.Once

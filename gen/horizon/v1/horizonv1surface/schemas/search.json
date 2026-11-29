@@ -1,0 +1,190 @@
+{
+  "$defs": {
+    "horizon.v1.AreaScope": {
+      "additionalProperties": false,
+      "description": "AreaScope is one area, with or without its descendants.",
+      "properties": {
+        "area_id": {
+          "description": "area_id is the area.",
+          "type": "string"
+        },
+        "include_descendants": {
+          "description": "include_descendants also selects records in the area's descendants, each once.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.RecordState": {
+      "additionalProperties": false,
+      "description": "RecordState is one lifecycle state of a record, typed by kind. Give at most one of interest, inquiry, possibility, outcome, strategy, commitment.",
+      "properties": {
+        "commitment": {
+          "description": "commitment is a commitment state.",
+          "enum": [
+            "active",
+            "fulfilled",
+            "paused",
+            "proposed",
+            "withdrawn"
+          ],
+          "type": "string"
+        },
+        "inquiry": {
+          "description": "inquiry is an inquiry state.",
+          "enum": [
+            "answered",
+            "closed",
+            "open",
+            "paused"
+          ],
+          "type": "string"
+        },
+        "interest": {
+          "description": "interest is an interest state.",
+          "enum": [
+            "active",
+            "dormant",
+            "retired"
+          ],
+          "type": "string"
+        },
+        "outcome": {
+          "description": "outcome is an outcome state.",
+          "enum": [
+            "achieved",
+            "paused",
+            "proposed",
+            "pursuing",
+            "retired"
+          ],
+          "type": "string"
+        },
+        "possibility": {
+          "description": "possibility is a possibility state.",
+          "enum": [
+            "adopted",
+            "open",
+            "rejected",
+            "set_aside"
+          ],
+          "type": "string"
+        },
+        "strategy": {
+          "description": "strategy is a strategy state.",
+          "enum": [
+            "proposed",
+            "retired",
+            "selected",
+            "superseded"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Scope": {
+      "additionalProperties": false,
+      "description": "Scope selects records by membership: globally, in one area, or with no area at all. Give at most one of global, area, unassigned.",
+      "properties": {
+        "area": {
+          "$ref": "#/$defs/horizon.v1.AreaScope",
+          "description": "area selects an area's records."
+        },
+        "global": {
+          "$ref": "#/$defs/horizon.v1.Unit",
+          "description": "global selects every record."
+        },
+        "unassigned": {
+          "$ref": "#/$defs/horizon.v1.Unit",
+          "description": "unassigned selects records with no area."
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Unit": {
+      "additionalProperties": false,
+      "description": "Unit marks a choice that carries no value, such as the global scope or the end of a list.",
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "SearchRequest is the request of Search.",
+  "properties": {
+    "archive": {
+      "description": "archive says whether archived resources match.",
+      "enum": [
+        "exclude",
+        "include",
+        "only"
+      ],
+      "type": "string"
+    },
+    "excerpt_chars": {
+      "description": "excerpt_chars bounds each excerpt.",
+      "type": "integer"
+    },
+    "kinds": {
+      "description": "kinds keeps record matches of these kinds, and so searches records only; other types alongside it are refused.",
+      "items": {
+        "enum": [
+          "commitment",
+          "inquiry",
+          "interest",
+          "outcome",
+          "possibility",
+          "strategy"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "page_size": {
+      "description": "page_size is the most hits to return.",
+      "type": "integer"
+    },
+    "page_token": {
+      "description": "page_token continues a previous search.",
+      "type": "string"
+    },
+    "query": {
+      "description": "query is the full-text query. Required.",
+      "type": "string"
+    },
+    "scope": {
+      "$ref": "#/$defs/horizon.v1.Scope",
+      "description": "scope keeps matches in or about records in the scope."
+    },
+    "states": {
+      "description": "states keeps record matches in these states, and so searches records only, as kinds does.",
+      "items": {
+        "$ref": "#/$defs/horizon.v1.RecordState"
+      },
+      "type": "array"
+    },
+    "types": {
+      "description": "types keeps matches of these resource types; records, contributions, references, decisions, and assessments are searched when empty.",
+      "items": {
+        "enum": [
+          "allocation",
+          "area",
+          "assessment",
+          "changeset",
+          "contribution",
+          "decision",
+          "placement",
+          "record",
+          "reference",
+          "relation"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "query"
+  ],
+  "type": "object"
+}

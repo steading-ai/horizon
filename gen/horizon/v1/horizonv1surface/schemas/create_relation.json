@@ -1,0 +1,214 @@
+{
+  "$defs": {
+    "horizon.v1.Actor": {
+      "additionalProperties": false,
+      "description": "Actor is an asserted actor: whom a statement, decision, or ownership is attributed to.",
+      "properties": {
+        "kind": {
+          "description": "kind is a person, an agent, or unknown.",
+          "enum": [
+            "agent",
+            "person",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "description": "name is how the actor is named, such as a person's name or an agent's label.",
+          "type": "string"
+        },
+        "uri": {
+          "description": "uri optionally identifies the actor elsewhere.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.CreateRelationMutation": {
+      "additionalProperties": false,
+      "description": "CreateRelationMutation connects two resources.",
+      "properties": {
+        "alias": {
+          "description": "alias is an optional request-local name for the new relation.",
+          "type": "string"
+        },
+        "relation": {
+          "$ref": "#/$defs/horizon.v1.Relation",
+          "description": "relation is the new relation: kind, source, target, rationale, provenance, and external keys. Required."
+        }
+      },
+      "required": [
+        "relation"
+      ],
+      "type": "object"
+    },
+    "horizon.v1.ExternalKey": {
+      "additionalProperties": false,
+      "description": "ExternalKey is a namespaced key an importer or agent attaches to find a resource it created before.",
+      "properties": {
+        "key": {
+          "description": "key is unique within the namespace and resource type.",
+          "type": "string"
+        },
+        "namespace": {
+          "description": "namespace groups keys from one source, such as horizon.demo.v1.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Provenance": {
+      "additionalProperties": false,
+      "description": "Provenance is a caller's assertion about where content came from and whom it is attributed to.",
+      "properties": {
+        "attributed_to": {
+          "$ref": "#/$defs/horizon.v1.Actor",
+          "description": "attributed_to is whose thought or decision the content represents, when known."
+        },
+        "explanation": {
+          "description": "explanation says how the content was derived.",
+          "type": "string"
+        },
+        "origin": {
+          "description": "origin is a direct statement, an agent interpretation, an import, or unspecified for unknown.",
+          "enum": [
+            "agent_interpretation",
+            "direct_statement",
+            "import"
+          ],
+          "type": "string"
+        },
+        "sources": {
+          "description": "sources are the references the content was taken from.",
+          "items": {
+            "$ref": "#/$defs/horizon.v1.SourceAssociation"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Relation": {
+      "additionalProperties": false,
+      "description": "Relation is a typed semantic connection between two resources.",
+      "properties": {
+        "external_keys": {
+          "description": "external_keys are the relation's namespaced keys.",
+          "items": {
+            "$ref": "#/$defs/horizon.v1.ExternalKey"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "description": "kind is the relation's meaning.",
+          "enum": [
+            "advances",
+            "challenges",
+            "informs",
+            "inspires",
+            "precedes",
+            "relates_to",
+            "supersedes",
+            "supports"
+          ],
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/horizon.v1.Provenance",
+          "description": "provenance is the caller's assertion about the relation's origin, which distinguishes an inferred link from a stated one."
+        },
+        "rationale": {
+          "description": "rationale says why the relation holds.",
+          "type": "string"
+        },
+        "removed": {
+          "description": "removed marks a retracted relation, kept for history. Output only; set by RemoveRelation.",
+          "type": "boolean"
+        },
+        "source": {
+          "$ref": "#/$defs/horizon.v1.ResourceRef",
+          "description": "source is the relation's source endpoint. For relates_to, the server stores the canonical unordered pair."
+        },
+        "target": {
+          "$ref": "#/$defs/horizon.v1.ResourceRef",
+          "description": "target is the relation's target endpoint."
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.ResourceRef": {
+      "additionalProperties": false,
+      "description": "ResourceRef is a typed reference to one resource by its ID.",
+      "properties": {
+        "id": {
+          "description": "id is the resource's ULID or, inside a ChangeSet, a declared alias.",
+          "type": "string"
+        },
+        "type": {
+          "description": "type is the resource's type.",
+          "enum": [
+            "allocation",
+            "area",
+            "assessment",
+            "changeset",
+            "contribution",
+            "decision",
+            "placement",
+            "record",
+            "reference",
+            "relation"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.SourceAssociation": {
+      "additionalProperties": false,
+      "description": "SourceAssociation cites a Reference as the basis for some content, with the part of it that was used.",
+      "properties": {
+        "locator": {
+          "description": "locator identifies the relevant part of the source, such as a line range or a timestamp within a conversation.",
+          "type": "string"
+        },
+        "reference_id": {
+          "description": "reference_id is the cited Reference's ID, or an alias inside a ChangeSet.",
+          "type": "string"
+        },
+        "source_time": {
+          "description": "source_time is when the cited material was said, written, or observed, as distinct from when it was recorded here.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "CreateRelationRequest is the request of CreateRelation.",
+  "properties": {
+    "idempotency_key": {
+      "description": "Identifies this intended action. Omit it and the tool mints one, returned as idempotency_key; retry an unanswered or failed call with that same key, never a new one.",
+      "type": "string"
+    },
+    "mutation": {
+      "$ref": "#/$defs/horizon.v1.CreateRelationMutation",
+      "description": "mutation is the operation. Required."
+    },
+    "rationale": {
+      "description": "rationale optionally says why, and is recorded on the ChangeSet.",
+      "type": "string"
+    },
+    "sources": {
+      "description": "sources optionally cite the change's basis, recorded on the ChangeSet.",
+      "items": {
+        "$ref": "#/$defs/horizon.v1.SourceAssociation"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "mutation"
+  ],
+  "type": "object"
+}

@@ -1,0 +1,137 @@
+{
+  "$defs": {
+    "horizon.v1.AreaScope": {
+      "additionalProperties": false,
+      "description": "AreaScope is one area, with or without its descendants.",
+      "properties": {
+        "area_id": {
+          "description": "area_id is the area.",
+          "type": "string"
+        },
+        "include_descendants": {
+          "description": "include_descendants also selects records in the area's descendants, each once.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.ContextBudget": {
+      "additionalProperties": false,
+      "description": "ContextBudget bounds a context read, in records and characters rather than tokens.",
+      "properties": {
+        "max_chars_per_item": {
+          "description": "max_chars_per_item bounds each item's longest text fields.",
+          "type": "integer"
+        },
+        "max_items_per_section": {
+          "description": "max_items_per_section is the most items in one section.",
+          "type": "integer"
+        },
+        "max_total_chars": {
+          "description": "max_total_chars bounds the whole response's text.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.ResourceRef": {
+      "additionalProperties": false,
+      "description": "ResourceRef is a typed reference to one resource by its ID.",
+      "properties": {
+        "id": {
+          "description": "id is the resource's ULID or, inside a ChangeSet, a declared alias.",
+          "type": "string"
+        },
+        "type": {
+          "description": "type is the resource's type.",
+          "enum": [
+            "allocation",
+            "area",
+            "assessment",
+            "changeset",
+            "contribution",
+            "decision",
+            "placement",
+            "record",
+            "reference",
+            "relation"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Scope": {
+      "additionalProperties": false,
+      "description": "Scope selects records by membership: globally, in one area, or with no area at all. Give at most one of global, area, unassigned.",
+      "properties": {
+        "area": {
+          "$ref": "#/$defs/horizon.v1.AreaScope",
+          "description": "area selects an area's records."
+        },
+        "global": {
+          "$ref": "#/$defs/horizon.v1.Unit",
+          "description": "global selects every record."
+        },
+        "unassigned": {
+          "$ref": "#/$defs/horizon.v1.Unit",
+          "description": "unassigned selects records with no area."
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Unit": {
+      "additionalProperties": false,
+      "description": "Unit marks a choice that carries no value, such as the global scope or the end of a list.",
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "GetContextRequest is the request of GetContext.",
+  "properties": {
+    "budget": {
+      "$ref": "#/$defs/horizon.v1.ContextBudget",
+      "description": "budget bounds the response."
+    },
+    "focus": {
+      "description": "focus are resources returned in full beside the sections, counted against the budget; Traverse walks their neighborhoods.",
+      "items": {
+        "$ref": "#/$defs/horizon.v1.ResourceRef"
+      },
+      "type": "array"
+    },
+    "scope": {
+      "$ref": "#/$defs/horizon.v1.Scope",
+      "description": "scope is the scope to assemble; global when absent."
+    },
+    "sections": {
+      "description": "sections are the sections to assemble; every section but changes when empty.",
+      "items": {
+        "enum": [
+          "assessments",
+          "changes",
+          "commitments",
+          "decisions",
+          "inquiries",
+          "interests",
+          "outcomes",
+          "possibilities",
+          "references",
+          "strategies",
+          "syntheses"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "since_cursor": {
+      "description": "since_cursor is an earlier change cursor; the changes section lists what changed after it.",
+      "type": [
+        "integer",
+        "string"
+      ]
+    }
+  },
+  "type": "object"
+}

@@ -69,8 +69,8 @@ lint:
 	hk check --all $(HK_FLAGS) 2>&1
 
 # Generated code is committed, so a consumer needs no proto or SQL toolchain.
-# The proto's Go and TypeScript output and the descriptor set
-# internal/protodoc reads are regenerated into a scratch directory and
+# The proto's Go and TypeScript output, the CLI and MCP surface, and the
+# descriptor set internal/protodoc reads are regenerated into a scratch directory and
 # compared against the tree; sqlc compares its own output in place. Either
 # lagging its source fails the build. Specs living beside generated
 # packages are hand-written and excluded from the comparison.

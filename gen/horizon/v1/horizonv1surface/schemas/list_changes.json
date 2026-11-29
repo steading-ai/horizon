@@ -1,0 +1,18 @@
+{
+  "additionalProperties": false,
+  "description": "ListChangesRequest is the request of ListChanges.",
+  "properties": {
+    "after_cursor": {
+      "description": "after_cursor returns ChangeSets with a greater sequence.",
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "page_size": {
+      "description": "page_size is the most ChangeSets to return.",
+      "type": "integer"
+    }
+  },
+  "type": "object"
+}

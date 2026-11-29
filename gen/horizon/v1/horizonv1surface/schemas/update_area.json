@@ -1,0 +1,106 @@
+{
+  "$defs": {
+    "horizon.v1.AreaPatch": {
+      "additionalProperties": false,
+      "description": "AreaPatch holds an area's editable descriptive fields.",
+      "properties": {
+        "description": {
+          "description": "description explains the area.",
+          "type": "string"
+        },
+        "name": {
+          "description": "name is the area's name; it cannot be cleared.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.SourceAssociation": {
+      "additionalProperties": false,
+      "description": "SourceAssociation cites a Reference as the basis for some content, with the part of it that was used.",
+      "properties": {
+        "locator": {
+          "description": "locator identifies the relevant part of the source, such as a line range or a timestamp within a conversation.",
+          "type": "string"
+        },
+        "reference_id": {
+          "description": "reference_id is the cited Reference's ID, or an alias inside a ChangeSet.",
+          "type": "string"
+        },
+        "source_time": {
+          "description": "source_time is when the cited material was said, written, or observed, as distinct from when it was recorded here.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.UpdateAreaMutation": {
+      "additionalProperties": false,
+      "description": "UpdateAreaMutation edits an area's name or description.",
+      "properties": {
+        "area_id": {
+          "description": "area_id is the area to edit. Required.",
+          "type": "string"
+        },
+        "clear_mask": {
+          "description": "clear_mask names the patch fields to clear.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "expected_revision": {
+          "description": "expected_revision is the area's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "patch": {
+          "$ref": "#/$defs/horizon.v1.AreaPatch",
+          "description": "patch holds the new values. Required."
+        },
+        "update_mask": {
+          "description": "update_mask names the patch fields to assign.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "area_id",
+        "patch"
+      ],
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "UpdateAreaRequest is the request of UpdateArea.",
+  "properties": {
+    "idempotency_key": {
+      "description": "Identifies this intended action. Omit it and the tool mints one, returned as idempotency_key; retry an unanswered or failed call with that same key, never a new one.",
+      "type": "string"
+    },
+    "mutation": {
+      "$ref": "#/$defs/horizon.v1.UpdateAreaMutation",
+      "description": "mutation is the operation. Required."
+    },
+    "rationale": {
+      "description": "rationale optionally says why, and is recorded on the ChangeSet.",
+      "type": "string"
+    },
+    "sources": {
+      "description": "sources optionally cite the change's basis, recorded on the ChangeSet.",
+      "items": {
+        "$ref": "#/$defs/horizon.v1.SourceAssociation"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "mutation"
+  ],
+  "type": "object"
+}

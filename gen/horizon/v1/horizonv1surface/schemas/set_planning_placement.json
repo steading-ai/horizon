@@ -1,0 +1,159 @@
+{
+  "$defs": {
+    "horizon.v1.ExternalKey": {
+      "additionalProperties": false,
+      "description": "ExternalKey is a namespaced key an importer or agent attaches to find a resource it created before.",
+      "properties": {
+        "key": {
+          "description": "key is unique within the namespace and resource type.",
+          "type": "string"
+        },
+        "namespace": {
+          "description": "namespace groups keys from one source, such as horizon.demo.v1.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.PlacementScope": {
+      "additionalProperties": false,
+      "description": "PlacementScope is the scope of a planning placement: global, or exactly one area. Give at most one of global, area_id.",
+      "properties": {
+        "area_id": {
+          "description": "area_id is one area's roadmap.",
+          "type": "string"
+        },
+        "global": {
+          "$ref": "#/$defs/horizon.v1.Unit",
+          "description": "global is the global roadmap, which also supplies the fallback for areas with no override."
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.SetPlanningPlacementMutation": {
+      "additionalProperties": false,
+      "description": "SetPlanningPlacementMutation creates or edits the one placement of a subject in a scope. Give at most one of expected_revision, create_if_absent.",
+      "properties": {
+        "alias": {
+          "description": "alias is an optional request-local name for a created placement.",
+          "type": "string"
+        },
+        "create_if_absent": {
+          "$ref": "#/$defs/horizon.v1.Unit",
+          "description": "create_if_absent creates the placement, and fails with duplicate_placement if a current one exists. A removed placement does not count: a new one has a new ID."
+        },
+        "expected_revision": {
+          "description": "expected_revision is the existing placement's revision as last read.",
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "external_keys": {
+          "description": "external_keys are namespaced keys for a created placement.",
+          "items": {
+            "$ref": "#/$defs/horizon.v1.ExternalKey"
+          },
+          "type": "array"
+        },
+        "horizon": {
+          "description": "horizon is the label to show the subject under; absent means unscheduled.",
+          "type": "string"
+        },
+        "pinned": {
+          "description": "pinned keeps the subject prominent.",
+          "type": "boolean"
+        },
+        "position": {
+          "$ref": "#/$defs/horizon.v1.SiblingPosition",
+          "description": "position is where the subject goes among the scope's placements; its before_id or after_id is another current placement's ID in the same scope. Absent, a new placement goes at the end and an existing one keeps its place."
+        },
+        "scope": {
+          "$ref": "#/$defs/horizon.v1.PlacementScope",
+          "description": "scope is the roadmap to place it on. Required."
+        },
+        "subject_id": {
+          "description": "subject_id is the outcome or strategy placed. Required.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject_id",
+        "scope"
+      ],
+      "type": "object"
+    },
+    "horizon.v1.SiblingPosition": {
+      "additionalProperties": false,
+      "description": "SiblingPosition is where a resource goes among its siblings. Give at most one of before_id, after_id, end.",
+      "properties": {
+        "after_id": {
+          "description": "after_id places the resource immediately after this sibling.",
+          "type": "string"
+        },
+        "before_id": {
+          "description": "before_id places the resource immediately before this sibling.",
+          "type": "string"
+        },
+        "end": {
+          "$ref": "#/$defs/horizon.v1.Unit",
+          "description": "end places the resource after every sibling."
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.SourceAssociation": {
+      "additionalProperties": false,
+      "description": "SourceAssociation cites a Reference as the basis for some content, with the part of it that was used.",
+      "properties": {
+        "locator": {
+          "description": "locator identifies the relevant part of the source, such as a line range or a timestamp within a conversation.",
+          "type": "string"
+        },
+        "reference_id": {
+          "description": "reference_id is the cited Reference's ID, or an alias inside a ChangeSet.",
+          "type": "string"
+        },
+        "source_time": {
+          "description": "source_time is when the cited material was said, written, or observed, as distinct from when it was recorded here.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "horizon.v1.Unit": {
+      "additionalProperties": false,
+      "description": "Unit marks a choice that carries no value, such as the global scope or the end of a list.",
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "SetPlanningPlacementRequest is the request of SetPlanningPlacement.",
+  "properties": {
+    "idempotency_key": {
+      "description": "Identifies this intended action. Omit it and the tool mints one, returned as idempotency_key; retry an unanswered or failed call with that same key, never a new one.",
+      "type": "string"
+    },
+    "mutation": {
+      "$ref": "#/$defs/horizon.v1.SetPlanningPlacementMutation",
+      "description": "mutation is the operation. Required."
+    },
+    "rationale": {
+      "description": "rationale optionally says why, and is recorded on the ChangeSet.",
+      "type": "string"
+    },
+    "sources": {
+      "description": "sources optionally cite the change's basis, recorded on the ChangeSet.",
+      "items": {
+        "$ref": "#/$defs/horizon.v1.SourceAssociation"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "mutation"
+  ],
+  "type": "object"
+}

@@ -1,8 +1,9 @@
 // How each procedure surfaces in horizon's CLI and MCP server. Both are
-// derived at runtime from the compiled contract, so a procedure cannot exist
-// in one client and not another (docs/adrs/010-clients-derived-from-the-contract.md).
-// Reads are marked with the standard idempotency_level NO_SIDE_EFFECTS,
-// which also makes MCP annotate them read-only.
+// generated from the contract at build time by protoc-gen-horizon-surface,
+// so a procedure cannot exist in one client and not another
+// (docs/adrs/010-clients-derived-from-the-contract.md). Reads are marked
+// with the standard idempotency_level NO_SIDE_EFFECTS, which also makes MCP
+// annotate them read-only.
 
 syntax = "proto3";
 
@@ -65,4 +66,45 @@ enum FieldBehavior {
 extend google.protobuf.FieldOptions {
   // field_behavior is what a request does with the field.
   FieldBehavior field_behavior = 50702;
+}
+
+// ServiceSurface is what a service's generated clients say about every
+// procedure, and the conventions of its requests they rely on, so the
+// generator carries no service's words or field names of its own.
+message ServiceSurface {
+  // idempotency_key_field names the request field that marks a mutation:
+  // a request with it is a write, and a client mints its key when the
+  // caller leaves it out.
+  string idempotency_key_field = 1;
+  // key_description describes that field in an MCP input schema.
+  string key_description = 2;
+  // write_note ends the description of every mutation's MCP tool.
+  string write_note = 3;
+  // read_note ends the description of every read's MCP tool.
+  string read_note = 4;
+  // reach_notes each add a sentence to a mutation's MCP tool whose request
+  // holds, at any depth, a field of the named message.
+  repeated ReachNote reach_notes = 5;
+  // mutation_field names a request field whose message's plain fields
+  // also become CLI flags.
+  string mutation_field = 6;
+  // presence_message is the full name of the empty message a CLI flag sets
+  // by being given, such as a scope's global choice.
+  string presence_message = 7;
+}
+
+// ReachNote is a sentence for the tools whose requests reach a message.
+message ReachNote {
+  // message is the full name of the message, such as
+  // "horizon.v1.AuthorityBasis".
+  string message = 1;
+  // note is the sentence added to the tool's description.
+  string note = 2;
+}
+
+// Extends a service with what its generated clients say.
+extend google.protobuf.ServiceOptions {
+  // service_surface is what the service's CLI and MCP tools say about
+  // every procedure.
+  ServiceSurface service_surface = 50703;
 }
