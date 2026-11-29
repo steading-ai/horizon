@@ -33,7 +33,7 @@ COMPOSE := podman compose
 # Silence podman's "executing external compose provider" banner.
 export PODMAN_COMPOSE_WARNING_LOGS = false
 
-.PHONY: all build web-build version test test-unit test-db test-web screenshots web-unit lint check-generated generate web-deps clean db-up db-down
+.PHONY: all build web-build version test test-unit test-db test-acceptance test-web screenshots web-unit lint check-generated generate web-deps clean db-up db-down
 
 all: build
 
@@ -69,6 +69,12 @@ test-unit:
 # Specs that need a real PostgreSQL, labelled "db".
 test-db:
 	$(GINKGO) --label-filter='db && !browser' $(PKGS)
+
+# The acceptance scenarios end to end: the built binary per scenario,
+# driven through the CLI and MCP (tests/acceptance/scenarios.md). make test
+# runs them too.
+test-acceptance:
+	$(GINKGO) --label-filter='db && !browser' ./tests/acceptance
 
 # Every check tool is a step in hk.pkl; hk runs them concurrently.
 # HK_FLAGS passes options through, such as --no-fail-fast. hk reports on

@@ -335,6 +335,8 @@ test.describe("At 390 pixels", () => {
     await page.goto("/history");
     await settled(page);
     const entry = page.locator("li.changeset .entries a").first();
+    // The link names its record once the title is read.
+    await expect(entry).toHaveText(/\w{3}/);
     const named = ((await entry.textContent()) ?? "").trim();
     await entry.click();
     await expect(page.getByRole("heading", { level: 1, name: named })).toBeVisible();
