@@ -93,7 +93,7 @@ Before you finish a node, `make lint && make test` must pass.
 
 - **What horizon is and is not:** [docs/vision.md](docs/vision.md), then [docs/requirements.md](docs/requirements.md) (R01–R16).
 - **The model you are implementing:** [docs/domain-model.md](docs/domain-model.md). The single most useful file.
-- **The contract:** [docs/api.md](docs/api.md).
+- **The contract:** [docs/api.md](docs/api.md), and [docs/cli.md](docs/cli.md) for the CLI over it.
 - **How the pieces fit:** [docs/architecture.md](docs/architecture.md), and [docs/adrs/](docs/adrs/) for why.
 - **What the UI does:** [docs/ux.md](docs/ux.md).
 - **Backup, restore, and export:** [docs/recovery.md](docs/recovery.md), with [docs/export-format.md](docs/export-format.md) for the export's lines.

@@ -506,6 +506,196 @@ service HorizonService {
   rpc CreateRecord(CreateRecordRequest) returns (CreateRecordResponse) {
     option (horizon.v1.surface) = {
       cli: {path: "record create"}
+      cli: {
+        path: "interest create"
+        flags: {
+          key: "title"
+          value: "mutation.record.title"
+        }
+        flags: {
+          key: "body"
+          value: "mutation.record.body"
+        }
+        flags: {
+          key: "tag"
+          value: "mutation.record.tags"
+        }
+        flags: {
+          key: "area"
+          value: "mutation.record.area_ids"
+        }
+        flags: {
+          key: "focus"
+          value: "mutation.record.interest.focus"
+        }
+        fixed: {
+          key: "mutation.record.interest.state"
+          value: "active"
+        }
+      }
+      cli: {
+        path: "inquiry create"
+        flags: {
+          key: "title"
+          value: "mutation.record.title"
+        }
+        flags: {
+          key: "body"
+          value: "mutation.record.body"
+        }
+        flags: {
+          key: "tag"
+          value: "mutation.record.tags"
+        }
+        flags: {
+          key: "area"
+          value: "mutation.record.area_ids"
+        }
+        flags: {
+          key: "question"
+          value: "mutation.record.inquiry.question"
+        }
+        fixed: {
+          key: "mutation.record.inquiry.state"
+          value: "open"
+        }
+      }
+      cli: {
+        path: "possibility create"
+        flags: {
+          key: "title"
+          value: "mutation.record.title"
+        }
+        flags: {
+          key: "body"
+          value: "mutation.record.body"
+        }
+        flags: {
+          key: "tag"
+          value: "mutation.record.tags"
+        }
+        flags: {
+          key: "area"
+          value: "mutation.record.area_ids"
+        }
+        flags: {
+          key: "adoption-target"
+          value: "mutation.record.possibility.adoption_target_ids"
+        }
+        fixed: {
+          key: "mutation.record.possibility.state"
+          value: "open"
+        }
+      }
+      cli: {
+        path: "outcome create"
+        flags: {
+          key: "title"
+          value: "mutation.record.title"
+        }
+        flags: {
+          key: "body"
+          value: "mutation.record.body"
+        }
+        flags: {
+          key: "tag"
+          value: "mutation.record.tags"
+        }
+        flags: {
+          key: "area"
+          value: "mutation.record.area_ids"
+        }
+        flags: {
+          key: "desired-condition"
+          value: "mutation.record.outcome.desired_condition"
+        }
+        flags: {
+          key: "mode"
+          value: "mutation.record.outcome.mode"
+        }
+        flags: {
+          key: "scale"
+          value: "mutation.record.outcome.scale"
+        }
+        flags: {
+          key: "target-date"
+          value: "mutation.record.outcome.target_date"
+        }
+        flags: {
+          key: "review-condition"
+          value: "mutation.record.outcome.review_condition"
+        }
+        fixed: {
+          key: "mutation.record.outcome.state"
+          value: "proposed"
+        }
+      }
+      cli: {
+        path: "strategy create"
+        flags: {
+          key: "title"
+          value: "mutation.record.title"
+        }
+        flags: {
+          key: "body"
+          value: "mutation.record.body"
+        }
+        flags: {
+          key: "tag"
+          value: "mutation.record.tags"
+        }
+        flags: {
+          key: "area"
+          value: "mutation.record.area_ids"
+        }
+        flags: {
+          key: "approach"
+          value: "mutation.record.strategy.approach"
+        }
+        flags: {
+          key: "review-condition"
+          value: "mutation.record.strategy.review_conditions"
+        }
+        fixed: {
+          key: "mutation.record.strategy.state"
+          value: "proposed"
+        }
+      }
+      cli: {
+        path: "commitment create"
+        flags: {
+          key: "title"
+          value: "mutation.record.title"
+        }
+        flags: {
+          key: "body"
+          value: "mutation.record.body"
+        }
+        flags: {
+          key: "tag"
+          value: "mutation.record.tags"
+        }
+        flags: {
+          key: "area"
+          value: "mutation.record.area_ids"
+        }
+        flags: {
+          key: "target-id"
+          value: "mutation.record.commitment.target_id"
+        }
+        flags: {
+          key: "scope"
+          value: "mutation.record.commitment.scope"
+        }
+        flags: {
+          key: "review-condition"
+          value: "mutation.record.commitment.review_condition"
+        }
+        fixed: {
+          key: "mutation.record.commitment.state"
+          value: "proposed"
+        }
+      }
     };
   }
   // UpdateRecord edits a record's content through update and clear masks.

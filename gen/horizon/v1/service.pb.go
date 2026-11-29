@@ -9376,7 +9376,7 @@ const file_horizon_v1_service_proto_rawDesc = "" +
 	"\x19CONTEXT_SECTION_SYNTHESES\x10\t\x12\x1e\n" +
 	"\x1aCONTEXT_SECTION_REFERENCES\x10\n" +
 	"\x12\x1b\n" +
-	"\x17CONTEXT_SECTION_CHANGES\x10\v2\xc0F\n" +
+	"\x17CONTEXT_SECTION_CHANGES\x10\v2\xd6T\n" +
 	"\x0eHorizonService\x12s\n" +
 	"\x0fGetCapabilities\x12\".horizon.v1.GetCapabilitiesRequest\x1a#.horizon.v1.GetCapabilitiesResponse\"\x17\xea\xe0\x18\x10\n" +
 	"\x0e\n" +
@@ -9534,10 +9534,65 @@ const file_horizon_v1_service_proto_rawDesc = "" +
 	"\farea archive\x12\x10mutation.area_id\x12v\n" +
 	"\vRestoreArea\x12\x1e.horizon.v1.RestoreAreaRequest\x1a\x1f.horizon.v1.RestoreAreaResponse\"&\xea\xe0\x18\"\n" +
 	" \n" +
-	"\farea restore\x12\x10mutation.area_id\x12h\n" +
-	"\fCreateRecord\x12\x1f.horizon.v1.CreateRecordRequest\x1a .horizon.v1.CreateRecordResponse\"\x15\xea\xe0\x18\x11\n" +
+	"\farea restore\x12\x10mutation.area_id\x12\xfd\x0e\n" +
+	"\fCreateRecord\x12\x1f.horizon.v1.CreateRecordRequest\x1a .horizon.v1.CreateRecordResponse\"\xa9\x0e\xea\xe0\x18\xa4\x0e\n" +
 	"\x0f\n" +
-	"\rrecord create\x12\xe2\x01\n" +
+	"\rrecord create\n" +
+	"\xe1\x01\n" +
+	"\x0finterest create\x1a \n" +
+	"\x04area\x12\x18mutation.record.area_ids\x1a\x1c\n" +
+	"\x04body\x12\x14mutation.record.body\x1a'\n" +
+	"\x05focus\x12\x1emutation.record.interest.focus\x1a\x1b\n" +
+	"\x03tag\x12\x14mutation.record.tags\x1a\x1e\n" +
+	"\x05title\x12\x15mutation.record.title\"(\n" +
+	"\x1emutation.record.interest.state\x12\x06active\n" +
+	"\xe2\x01\n" +
+	"\x0einquiry create\x1a \n" +
+	"\x04area\x12\x18mutation.record.area_ids\x1a\x1c\n" +
+	"\x04body\x12\x14mutation.record.body\x1a,\n" +
+	"\bquestion\x12 mutation.record.inquiry.question\x1a\x1b\n" +
+	"\x03tag\x12\x14mutation.record.tags\x1a\x1e\n" +
+	"\x05title\x12\x15mutation.record.title\"%\n" +
+	"\x1dmutation.record.inquiry.state\x12\x04open\n" +
+	"\x80\x02\n" +
+	"\x12possibility create\x1aB\n" +
+	"\x0fadoption-target\x12/mutation.record.possibility.adoption_target_ids\x1a \n" +
+	"\x04area\x12\x18mutation.record.area_ids\x1a\x1c\n" +
+	"\x04body\x12\x14mutation.record.body\x1a\x1b\n" +
+	"\x03tag\x12\x14mutation.record.tags\x1a\x1e\n" +
+	"\x05title\x12\x15mutation.record.title\")\n" +
+	"!mutation.record.possibility.state\x12\x04open\n" +
+	"\xb8\x03\n" +
+	"\x0eoutcome create\x1a \n" +
+	"\x04area\x12\x18mutation.record.area_ids\x1a\x1c\n" +
+	"\x04body\x12\x14mutation.record.body\x1a>\n" +
+	"\x11desired-condition\x12)mutation.record.outcome.desired_condition\x1a$\n" +
+	"\x04mode\x12\x1cmutation.record.outcome.mode\x1a<\n" +
+	"\x10review-condition\x12(mutation.record.outcome.review_condition\x1a&\n" +
+	"\x05scale\x12\x1dmutation.record.outcome.scale\x1a\x1b\n" +
+	"\x03tag\x12\x14mutation.record.tags\x1a2\n" +
+	"\vtarget-date\x12#mutation.record.outcome.target_date\x1a\x1e\n" +
+	"\x05title\x12\x15mutation.record.title\")\n" +
+	"\x1dmutation.record.outcome.state\x12\bproposed\n" +
+	"\xa9\x02\n" +
+	"\x0fstrategy create\x1a-\n" +
+	"\bapproach\x12!mutation.record.strategy.approach\x1a \n" +
+	"\x04area\x12\x18mutation.record.area_ids\x1a\x1c\n" +
+	"\x04body\x12\x14mutation.record.body\x1a>\n" +
+	"\x10review-condition\x12*mutation.record.strategy.review_conditions\x1a\x1b\n" +
+	"\x03tag\x12\x14mutation.record.tags\x1a\x1e\n" +
+	"\x05title\x12\x15mutation.record.title\"*\n" +
+	"\x1emutation.record.strategy.state\x12\bproposed\n" +
+	"\xdd\x02\n" +
+	"\x11commitment create\x1a \n" +
+	"\x04area\x12\x18mutation.record.area_ids\x1a\x1c\n" +
+	"\x04body\x12\x14mutation.record.body\x1a?\n" +
+	"\x10review-condition\x12+mutation.record.commitment.review_condition\x1a)\n" +
+	"\x05scope\x12 mutation.record.commitment.scope\x1a\x1b\n" +
+	"\x03tag\x12\x14mutation.record.tags\x1a1\n" +
+	"\ttarget-id\x12$mutation.record.commitment.target_id\x1a\x1e\n" +
+	"\x05title\x12\x15mutation.record.title\",\n" +
+	" mutation.record.commitment.state\x12\bproposed\x12\xe2\x01\n" +
 	"\fUpdateRecord\x12\x1f.horizon.v1.UpdateRecordRequest\x1a .horizon.v1.UpdateRecordResponse\"\x8e\x01\xea\xe0\x18\x89\x01\n" +
 	"#\n" +
 	"\rrecord update\x12\x12mutation.record_id\n" +

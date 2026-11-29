@@ -136,18 +136,16 @@ func (a *app) client(cmd *cobra.Command) (*client.Client, error) {
 }
 
 // print writes a response in the output format: one line of the codec's
-// JSON, or that JSON laid out for a person.
+// JSON, or the response laid out for a person (text.go).
 func (a *app) print(cmd *cobra.Command, msg proto.Message) error {
 	s, err := settings(cmd)
 	if err != nil {
 		return err
 	}
-	var raw []byte
-	if outputJSON(s, cmd.OutOrStdout()) {
-		raw, err = codec.Marshal(msg)
-	} else {
-		raw, err = codec.MarshalIndent(msg)
+	if !outputJSON(s, cmd.OutOrStdout()) {
+		return writeText(cmd.OutOrStdout(), msg)
 	}
+	raw, err := codec.Marshal(msg)
 	if err != nil {
 		return err
 	}

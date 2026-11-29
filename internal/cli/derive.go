@@ -88,7 +88,7 @@ func derivedCommand(app *app, c *surface.Command) *cobra.Command {
 		Use:   c.Use,
 		Short: c.Short,
 		Long:  c.Long,
-		Args:  cobra.MaximumNArgs(len(c.Args)),
+		Args:  atMostArgs(len(c.Args)),
 	}
 	cmd.Flags().StringP(fileFlag, "f", "", "the whole request as JSON, or - to read it from stdin")
 	for _, f := range c.Flags {
@@ -163,4 +163,16 @@ func readFile(stdin io.Reader, name string) ([]byte, error) {
 		return io.ReadAll(stdin)
 	}
 	return os.ReadFile(name)
+}
+
+// atMostArgs refuses more positional arguments than the command names, as
+// a usage error. Fewer is not refused here: --file can give what an
+// argument would, so the service says what is missing.
+func atMostArgs(n int) cobra.PositionalArgs {
+	return func(cmd *cobra.Command, args []string) error {
+		if err := cobra.MaximumNArgs(n)(cmd, args); err != nil {
+			return usageError{err}
+		}
+		return nil
+	}
 }

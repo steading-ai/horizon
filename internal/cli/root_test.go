@@ -94,3 +94,12 @@ var _ = Describe("The command tree", func() {
 		Expect(failureOf(stderr).Message).To(SatisfyAll(ContainSubstring(`"sometimes"`), ContainSubstring("include")))
 	})
 })
+
+var _ = Describe("Too many positional arguments", func() {
+	It("is a usage error, exiting 2 before anything is called", func() {
+		status, _, stderr := run("record", "get", "one", "two")
+		Expect(status).To(Equal(2))
+		Expect(stderr).To(ContainSubstring(`"code":"invalid_argument"`))
+		Expect(stderr).To(ContainSubstring("accepts at most 1 arg"))
+	})
+})

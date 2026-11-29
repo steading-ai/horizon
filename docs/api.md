@@ -175,7 +175,7 @@ Every authoring capability is available without direct SQL. The CLI supports `--
 
 Accept structured request files or stdin for bodies, masks, references, and atomic ChangeSets. This preserves multiline prose and avoids shell quoting errors. Useful first-version operations include:
 
-```text
+```sh
 horizon context --area AREA_ID --descendants -o json
 horizon record get RECORD_ID -o json
 horizon record create --file outcome.json -o json
