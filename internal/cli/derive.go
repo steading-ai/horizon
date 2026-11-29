@@ -58,7 +58,7 @@ func groupAt(root *cobra.Command, path []string) *cobra.Command {
 		if next == nil {
 			next = &cobra.Command{
 				Use:   word,
-				Short: "Commands for " + word + "s",
+				Short: "Commands for " + plural(word),
 				Args:  noArgs,
 				RunE:  func(cmd *cobra.Command, _ []string) error { return cmd.Help() },
 			}
@@ -352,4 +352,12 @@ func firstSentence(s string) string {
 		return s[:i+1]
 	}
 	return s
+}
+
+// plural is a command group's noun in the plural.
+func plural(word string) string {
+	if strings.HasSuffix(word, "s") {
+		return word
+	}
+	return word + "s"
 }
