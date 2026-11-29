@@ -18,7 +18,10 @@ local linters = new Mapping<String, Step> {
     // a choice, not an accident. A candidate (v*-rc.N) is not a release. A
     // checkout with no release tag has nothing to compare against and
     // passes. The common git directory holds the tags in a linked worktree
-    // as well as a checkout.
+    // as well as a checkout. buf clones the tag with git, which reads no
+    // global or system configuration here: the comparison is of a committed
+    // tree, and a hook or filter configured there would run inside a clone
+    // the machine has never seen.
     ["buf-breaking"] {
         glob = List("proto/**", "buf.yaml", "buf.lock")
         check = new CommandSpec {
@@ -27,7 +30,8 @@ local linters = new Mapping<String, Step> {
                   echo "buf-breaking: no release tag to compare against; skipping"
                   exit 0
                 }
-                buf breaking --against "$(git rev-parse --git-common-dir)#format=git,tag=$tag"
+                GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 \
+                  buf breaking --against "$(git rev-parse --git-common-dir)#format=git,tag=$tag"
                 """#
             effect = "read"
         }
