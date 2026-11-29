@@ -531,6 +531,18 @@ WHERE s.ref_id = $1::text AND s.owner_type <> 'changeset'
     SELECT 1 FROM relation_versions AS v
     WHERE s.owner_type = 'relation' AND v.relation_id = s.owner_id AND v.revision = s.owner_revision
       AND is_valid_at(v.valid_from, v.valid_to, $2::bigint)
+    UNION ALL
+    SELECT 1 FROM contribution_versions AS v
+    WHERE s.owner_type = 'contribution' AND v.contribution_id = s.owner_id AND v.revision = s.owner_revision
+      AND is_valid_at(v.valid_from, v.valid_to, $2::bigint)
+    UNION ALL
+    SELECT 1 FROM decision_versions AS v
+    WHERE s.owner_type = 'decision' AND v.decision_id = s.owner_id AND v.revision = s.owner_revision
+      AND is_valid_at(v.valid_from, v.valid_to, $2::bigint)
+    UNION ALL
+    SELECT 1 FROM assessment_versions AS v
+    WHERE s.owner_type = 'assessment' AND v.assessment_id = s.owner_id AND v.revision = s.owner_revision
+      AND is_valid_at(v.valid_from, v.valid_to, $2::bigint)
   )
 ORDER BY s.owner_type, s.owner_id
 `

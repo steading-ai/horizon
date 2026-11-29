@@ -668,10 +668,13 @@ func (p *plan) commit(ctx context.Context, r ChangeRequest) (*horizonv1.Mutation
 		if err := p.writeSources(ctx, "changeset", id, 0, "provenance", r.Sources); err != nil {
 			return nil, err
 		}
-		for _, s := range changed {
-			if !s.created {
-				continue
-			}
+		// A type in writtenLast cites what other created resources write,
+		// so its rows come after theirs, identities and versions alike.
+		created := slices.Concat(
+			slices.DeleteFunc(slices.Clone(changed), func(s *staged) bool { return !s.created || writtenLast[s.ref.GetType()] }),
+			slices.DeleteFunc(slices.Clone(changed), func(s *staged) bool { return !s.created || !writtenLast[s.ref.GetType()] }),
+		)
+		for _, s := range created {
 			if err := kinds[s.ref.GetType()].identity(ctx, p, s); err != nil {
 				return nil, atMutation(err, int(s.indexes[0]), s.operation)
 			}
@@ -683,10 +686,7 @@ func (p *plan) commit(ctx context.Context, r ChangeRequest) (*horizonv1.Mutation
 		// ChangeSet closes is closed before any created resource takes its
 		// place: a link removed and added again, in either order, never
 		// holds two active versions at once.
-		writes := slices.Concat(
-			slices.DeleteFunc(slices.Clone(changed), func(s *staged) bool { return s.created }),
-			slices.DeleteFunc(slices.Clone(changed), func(s *staged) bool { return !s.created }),
-		)
+		writes := slices.Concat(slices.DeleteFunc(slices.Clone(changed), func(s *staged) bool { return s.created }), created)
 		for _, s := range writes {
 			if err := kinds[s.ref.GetType()].write(ctx, p, s); err != nil {
 				return nil, atMutation(err, int(s.indexes[0]), s.operation)
@@ -731,6 +731,10 @@ func (p *plan) commit(ctx context.Context, r ChangeRequest) (*horizonv1.Mutation
 	}
 	return result, nil
 }
+
+// writtenLast are the resource types whose created versions the commit
+// writes after every other created resource's.
+var writtenLast = map[horizonv1.ResourceType]bool{}
 
 // commitHook, when set, runs after each version a commit writes. Specs set
 // it to fail or hold a commit midway; it is nil in a running server.
