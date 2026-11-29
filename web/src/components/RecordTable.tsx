@@ -22,7 +22,7 @@ export function RecordTable({ records, caption }: { records: RecordMessage[]; ca
         {records.map((r) => {
           const state = stateOf(r);
           return (
-            <tr key={r.id} className={search.record === r.id ? "selected" : undefined}>
+            <tr key={r.id} className={search.record === r.id ? "selected" : undefined} aria-current={search.record === r.id ? "true" : undefined}>
               <td className="title">
                 <Link to="." resetScroll={false} search={(prev) => ({ ...prev, record: r.id })}>
                   {r.title}

@@ -56,7 +56,7 @@ export function Memberships({ record }: { record: RecordMessage }) {
       ) : record.areaIds.length === 0 ? (
         <p className="muted">Unassigned.</p>
       ) : (
-        <ul className="plain-list">
+        <ul className="plain-list link-list">
           {record.areaIds.map((id) => (
             <li key={id}>
               <Link to="." search={(prev) => searchFor({ kind: "area", areaId: id, descendants: false }, prev)}>

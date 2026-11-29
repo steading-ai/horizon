@@ -191,9 +191,9 @@ function Totals({ totals, states, scope }: { totals: AllocationTotal[]; states: 
                           <span className="muted">{` · ${String(t.unspecifiedCount)} with no amount, not counted as unlimited`}</span>
                         ) : null}
                       </td>
-                      <td>{enumName(AllocationIntent, t.intent)}</td>
-                      <td>{periodText(t.effectivePeriod)}</td>
-                      <td className="num">{t.commitmentIds.length}</td>
+                      <td data-label="As a">{enumName(AllocationIntent, t.intent)}</td>
+                      <td data-label="Effective period">{periodText(t.effectivePeriod)}</td>
+                      <td className="num" data-label="Commitments">{t.commitmentIds.length}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -213,7 +213,7 @@ function CommitmentRow({ row }: { row: PortfolioCommitment }) {
   const v = c.payload.value;
   const basis = v.authorityBasis;
   return (
-    <li className={search.record === c.id ? "direction-row selected" : "direction-row"}>
+    <li className={search.record === c.id ? "direction-row selected" : "direction-row"} aria-current={search.record === c.id ? "true" : undefined}>
       <div className="row-head">
         <Link className="row-title" to="." resetScroll={false} search={(prev) => ({ ...prev, record: c.id })}>
           {c.title}

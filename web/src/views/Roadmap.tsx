@@ -296,6 +296,7 @@ function EntryRow(props: RowProps) {
   return (
     <li
       className={`roadmap-row${search.record === subject.id ? " selected" : ""}${subject.payload.case === "strategy" ? " strategy" : ""}`}
+      aria-current={search.record === subject.id ? "true" : undefined}
       onDragOver={(ev) => {
         ev.preventDefault();
       }}

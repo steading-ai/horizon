@@ -434,9 +434,11 @@ function ChangeList({ changes }: { changes: ChangeSet[] }) {
               {c.procedure} <span className="muted">{c.entries.length === 1 ? "1 change" : `${String(c.entries.length)} changes`}</span>
               {c.rationale ? <p className="muted">{c.rationale}</p> : null}
             </td>
-            <td>{c.writer?.displayName ?? ""}</td>
-            <td>{c.client ? [enumName(ClientKind, c.client.kind), c.client.label].filter(Boolean).join(" · ") : ""}</td>
-            <td className="when">
+            <td data-label="Writer">{c.writer?.displayName || <span className="muted">not recorded</span>}</td>
+            <td data-label="Through">
+              {c.client ? [enumName(ClientKind, c.client.kind), c.client.label].filter(Boolean).join(" · ") : <span className="muted">not recorded</span>}
+            </td>
+            <td className="when" data-label="Committed">
               <time dateTime={isoOf(c.committedAt)}>{when(c.committedAt)}</time>
             </td>
           </tr>

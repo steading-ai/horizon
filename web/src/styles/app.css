@@ -135,9 +135,13 @@ textarea {
   cursor: default;
 }
 
+/* A text button is at least 24 pixels to touch however small its text,
+   as WCAG 2.2's target size asks; its padding grows the target, not the
+   text. */
 .link-button {
+  min-height: 24px;
   border: 0;
-  padding: 0;
+  padding: 2px 0;
   background: none;
   color: var(--accent-text);
   cursor: pointer;
@@ -148,7 +152,9 @@ textarea {
   text-decoration: underline;
 }
 
-[tabindex="-1"]:focus {
+/* A heading given focus on arriving shows it only when the keyboard
+   brought it there. */
+[tabindex="-1"]:focus:not(:focus-visible) {
   outline: none;
 }
 
@@ -377,6 +383,16 @@ textarea.input {
 .scope-path {
   color: var(--text-muted);
   white-space: nowrap;
+}
+
+/* Checkboxes and radios keep a 24-pixel circle of their own: a slightly
+   larger box, and margins no neighbour reaches into. */
+input[type="checkbox"],
+input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  margin: 5px;
+  accent-color: var(--accent);
 }
 
 .toggle {
@@ -665,10 +681,18 @@ dialog::backdrop {
   padding: var(--space-5);
 }
 
+/* Actions wrap, and so does a long label, rather than widen whatever
+   holds them: a panel or dialog stays the width it has. */
 .dialog-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-3);
+}
+
+.dialog-actions .button {
+  max-width: 100%;
+  white-space: normal;
 }
 
 .error-text {
@@ -770,6 +794,32 @@ dialog::backdrop {
 
   .rows tr.selected {
     background: var(--accent-weak);
+  }
+
+  /* With the column heads gone, a cell that needs its column to be
+     understood names it: whose value, which side, which strategy. */
+  .rows td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--text-muted);
+  }
+
+  .rows th[scope="row"] {
+    flex: 1 1 100%;
+    padding: 0;
+  }
+
+  .rows.compare td,
+  .rows.strategy-compare td {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .rows.strategy-compare td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: var(--text-xs);
+    font-weight: 600;
   }
 }
 
@@ -1627,4 +1677,41 @@ dialog.wide {
 .placement-resolution fieldset.stranded .toggle {
   display: flex;
   margin-top: var(--space-1);
+}
+
+/* A list of links, one a line, keeps each a full target. */
+.link-list a {
+  display: inline-block;
+  padding-block: 4px;
+}
+
+/* Links inside running text are underlined, so colour is not all that
+   sets them apart. */
+.entries a,
+.changeset a,
+.row-fact a,
+.markdown a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+/* What is open, or chosen, is marked by a bar as well as a tint, so it
+   does not rest on colour alone. */
+.direction-row.selected,
+.roadmap-row.selected,
+.rows tr.selected td:first-child,
+[role="treeitem"][aria-selected="true"] > .tree-row {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* Shown only where the layout sets aside what carries it otherwise. */
+.narrow-only {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .narrow-only {
+    display: block;
+  }
 }

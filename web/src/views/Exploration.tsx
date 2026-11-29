@@ -344,7 +344,7 @@ function IdeaRow({ record: r, recent, related, onAdopt }: { record: RecordMessag
   };
 
   return (
-    <li className={search.record === r.id ? "direction-row selected" : "direction-row"}>
+    <li className={search.record === r.id ? "direction-row selected" : "direction-row"} aria-current={search.record === r.id ? "true" : undefined}>
       <div className="row-head">
         <Link className="row-title" to="." resetScroll={false} search={(prev) => ({ ...prev, record: r.id })}>
           {r.title}

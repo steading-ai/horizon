@@ -196,8 +196,8 @@ function Revision({ entry: e, record }: { entry: HistoryEntry; record: RecordMes
             {differences(before, after, areaName).map((d) => (
               <tr key={d.label}>
                 <th scope="row">{d.label}</th>
-                <td>{d.before}</td>
-                <td>{d.after}</td>
+                <td data-label="Before">{d.before}</td>
+                <td data-label="After">{d.after}</td>
               </tr>
             ))}
           </tbody>

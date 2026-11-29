@@ -232,6 +232,7 @@ var _ = Describe("The web UI in a browser", Label(testsupport.DBLabel, "browser"
 			"--env", "HORIZON_CONTROL_URL=http://" + l.Addr().String(),
 			"--env", "CI=1",
 			"--env", "HORIZON_RESULTS=test-results/" + name,
+			"--env", "HORIZON_SCREENSHOTS=" + os.Getenv("HORIZON_SCREENSHOTS"),
 			image(),
 			"node", "node_modules/@playwright/test/cli.js", "test",
 		}

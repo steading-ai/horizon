@@ -67,7 +67,7 @@ function InquiryRow({ record: r, recent }: { record: RecordMessage; recent: Rece
   const state = stateOf(r);
   const names = r.areaIds.map((id) => areas.entries?.find((e) => e.area?.id === id)?.area?.name ?? "an archived area");
   return (
-    <li className={search.record === r.id ? "direction-row selected" : "direction-row"}>
+    <li className={search.record === r.id ? "direction-row selected" : "direction-row"} aria-current={search.record === r.id ? "true" : undefined}>
       <div className="row-head">
         <Link className="row-title" to="." resetScroll={false} search={(prev) => ({ ...prev, record: r.id })}>
           {r.title}

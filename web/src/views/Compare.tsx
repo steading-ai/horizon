@@ -57,7 +57,9 @@ function Table({ outcome }: { outcome: string }) {
     <tr>
       <th scope="row">{label}</th>
       {strategies.map((s) => (
-        <td key={s.id}>{cell(s)}</td>
+        <td key={s.id} data-label={s.title}>
+          {cell(s)}
+        </td>
       ))}
     </tr>
   );
@@ -72,34 +74,46 @@ function Table({ outcome }: { outcome: string }) {
       </ul>
     );
   return (
-    // A table wider than the view scrolls; the region takes focus so a keyboard can scroll it.
-    <div className="compare-scroll" role="region" aria-label="Strategies side by side" tabIndex={0}>
-      <table className="rows strategy-compare">
-        <caption className="visually-hidden">Strategies advancing the outcome, side by side</caption>
-        <thead>
-          <tr>
-            <th scope="col">
-              <span className="visually-hidden">Field</span>
-            </th>
-            {strategies.map((s) => (
-              <th key={s.id} scope="col">
-                <Link to="." resetScroll={false} search={(prev) => ({ ...prev, record: s.id })}>
-                  {s.title}
-                </Link>
+    <>
+      {/* On a narrow screen the table's head, which links each strategy, is set aside: they are linked here instead. */}
+      <ul className="plain-list link-list narrow-only" aria-label="The strategies compared">
+        {strategies.map((s) => (
+          <li key={s.id}>
+            <Link to="." resetScroll={false} search={(prev) => ({ ...prev, record: s.id })}>
+              {s.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {/* A table wider than the view scrolls; the region takes focus so a keyboard can scroll it. */}
+      <div className="compare-scroll" role="region" aria-label="Strategies side by side" tabIndex={0}>
+        <table className="rows strategy-compare">
+          <caption className="visually-hidden">Strategies advancing the outcome, side by side</caption>
+          <thead>
+            <tr>
+              <th scope="col">
+                <span className="visually-hidden">Field</span>
               </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {row("State", (s) => <span className={`state ${stateOf(s).replaceAll(" ", "-")}`}>{stateOf(s)}</span>)}
-          {row("Approach", (s) => (s.payload.case === "strategy" ? s.payload.value.approach : ""))}
-          {row("Assumptions", (s) => list(s.payload.case === "strategy" ? s.payload.value.assumptions.map((a) => a.statement) : []))}
-          {row("Review conditions", (s) => list(s.payload.case === "strategy" ? s.payload.value.reviewConditions : []))}
-          {row("Areas", (s) =>
-            s.areaIds.length === 0 ? <span className="muted">none</span> : s.areaIds.map((id) => areas.entries?.find((e) => e.area?.id === id)?.area?.name ?? "an archived area").join(" · "),
-          )}
-        </tbody>
-      </table>
-    </div>
+              {strategies.map((s) => (
+                <th key={s.id} scope="col">
+                  <Link to="." resetScroll={false} search={(prev) => ({ ...prev, record: s.id })}>
+                    {s.title}
+                  </Link>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {row("State", (s) => <span className={`state ${stateOf(s).replaceAll(" ", "-")}`}>{stateOf(s)}</span>)}
+            {row("Approach", (s) => (s.payload.case === "strategy" ? s.payload.value.approach : ""))}
+            {row("Assumptions", (s) => list(s.payload.case === "strategy" ? s.payload.value.assumptions.map((a) => a.statement) : []))}
+            {row("Review conditions", (s) => list(s.payload.case === "strategy" ? s.payload.value.reviewConditions : []))}
+            {row("Areas", (s) =>
+              s.areaIds.length === 0 ? <span className="muted">none</span> : s.areaIds.map((id) => areas.entries?.find((e) => e.area?.id === id)?.area?.name ?? "an archived area").join(" · "),
+            )}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }

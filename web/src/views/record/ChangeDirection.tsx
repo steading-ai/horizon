@@ -378,7 +378,7 @@ export function ChangeDirection({ record, onClose }: { record: RecordMessage; on
                 {overlap.length > 0 ? (
                   <>
                     <p>You both changed these, and applying your changes would replace theirs:</p>
-                    <table className="rows">
+                    <table className="rows compare">
                       <caption className="visually-hidden">Changed by both of you</caption>
                       <thead>
                         <tr>
@@ -391,8 +391,8 @@ export function ChangeDirection({ record, onClose }: { record: RecordMessage; on
                         {overlap.map((path) => (
                           <tr key={path}>
                             <th scope="row">{path}</th>
-                            <td>{readable(fieldValue(draftOf(record), path))}</td>
-                            <td>{readable(fieldValue(draft, path))}</td>
+                            <td data-label="Theirs now">{readable(fieldValue(draftOf(record), path))}</td>
+                            <td data-label="Yours">{readable(fieldValue(draft, path))}</td>
                           </tr>
                         ))}
                       </tbody>

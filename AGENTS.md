@@ -68,6 +68,7 @@ make test          # every spec
 make test-unit     # specs that need no database; DOCKER_HOST points nowhere
 make test-db       # specs labelled db, through testcontainers and podman
 make test-web      # the browser specs: Playwright in a podman container, against a real server
+make screenshots   # the principal views from the demo, desktop and narrow, into docs/screenshots
 make lint          # hk check --all
 make db-up         # a local PostgreSQL for interactive work, on DB_PORT from .env
 ```

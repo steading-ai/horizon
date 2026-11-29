@@ -60,7 +60,7 @@ function Row({ record, children, showKind = false }: { record: RecordMessage; ch
   const state = stateOf(record);
   const summary = summaryOf(record);
   return (
-    <li className={search.record === record.id ? "direction-row selected" : "direction-row"}>
+    <li className={search.record === record.id ? "direction-row selected" : "direction-row"} aria-current={search.record === record.id ? "true" : undefined}>
       <div className="row-head">
         <Link className="row-title" to="." resetScroll={false} search={(prev) => ({ ...prev, record: record.id })}>
           {record.title}

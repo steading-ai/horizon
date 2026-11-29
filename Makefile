@@ -33,7 +33,7 @@ COMPOSE := podman compose
 # Silence podman's "executing external compose provider" banner.
 export PODMAN_COMPOSE_WARNING_LOGS = false
 
-.PHONY: all build web-build version test test-unit test-db test-web web-unit lint check-generated generate web-deps clean db-up db-down
+.PHONY: all build web-build version test test-unit test-db test-web screenshots web-unit lint check-generated generate web-deps clean db-up db-down
 
 all: build
 
@@ -118,6 +118,14 @@ web-unit: web-deps
 # database, ports, and container, so worktrees run them side by side.
 test-web: web-build
 	$(GINKGO) --label-filter='browser' ./tests/browser
+
+# Screenshots of the principal views, at desktop and narrow widths, from
+# the fictional demo, into docs/screenshots.
+screenshots: web-build
+	rm -rf web/test-results/screenshots
+	HORIZON_SCREENSHOTS=1 HORIZON_PLAYWRIGHT_GREP='Screenshots' $(GINKGO) --label-filter='browser' ./tests/browser
+	mkdir -p docs/screenshots
+	cp web/test-results/screenshots/*.png docs/screenshots/
 
 # The frontend's packages, from its lockfile, including protoc-gen-es.
 web-deps:

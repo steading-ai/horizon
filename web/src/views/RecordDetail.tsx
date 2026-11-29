@@ -421,10 +421,10 @@ function Conflict({
             {both.map((path) => (
               <tr key={path}>
                 <th scope="row">{labels[path]}</th>
-                <td>
+                <td data-label="Saved now">
                   <Shown d={saved} path={path} />
                 </td>
-                <td>
+                <td data-label="Your draft">
                   <Shown d={draft} path={path} />
                 </td>
               </tr>
