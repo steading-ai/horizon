@@ -50,19 +50,20 @@ tests/acceptance/  end-to-end scenarios against the built binary
 
 ## How to work here
 
-Tool versions live in `mise.toml` and canonical commands in the `Makefile`. Only podman is assumed to be installed. The toolchain and Makefile arrive with the scaffold work order; until then the repository holds only documents.
+Tool versions live in `mise.toml` and canonical commands in the `Makefile`. Only podman is assumed to be installed; `mise install` brings everything else.
 
 ```bash
 mise install       # every tool
-make generate      # buf, sqlc, and the schema dump; commit the output
-make build         # the web UI, then the binary
+make generate      # every generator whose configuration exists; commit the output
+make build         # the binary, ./horizon
 make test          # every spec
-make test-unit     # specs that need no database
-make test-db       # specs that need PostgreSQL, through testcontainers and podman
-make test-web      # browser tests, Playwright in a container
+make test-unit     # specs that need no database; DOCKER_HOST points nowhere
+make test-db       # specs labelled db, through testcontainers and podman
 make lint          # hk check --all
-make db-up         # a local PostgreSQL for interactive work
+make db-up         # a local PostgreSQL for interactive work, on DB_PORT from .env
 ```
+
+`PKGS=./internal/cli` narrows any test target to part of the tree. A spec that opens PostgreSQL carries the `db` label and takes its own database with `testsupport.Postgres.Database`, cloned from a migrated template. A suite that starts PostgreSQL holds only `db` specs, because its setup runs whenever any of its specs is selected. `HORIZON_TEST_POSTGRES_URL` points a suite at a running server instead of a container. The root suite holds the repository's hygiene: links, the licence, pins, and the lint boundaries, each proven against a copy of the tree. `.claude/settings.json` runs `hk agent stop-hook`, so an agent's turn ends with the checks passing.
 
 Before you finish a node, `make lint && make test` must pass.
 

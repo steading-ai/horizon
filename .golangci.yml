@@ -1,0 +1,84 @@
+version: "2"
+
+run:
+  timeout: 5m
+  # The root specs run `make lint` in several copies of the tree at once.
+  # Without this, golangci-lint takes a machine-wide lock and the second
+  # instance fails rather than waits.
+  allow-parallel-runners: true
+
+linters:
+  default: standard
+  enable:
+    - depguard
+    - forbidigo
+    - gocritic
+    - misspell
+    - revive
+    - unconvert
+    - unparam
+  settings:
+    # The package boundaries in AGENTS.md "Rules with teeth" and
+    # docs/architecture.md §3. If one fires, the fix is the code, not this
+    # file.
+    depguard:
+      rules:
+        # Handlers, clients, and adapters reach the database through the
+        # domain, never around it. admin operates the deployment and opens
+        # the database through the store; the spec harness hands specs a
+        # store over their pool.
+        store-only-from-domain-and-admin:
+          files:
+            - "!**/internal/domain/**"
+            - "!**/internal/admin/**"
+            - "!**/internal/store/**"
+            - "!**/internal/testsupport/**"
+          deny:
+            - pkg: github.com/steading-ai/horizon/internal/store
+              desc: only internal/domain and internal/admin may import the store (docs/architecture.md §3)
+        # Only the store reaches PostgreSQL: every statement and connection
+        # lives there, so no other package can send SQL of its own. The spec
+        # harness opens the databases specs run in.
+        pgx-only-in-store:
+          files:
+            - "$all"
+            - "!**/internal/store/**"
+            - "!**/internal/testsupport/**"
+          deny:
+            - pkg: github.com/jackc/pgx/v5
+              desc: only internal/store reaches PostgreSQL (docs/architecture.md §3, docs/adrs/007-following-the-wiki-where-skift-differs.md)
+    # Specs are Ginkgo. The testing package appears only in the suite
+    # bootstrap file that hands control to Ginkgo.
+    forbidigo:
+      analyze-types: true
+      forbid:
+        - pattern: ^testing\.
+          msg: use Ginkgo and Gomega; testing belongs only in *_suite_test.go
+    # Ginkgo and Gomega are written with dot imports by design.
+    revive:
+      rules:
+        - name: dot-imports
+          arguments:
+            - allowedPackages:
+                - github.com/onsi/ginkgo/v2
+                - github.com/onsi/gomega
+  exclusions:
+    rules:
+      - path: _suite_test\.go$
+        linters:
+          - forbidigo
+        text: testing belongs only in
+
+issues:
+  # Report every rule that fires on a line. Hiding one violation behind
+  # another on the same line costs an extra lint cycle to find it.
+  uniq-by-line: false
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/steading-ai/horizon

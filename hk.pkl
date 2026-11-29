@@ -1,0 +1,99 @@
+amends "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Builtins.pkl"
+
+// One step per check tool, so hk runs them concurrently and runs each only
+// when a file it covers is selected. `make lint` is `hk check --all`; `hk fix`
+// applies the fixes the tools offer.
+//
+// golangci-lint and go vet run over the whole module whenever any Go file is
+// selected, not over the selected files alone: depguard and forbidigo are
+// about package boundaries, which no single file shows.
+local linters = new Mapping<String, Step> {
+    ["golangci-lint"] = Builtins.golangci_lint
+    ["go-vet"] = Builtins.go_vet
+    // buf lint and buf breaking cover proto/; with no proto file selected,
+    // neither runs.
+    ["buf-lint"] = Builtins.buf_lint
+    // The proto against the newest release, so a break of the public API is
+    // a choice, not an accident. A candidate (v*-rc.N) is not a release. A
+    // checkout with no release tag has nothing to compare against and
+    // passes. The common git directory holds the tags in a linked worktree
+    // as well as a checkout.
+    ["buf-breaking"] {
+        glob = List("proto/**", "buf.yaml", "buf.lock")
+        check = new CommandSpec {
+            command = #"""
+                tag=$(git describe --tags --abbrev=0 --match 'v*' --exclude 'v*-*' 2>/dev/null) || {
+                  echo "buf-breaking: no release tag to compare against; skipping"
+                  exit 0
+                }
+                buf breaking --against "$(git rev-parse --git-common-dir)#format=git,tag=$tag"
+                """#
+            effect = "read"
+        }
+    }
+    // .rumdl.toml holds the rule: one paragraph per line.
+    ["rumdl"] = Builtins.rumdl
+    // squawk lints each migration for statements that lock or fail on a
+    // populated table (settings in .squawk.toml). It does not read goose's
+    // annotations, so the command hands it the Up section alone, tells it
+    // which files goose runs outside a transaction, and turns its 0-based
+    // gcc positions 1-based.
+    ["squawk"] {
+        glob = "internal/store/migrations/*.sql"
+        shell = "bash -o errexit -o pipefail -c"
+        diagnostic_format = "gcc"
+        check = new CommandSpec {
+            command = #"""
+                rc=0
+                for f in {{files}}; do
+                  tx=--assume-in-transaction
+                  if grep -q '^-- +goose NO TRANSACTION' "$f"; then tx=--no-assume-in-transaction; fi
+                  sed '/^-- +goose Down/,$d' "$f" \
+                    | squawk check --reporter gcc "$tx" --stdin-filepath "$f" \
+                    | awk -F: -v OFS=: '$2 ~ /^[0-9]+$/ { $2 += 1; $3 += 1 } { print }' || rc=1
+                done
+                exit "$rc"
+                """#
+            effect = "read"
+        }
+    }
+    // Generated code is committed, so the proto, the queries, the migrations
+    // sqlc reads, and the generator configuration are each a reason to check
+    // that the generated tree is current.
+    ["generated"] {
+        glob = List("proto/**", "gen/**", "internal/store/**/*.sql", "internal/store/**/*.gen.go", "sqlc.yaml", "buf.yaml", "buf.gen.yaml", "buf.lock", "Makefile")
+        check = new CommandSpec {
+            command = "make --no-print-directory check-generated"
+            effect = "read"
+        }
+    }
+}
+
+hooks {
+    // The gate before a commit: the linters, then the specs that need no
+    // database.
+    ["pre-commit"] {
+        fix = false
+        stash = "git"
+        steps {
+            ...linters
+            ["test-unit"] {
+                glob = List("**/*.go", "go.mod", "go.sum", "Makefile")
+                check = new CommandSpec {
+                    command = "make test-unit"
+                    effect = "read"
+                }
+                // A commit lint rejects does not also pay for the specs.
+                depends = linters.keys.toList()
+            }
+        }
+    }
+    ["check"] {
+        steps = linters
+    }
+    ["fix"] {
+        fix = true
+        steps = linters
+    }
+}

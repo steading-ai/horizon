@@ -1,0 +1,18 @@
+# Build output
+/horizon
+/dist
+
+# Local environment
+.env
+
+# Go
+*.test
+*.out
+/.gocache/
+
+# Linter caches
+.rumdl_cache/
+
+# Claude Code settings one person keeps for themselves; .claude/settings.json
+# is the shared copy
+.claude/settings.local.json

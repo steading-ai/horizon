@@ -1,0 +1,113 @@
+# Build, test, and lint for horizon.
+#
+# Tools come from mise.toml. Run `mise install` once; the shims put every tool
+# used below on PATH.
+
+MODULE  := github.com/steading-ai/horizon
+BINARY  := horizon
+
+# Version is the tag when the tree is exactly at a v-prefixed tag and clean,
+# and otherwise the nearest tag carrying a development marker: the commits
+# since it, the commit, and .dirty for local changes, as build metadata so
+# the string stays semver-shaped. Without a tag the nearest is 0.0.0, and
+# without git at all the marker is all there is.
+#
+#   v0.1.0, clean          0.1.0
+#   3 commits past v0.1.0  0.1.0+dev.3.g1a2b3c4
+#   the same, edited       0.1.0+dev.3.g1a2b3c4.dirty
+GIT_DESCRIBE := $(shell git describe --tags --match 'v*' --long --dirty 2>/dev/null || \
+  { git rev-parse --verify -q HEAD >/dev/null 2>&1 && \
+    echo "v0.0.0-$$(git rev-list --count HEAD)-g$$(git rev-parse --short HEAD)$$(git diff-index --quiet HEAD -- || echo -dirty)"; })
+VERSION      ?= $(if $(GIT_DESCRIBE),$(shell echo '$(GIT_DESCRIBE)' | sed -E \
+  's/^v//; s/^(.+)-0-g[0-9a-f]+$$/\1/; s/^(.+)-([0-9]+)-g([0-9a-f]+)$$/\1+dev.\2.g\3/; s/^(.+)-([0-9]+)-g([0-9a-f]+)-dirty$$/\1+dev.\2.g\3.dirty/'),0.0.0+dev.unknown)
+
+LDFLAGS := -X $(MODULE)/internal/version.version=$(VERSION)
+
+GINKGO := go tool ginkgo -r -p --randomize-all --fail-on-pending --keep-going
+
+# The packages a test target runs; narrow it to run part of the tree, as in
+# `make test-unit PKGS=./internal/cli`.
+PKGS ?= ./...
+
+COMPOSE := podman compose
+# Silence podman's "executing external compose provider" banner.
+export PODMAN_COMPOSE_WARNING_LOGS = false
+
+.PHONY: all build version test test-unit test-db lint check-generated generate clean db-up db-down
+
+all: build
+
+build:
+	go build -trimpath -ldflags "$(LDFLAGS)" -o $(BINARY) ./cmd/horizon
+
+# The version the next build would carry, as horizon version will report it.
+version:
+	@echo $(VERSION)
+
+# Every spec. Database specs need podman for testcontainers.
+test:
+	$(GINKGO) $(PKGS)
+
+# Specs that run without external services. DOCKER_HOST names a socket
+# nobody listens on, and no shared server is named, so a unit spec that
+# starts PostgreSQL fails here rather than passing on a machine where podman
+# happens to be running.
+test-unit:
+	env -u HORIZON_TEST_POSTGRES_URL \
+	  DOCKER_HOST=unix:///nonexistent/podman.sock TESTCONTAINERS_RYUK_DISABLED=true \
+	  $(GINKGO) --label-filter='!db' $(PKGS)
+
+# Specs that need a real PostgreSQL, labelled "db".
+test-db:
+	$(GINKGO) --label-filter='db' $(PKGS)
+
+# Every check tool is a step in hk.pkl; hk runs them concurrently.
+# HK_FLAGS passes options through, such as --no-fail-fast. hk reports on
+# stderr; lint's findings go to stdout, where lint_test.go reads them.
+lint:
+	hk validate
+	hk check --all $(HK_FLAGS) 2>&1
+
+# Generated code is committed, so a consumer needs no proto or SQL toolchain.
+# Proto output is regenerated into a scratch directory and compared against
+# the tree; sqlc compares its own output in place. Either lagging its source
+# fails the build. Each generator runs only once its configuration exists.
+check-generated:
+	@if [ -f buf.gen.yaml ]; then \
+	  tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && \
+	  buf generate -o "$$tmp" && \
+	  if ! diff -r --exclude='*_test.go' "$$tmp/gen" gen; then \
+	    echo "lint: generated code is stale relative to proto/; run make generate"; \
+	    exit 1; \
+	  fi; \
+	fi
+	@if [ -f sqlc.yaml ] && ! sqlc diff; then \
+	  echo "lint: generated code is stale relative to internal/store/queries/; run make generate"; \
+	  exit 1; \
+	fi
+
+# Code generators. Each is deterministic: running twice leaves the tree
+# unchanged, which check-generated relies on.
+generate:
+	go generate ./...
+	@if [ -f buf.gen.yaml ]; then buf generate; fi
+	@if [ -f sqlc.yaml ]; then sqlc generate; fi
+
+clean:
+	rm -f $(BINARY)
+	rm -rf dist
+
+# Development database. See compose.yaml.
+
+# .env carries the development credentials and is gitignored. Seed it from the
+# example on a fresh clone so db-up works out of the box.
+.env:
+	cp .env.example .env
+
+# Start PostgreSQL and block until it accepts TCP connections.
+db-up: .env
+	$(COMPOSE) up -d --wait --wait-timeout 30
+
+# Stop the stack. The data volume survives; `podman compose down -v` removes it.
+db-down:
+	$(COMPOSE) down
