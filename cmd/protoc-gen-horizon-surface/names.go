@@ -78,10 +78,14 @@ func lowerFirst(name string) string {
 	return strings.ToLower(name[:1]) + name[1:]
 }
 
-// plural is a command group's noun in the plural.
+// plural is a command group's noun in the plural: a consonant and y
+// becomes ies, as inquiry and inquiries.
 func plural(word string) string {
-	if strings.HasSuffix(word, "s") {
+	switch {
+	case strings.HasSuffix(word, "s"):
 		return word
+	case strings.HasSuffix(word, "y") && len(word) > 1 && !strings.ContainsRune("aeiou", rune(word[len(word)-2])):
+		return word[:len(word)-1] + "ies"
 	}
 	return word + "s"
 }

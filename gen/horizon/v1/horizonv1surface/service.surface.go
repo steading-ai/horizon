@@ -32,10 +32,10 @@ var HorizonServiceGroups = []surface.Group{
 	{Path: "portfolio", Short: "Commands for portfolios"},
 	{Path: "changes", Short: "Commands for changes"},
 	{Path: "interest", Short: "Commands for interests"},
-	{Path: "inquiry", Short: "Commands for inquirys"},
-	{Path: "possibility", Short: "Commands for possibilitys"},
+	{Path: "inquiry", Short: "Commands for inquiries"},
+	{Path: "possibility", Short: "Commands for possibilities"},
 	{Path: "outcome", Short: "Commands for outcomes"},
-	{Path: "strategy", Short: "Commands for strategys"},
+	{Path: "strategy", Short: "Commands for strategies"},
 	{Path: "commitment", Short: "Commands for commitments"},
 }
 

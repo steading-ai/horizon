@@ -308,6 +308,15 @@ var _ = Describe("Generating horizon's surface", func() {
 		Expect(err).To(MatchError(ContainSubstring("horizon.v1.no_such_option")))
 	})
 
+	It("names a command group's noun in the plural", func() {
+		Expect(plural("inquiry")).To(Equal("inquiries"))
+		Expect(plural("possibility")).To(Equal("possibilities"))
+		Expect(plural("strategy")).To(Equal("strategies"))
+		Expect(plural("outcome")).To(Equal("outcomes"))
+		Expect(plural("changes")).To(Equal("changes"))
+		Expect(plural("key")).To(Equal("keys"), "a vowel before y keeps it")
+	})
+
 	It("spells every enum value as the runtime's codec does", func() {
 		protodoc.Files().RangeFiles(func(fd protoreflect.FileDescriptor) bool {
 			check := func(enums protoreflect.EnumDescriptors) {
