@@ -1719,18 +1719,18 @@
           ]
         },
         "external_keys": {
-          "description": "external_keys are namespaced keys for a created placement.",
+          "description": "external_keys are namespaced keys for a created placement; setting an existing placement keeps its keys and ignores these.",
           "items": {
             "$ref": "#/$defs/horizon.v1.ExternalKey"
           },
           "type": "array"
         },
         "horizon": {
-          "description": "horizon is the label to show the subject under; absent means unscheduled.",
+          "description": "horizon is the label to show the subject under; absent means unscheduled. Setting an existing placement replaces its horizon with this one, so leaving it out unschedules the subject.",
           "type": "string"
         },
         "pinned": {
-          "description": "pinned keeps the subject prominent.",
+          "description": "pinned keeps the subject prominent. Setting an existing placement replaces its pin with this one, so leaving it out unpins the subject.",
           "type": "boolean"
         },
         "position": {
@@ -2013,7 +2013,7 @@
           "type": "string"
         },
         "clear_mask": {
-          "description": "clear_mask names the patch fields to clear.",
+          "description": "clear_mask names the patch's optional fields to clear, as paths like update_mask's, which it may not overlap.",
           "items": {
             "type": "string"
           },
@@ -2031,7 +2031,7 @@
           "description": "patch holds the new values. Required."
         },
         "update_mask": {
-          "description": "update_mask names the patch fields to assign.",
+          "description": "update_mask names the patch fields to assign, as paths relative to the patch, such as \"name\" or \"description\"; each takes the patch's value, even an empty one, and a repeated field is replaced whole.",
           "items": {
             "type": "string"
           },
@@ -2049,7 +2049,7 @@
       "description": "UpdateRecordMutation edits a record's content.",
       "properties": {
         "clear_mask": {
-          "description": "clear_mask names the patch fields to clear.",
+          "description": "clear_mask names the patch's optional fields to clear, as paths like update_mask's, which it may not overlap.",
           "items": {
             "type": "string"
           },
@@ -2071,7 +2071,7 @@
           "type": "string"
         },
         "update_mask": {
-          "description": "update_mask names the patch fields to assign.",
+          "description": "update_mask names the patch fields to assign, as paths relative to the patch, such as \"title\" or \"outcome.criteria\"; each takes the patch's value, even an empty one, and a repeated field is replaced whole.",
           "items": {
             "type": "string"
           },
@@ -2089,7 +2089,7 @@
       "description": "UpdateReferenceMutation edits a reference's descriptive fields.",
       "properties": {
         "clear_mask": {
-          "description": "clear_mask names the patch fields to clear.",
+          "description": "clear_mask names the patch's optional fields to clear, as paths like update_mask's, which it may not overlap.",
           "items": {
             "type": "string"
           },
@@ -2111,7 +2111,7 @@
           "type": "string"
         },
         "update_mask": {
-          "description": "update_mask names the patch fields to assign.",
+          "description": "update_mask names the patch fields to assign, as paths relative to the patch, such as \"label\" or \"excerpt\"; each takes the patch's value, even an empty one, and a repeated field is replaced whole.",
           "items": {
             "type": "string"
           },
@@ -2129,7 +2129,7 @@
       "description": "UpdateRelationMutation edits a relation's rationale or provenance.",
       "properties": {
         "clear_mask": {
-          "description": "clear_mask names the patch fields to clear.",
+          "description": "clear_mask names the patch's optional fields to clear, as paths like update_mask's, which it may not overlap.",
           "items": {
             "type": "string"
           },
@@ -2151,7 +2151,7 @@
           "type": "string"
         },
         "update_mask": {
-          "description": "update_mask names the patch fields to assign.",
+          "description": "update_mask names the patch fields to assign, as paths relative to the patch, such as \"rationale\" or \"provenance\"; each takes the patch's value, even an empty one, and a repeated field is replaced whole.",
           "items": {
             "type": "string"
           },

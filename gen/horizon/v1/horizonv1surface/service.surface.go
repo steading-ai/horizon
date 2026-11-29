@@ -46,7 +46,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:        "capabilities",
 		Use:         "capabilities",
 		Short:       "GetCapabilities returns the API and build versions, the instance, the supported resources and mutations, and the request and output bounds.",
-		Long:        "GetCapabilities returns the API and build versions, the instance, the supported resources and mutations, and the request and output bounds.\n\nThe request is the procedure's GetCapabilitiesRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:        "GetCapabilities returns the API and build versions, the instance, the supported resources and mutations, and the request and output bounds.\n\nThe request is the procedure's GetCapabilitiesRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Method:      horizonServiceMethods.ByName("GetCapabilities"),
 		NewRequest:  func() proto.Message { return new(v1.GetCapabilitiesRequest) },
 		NewResponse: func() proto.Message { return new(v1.GetCapabilitiesResponse) },
@@ -55,7 +55,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "get",
 		Use:   "get [URI]",
 		Short: "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.",
-		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"uri"},
 		Flags: []surface.Flag{
 			{Name: "uri", Path: "uri", Kind: surface.FlagString, Usage: "uri is the resource's URI; one naming another instance is refused."},
@@ -70,7 +70,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "area get",
 		Use:   "get [ID]",
 		Short: "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.",
-		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"ref.id"},
 		Flags: []surface.Flag{
 			{Name: "uri", Path: "uri", Kind: surface.FlagString, Usage: "uri is the resource's URI; one naming another instance is refused."},
@@ -88,7 +88,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "record get",
 		Use:   "get [ID]",
 		Short: "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.",
-		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"ref.id"},
 		Flags: []surface.Flag{
 			{Name: "uri", Path: "uri", Kind: surface.FlagString, Usage: "uri is the resource's URI; one naming another instance is refused."},
@@ -106,7 +106,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "reference get",
 		Use:   "get [ID]",
 		Short: "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.",
-		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"ref.id"},
 		Flags: []surface.Flag{
 			{Name: "uri", Path: "uri", Kind: surface.FlagString, Usage: "uri is the resource's URI; one naming another instance is refused."},
@@ -124,7 +124,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "contribution get",
 		Use:   "get [ID]",
 		Short: "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.",
-		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"ref.id"},
 		Flags: []surface.Flag{
 			{Name: "uri", Path: "uri", Kind: surface.FlagString, Usage: "uri is the resource's URI; one naming another instance is refused."},
@@ -142,7 +142,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "decision get",
 		Use:   "get [ID]",
 		Short: "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.",
-		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"ref.id"},
 		Flags: []surface.Flag{
 			{Name: "uri", Path: "uri", Kind: surface.FlagString, Usage: "uri is the resource's URI; one naming another instance is refused."},
@@ -160,7 +160,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "assessment get",
 		Use:   "get [ID]",
 		Short: "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.",
-		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"ref.id"},
 		Flags: []surface.Flag{
 			{Name: "uri", Path: "uri", Kind: surface.FlagString, Usage: "uri is the resource's URI; one naming another instance is refused."},
@@ -178,7 +178,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "relation get",
 		Use:   "get [ID]",
 		Short: "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.",
-		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"ref.id"},
 		Flags: []surface.Flag{
 			{Name: "uri", Path: "uri", Kind: surface.FlagString, Usage: "uri is the resource's URI; one naming another instance is refused."},
@@ -196,7 +196,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "placement get",
 		Use:   "get [ID]",
 		Short: "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.",
-		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"ref.id"},
 		Flags: []surface.Flag{
 			{Name: "uri", Path: "uri", Kind: surface.FlagString, Usage: "uri is the resource's URI; one naming another instance is refused."},
@@ -214,7 +214,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "allocation get",
 		Use:   "get [ID]",
 		Short: "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.",
-		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"ref.id"},
 		Flags: []surface.Flag{
 			{Name: "uri", Path: "uri", Kind: surface.FlagString, Usage: "uri is the resource's URI; one naming another instance is refused."},
@@ -232,7 +232,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "changeset get",
 		Use:   "get [ID]",
 		Short: "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.",
-		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThe request is the procedure's GetResourceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"ref.id"},
 		Flags: []surface.Flag{
 			{Name: "uri", Path: "uri", Kind: surface.FlagString, Usage: "uri is the resource's URI; one naming another instance is refused."},
@@ -250,7 +250,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "lookup",
 		Use:   "lookup [TYPE] [NAMESPACE] [KEY]",
 		Short: "LookupExternalKey returns the resource holding an exact namespaced external key, and an allocation's commitment.",
-		Long:  "LookupExternalKey returns the resource holding an exact namespaced external key, and an allocation's commitment.\n\nThe request is the procedure's LookupExternalKeyRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "LookupExternalKey returns the resource holding an exact namespaced external key, and an allocation's commitment.\n\nThe request is the procedure's LookupExternalKeyRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"type", "namespace", "key"},
 		Flags: []surface.Flag{
 			{Name: "type", Path: "type", Kind: surface.FlagString, Usage: "type is the resource type the key belongs to. (allocation, area, assessment, changeset, contribution, decision, placement, record, reference, relation)"},
@@ -265,7 +265,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "area list",
 		Use:   "list",
 		Short: "ListAreas pages through areas in server-assigned sibling order.",
-		Long:  "ListAreas pages through areas in server-assigned sibling order.\n\nThe request is the procedure's ListAreasRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "ListAreas pages through areas in server-assigned sibling order.\n\nThe request is the procedure's ListAreasRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "parent-id", Path: "parent_id", Kind: surface.FlagString, Usage: "parent_id lists this area's children."},
 			{Name: "roots", Path: "roots", Kind: surface.FlagBool, Usage: "roots lists root areas."},
@@ -281,7 +281,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "record list",
 		Use:   "list",
 		Short: "ListRecords pages through records by scope, kind, state, tags, archive status, and update time.",
-		Long:  "ListRecords pages through records by scope, kind, state, tags, archive status, and update time.\n\nThe request is the procedure's ListRecordsRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "ListRecords pages through records by scope, kind, state, tags, archive status, and update time.\n\nThe request is the procedure's ListRecordsRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "area", Path: "scope.area.area_id", Kind: surface.FlagString, Usage: "area_id is the area."},
 			{Name: "descendants", Path: "scope.area.include_descendants", Kind: surface.FlagBool, Usage: "include_descendants also selects records in the area's descendants, each once."},
@@ -303,7 +303,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "reference list",
 		Use:   "list",
 		Short: "ListReferences pages through stored references, including ones whose targets are unavailable.",
-		Long:  "ListReferences pages through stored references, including ones whose targets are unavailable.\n\nThe request is the procedure's ListReferencesRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "ListReferences pages through stored references, including ones whose targets are unavailable.\n\nThe request is the procedure's ListReferencesRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "uri", Path: "uri", Kind: surface.FlagString, Usage: "uri keeps references with exactly this URI."},
 			{Name: "uri-prefix", Path: "uri_prefix", Kind: surface.FlagString, Usage: "uri_prefix keeps references whose URI starts with this."},
@@ -321,7 +321,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "relation list",
 		Use:   "list",
 		Short: "ListRelations lists the relations at an endpoint and, on request, its structural links.",
-		Long:  "ListRelations lists the relations at an endpoint and, on request, its structural links.\n\nThe request is the procedure's ListRelationsRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "ListRelations lists the relations at an endpoint and, on request, its structural links.\n\nThe request is the procedure's ListRelationsRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "id", Path: "endpoint.id", Kind: surface.FlagString, Usage: "id is the resource's ULID or, inside a ChangeSet, a declared alias."},
 			{Name: "type", Path: "endpoint.type", Kind: surface.FlagString, Usage: "type is the resource's type. (allocation, area, assessment, changeset, contribution, decision, placement, record, reference, relation)"},
@@ -340,7 +340,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "contribution list",
 		Use:   "list",
 		Short: "ListContributions pages through contributions by record, kind, tags, and source time, across a scope.",
-		Long:  "ListContributions pages through contributions by record, kind, tags, and source time, across a scope.\n\nThe request is the procedure's ListContributionsRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "ListContributions pages through contributions by record, kind, tags, and source time, across a scope.\n\nThe request is the procedure's ListContributionsRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "area", Path: "scope.area.area_id", Kind: surface.FlagString, Usage: "area_id is the area."},
 			{Name: "descendants", Path: "scope.area.include_descendants", Kind: surface.FlagBool, Usage: "include_descendants also selects records in the area's descendants, each once."},
@@ -361,7 +361,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "decision list",
 		Use:   "list",
 		Short: "ListDecisions pages through decisions by affected record and scope.",
-		Long:  "ListDecisions pages through decisions by affected record and scope.\n\nThe request is the procedure's ListDecisionsRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "ListDecisions pages through decisions by affected record and scope.\n\nThe request is the procedure's ListDecisionsRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "area", Path: "scope.area.area_id", Kind: surface.FlagString, Usage: "area_id is the area."},
 			{Name: "descendants", Path: "scope.area.include_descendants", Kind: surface.FlagBool, Usage: "include_descendants also selects records in the area's descendants, each once."},
@@ -381,7 +381,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "assessment list",
 		Use:   "list [OUTCOME-ID]",
 		Short: "ListAssessments pages through an outcome's assessments by as-of time.",
-		Long:  "ListAssessments pages through an outcome's assessments by as-of time.\n\nThe request is the procedure's ListAssessmentsRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "ListAssessments pages through an outcome's assessments by as-of time.\n\nThe request is the procedure's ListAssessmentsRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"outcome_id"},
 		Flags: []surface.Flag{
 			{Name: "outcome-id", Path: "outcome_id", Kind: surface.FlagString, Usage: "outcome_id is the outcome whose assessments to list."},
@@ -397,7 +397,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "search",
 		Use:   "search [QUERY]",
 		Short: "Search runs a lexical full-text query with typed filters and a scope, returning bounded excerpts.",
-		Long:  "Search runs a lexical full-text query with typed filters and a scope, returning bounded excerpts. Rank is relevance, never priority.\n\nThe request is the procedure's SearchRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "Search runs a lexical full-text query with typed filters and a scope, returning bounded excerpts. Rank is relevance, never priority.\n\nThe request is the procedure's SearchRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"query"},
 		Flags: []surface.Flag{
 			{Name: "area", Path: "scope.area.area_id", Kind: surface.FlagString, Usage: "area_id is the area."},
@@ -420,7 +420,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "traverse",
 		Use:   "traverse",
 		Short: "Traverse walks the graph breadth-first from start resources within depth, node, and link limits, and reports truncation.",
-		Long:  "Traverse walks the graph breadth-first from start resources within depth, node, and link limits, and reports truncation.\n\nThe request is the procedure's TraverseRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "Traverse walks the graph breadth-first from start resources within depth, node, and link limits, and reports truncation.\n\nThe request is the procedure's TraverseRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "direction", Path: "direction", Kind: surface.FlagString, Usage: "direction is which way along links to walk. (both, incoming, outgoing)"},
 			{Name: "relation-kinds", Path: "relation_kinds", Kind: surface.FlagStrings, Usage: "relation_kinds are the semantic relations to follow; all when both kinds lists are empty. (advances, challenges, informs, inspires, precedes, relates_to, supersedes, supports)"},
@@ -439,7 +439,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "context",
 		Use:   "context",
 		Short: "GetContext assembles stored facts and interpretations for a scope or focus from one snapshot, within content budgets, without inference.",
-		Long:  "GetContext assembles stored facts and interpretations for a scope or focus from one snapshot, within content budgets, without inference.\n\nThe request is the procedure's GetContextRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "GetContext assembles stored facts and interpretations for a scope or focus from one snapshot, within content budgets, without inference.\n\nThe request is the procedure's GetContextRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "area", Path: "scope.area.area_id", Kind: surface.FlagString, Usage: "area_id is the area."},
 			{Name: "descendants", Path: "scope.area.include_descendants", Kind: surface.FlagBool, Usage: "include_descendants also selects records in the area's descendants, each once."},
@@ -456,7 +456,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "roadmap show",
 		Use:   "show",
 		Short: "GetRoadmap projects a scope's outcomes and strategies with their effective placements: exact scope, then global fallback, then unscheduled.",
-		Long:  "GetRoadmap projects a scope's outcomes and strategies with their effective placements: exact scope, then global fallback, then unscheduled.\n\nThe request is the procedure's GetRoadmapRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "GetRoadmap projects a scope's outcomes and strategies with their effective placements: exact scope, then global fallback, then unscheduled.\n\nThe request is the procedure's GetRoadmapRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "area", Path: "scope.area.area_id", Kind: surface.FlagString, Usage: "area_id is the area."},
 			{Name: "descendants", Path: "scope.area.include_descendants", Kind: surface.FlagBool, Usage: "include_descendants also selects records in the area's descendants, each once."},
@@ -475,7 +475,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "portfolio show",
 		Use:   "show",
 		Short: "GetPortfolio projects distinct commitments in a scope and their declared allocations, totalled by resource, unit, intent, state, and effective period.",
-		Long:  "GetPortfolio projects distinct commitments in a scope and their declared allocations, totalled by resource, unit, intent, state, and effective period.\n\nThe request is the procedure's GetPortfolioRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "GetPortfolio projects distinct commitments in a scope and their declared allocations, totalled by resource, unit, intent, state, and effective period.\n\nThe request is the procedure's GetPortfolioRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "area", Path: "scope.area.area_id", Kind: surface.FlagString, Usage: "area_id is the area."},
 			{Name: "descendants", Path: "scope.area.include_descendants", Kind: surface.FlagBool, Usage: "include_descendants also selects records in the area's descendants, each once."},
@@ -493,7 +493,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "history",
 		Use:   "history",
 		Short: "GetResourceHistory pages through a resource's revisions with their before and after states and ChangeSet attribution.",
-		Long:  "GetResourceHistory pages through a resource's revisions with their before and after states and ChangeSet attribution.\n\nThe request is the procedure's GetResourceHistoryRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "GetResourceHistory pages through a resource's revisions with their before and after states and ChangeSet attribution.\n\nThe request is the procedure's GetResourceHistoryRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "id", Path: "ref.id", Kind: surface.FlagString, Usage: "id is the resource's ULID or, inside a ChangeSet, a declared alias."},
 			{Name: "type", Path: "ref.type", Kind: surface.FlagString, Usage: "type is the resource's type. (allocation, area, assessment, changeset, contribution, decision, placement, record, reference, relation)"},
@@ -510,7 +510,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "changes get",
 		Use:   "get [ID]",
 		Short: "GetChangeSet returns one committed ChangeSet.",
-		Long:  "GetChangeSet returns one committed ChangeSet.\n\nThe request is the procedure's GetChangeSetRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "GetChangeSet returns one committed ChangeSet.\n\nThe request is the procedure's GetChangeSetRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"id"},
 		Flags: []surface.Flag{
 			{Name: "id", Path: "id", Kind: surface.FlagString, Usage: "id is the ChangeSet's ULID."},
@@ -523,7 +523,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:        "changes head",
 		Use:         "head",
 		Short:       "GetChangeHead returns the current change cursor, or the cursor as it stood at an earlier time.",
-		Long:        "GetChangeHead returns the current change cursor, or the cursor as it stood at an earlier time.\n\nThe request is the procedure's GetChangeHeadRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:        "GetChangeHead returns the current change cursor, or the cursor as it stood at an earlier time.\n\nThe request is the procedure's GetChangeHeadRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Method:      horizonServiceMethods.ByName("GetChangeHead"),
 		NewRequest:  func() proto.Message { return new(v1.GetChangeHeadRequest) },
 		NewResponse: func() proto.Message { return new(v1.GetChangeHeadResponse) },
@@ -532,7 +532,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "changes list",
 		Use:   "list",
 		Short: "ListChanges returns complete committed ChangeSets after a cursor, in commit order.",
-		Long:  "ListChanges returns complete committed ChangeSets after a cursor, in commit order.\n\nThe request is the procedure's ListChangesRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "ListChanges returns complete committed ChangeSets after a cursor, in commit order.\n\nThe request is the procedure's ListChangesRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "after-cursor", Path: "after_cursor", Kind: surface.FlagString, Usage: "after_cursor returns ChangeSets with a greater sequence."},
 			{Name: "page-size", Path: "page_size", Kind: surface.FlagString, Usage: "page_size is the most ChangeSets to return."},
@@ -548,7 +548,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "export",
 		Use:   "export",
 		Short: "ExportSnapshot pages through a coherent logical export of every domain resource and its history at one snapshot.",
-		Long:  "ExportSnapshot pages through a coherent logical export of every domain resource and its history at one snapshot. It excludes secrets and idempotency receipts and is not an operator backup.\n\nThe request is the procedure's ExportSnapshotRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "ExportSnapshot pages through a coherent logical export of every domain resource and its history at one snapshot. It excludes secrets and idempotency receipts and is not an operator backup.\n\nThe request is the procedure's ExportSnapshotRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "page-token", Path: "page_token", Kind: surface.FlagString, Usage: "page_token continues an export; absent to begin one."},
 			{Name: "page-size", Path: "page_size", Kind: surface.FlagString, Usage: "page_size is the most items in a page."},
@@ -561,7 +561,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "area create",
 		Use:   "create",
 		Short: "CreateArea creates an area, appended after its siblings unless a position says otherwise.",
-		Long:  "CreateArea creates an area, appended after its siblings unless a position says otherwise.\n\nThe request is the procedure's CreateAreaRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "CreateArea creates an area, appended after its siblings unless a position says otherwise.\n\nThe request is the procedure's CreateAreaRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
 			{Name: "rationale", Path: "rationale", Kind: surface.FlagString, Usage: "rationale optionally says why, and is recorded on the ChangeSet."},
@@ -579,7 +579,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "area update",
 		Use:   "update [AREA-ID]",
 		Short: "UpdateArea edits an area's name or description under its expected revision.",
-		Long:  "UpdateArea edits an area's name or description under its expected revision.\n\nThe request is the procedure's UpdateAreaRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "UpdateArea edits an area's name or description under its expected revision.\n\nThe request is the procedure's UpdateAreaRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.area_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -596,7 +596,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "area move",
 		Use:   "move [AREA-ID]",
 		Short: "MoveArea reparents an area, or makes it a root.",
-		Long:  "MoveArea reparents an area, or makes it a root. Cycles, invalid anchors, and stranded placements reject the whole move.\n\nThe request is the procedure's MoveAreaRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "MoveArea reparents an area, or makes it a root. Cycles, invalid anchors, and stranded placements reject the whole move.\n\nThe request is the procedure's MoveAreaRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.area_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -615,7 +615,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "area reorder",
 		Use:   "reorder [AREA-ID]",
 		Short: "ReorderArea moves an area before or after a sibling, or to the end.",
-		Long:  "ReorderArea moves an area before or after a sibling, or to the end. The server assigns the rank.\n\nThe request is the procedure's ReorderAreaRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "ReorderArea moves an area before or after a sibling, or to the end. The server assigns the rank.\n\nThe request is the procedure's ReorderAreaRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.area_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -632,7 +632,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "area archive",
 		Use:   "archive [AREA-ID]",
 		Short: "ArchiveArea hides an area from default navigation; its children and records are untouched.",
-		Long:  "ArchiveArea hides an area from default navigation; its children and records are untouched.\n\nThe request is the procedure's ArchiveAreaRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "ArchiveArea hides an area from default navigation; its children and records are untouched.\n\nThe request is the procedure's ArchiveAreaRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.area_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -649,7 +649,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "area restore",
 		Use:   "restore [AREA-ID]",
 		Short: "RestoreArea reverses ArchiveArea.",
-		Long:  "RestoreArea reverses ArchiveArea.\n\nThe request is the procedure's RestoreAreaRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "RestoreArea reverses ArchiveArea.\n\nThe request is the procedure's RestoreAreaRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.area_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -666,7 +666,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "record create",
 		Use:   "create",
 		Short: "CreateRecord creates a record of any kind with only its minimum content, returning every effective default.",
-		Long:  "CreateRecord creates a record of any kind with only its minimum content, returning every effective default. It never activates investment or claims achievement by default.\n\nThe request is the procedure's CreateRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "CreateRecord creates a record of any kind with only its minimum content, returning every effective default. It never activates investment or claims achievement by default.\n\nThe request is the procedure's CreateRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
 			{Name: "rationale", Path: "rationale", Kind: surface.FlagString, Usage: "rationale optionally says why, and is recorded on the ChangeSet."},
@@ -681,7 +681,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "interest create",
 		Use:   "create",
 		Short: "CreateRecord creates a record of any kind with only its minimum content, returning every effective default.",
-		Long:  "CreateRecord creates a record of any kind with only its minimum content, returning every effective default. It never activates investment or claims achievement by default.\n\nThe request is the procedure's CreateRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "CreateRecord creates a record of any kind with only its minimum content, returning every effective default. It never activates investment or claims achievement by default.\n\nThe request is the procedure's CreateRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "area", Path: "mutation.record.area_ids", Kind: surface.FlagStrings, Usage: "area_ids are the areas the record belongs to; possibly none."},
 			{Name: "body", Path: "mutation.record.body", Kind: surface.FlagString, Usage: "body is the current account, in Markdown."},
@@ -704,7 +704,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "inquiry create",
 		Use:   "create",
 		Short: "CreateRecord creates a record of any kind with only its minimum content, returning every effective default.",
-		Long:  "CreateRecord creates a record of any kind with only its minimum content, returning every effective default. It never activates investment or claims achievement by default.\n\nThe request is the procedure's CreateRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "CreateRecord creates a record of any kind with only its minimum content, returning every effective default. It never activates investment or claims achievement by default.\n\nThe request is the procedure's CreateRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "area", Path: "mutation.record.area_ids", Kind: surface.FlagStrings, Usage: "area_ids are the areas the record belongs to; possibly none."},
 			{Name: "body", Path: "mutation.record.body", Kind: surface.FlagString, Usage: "body is the current account, in Markdown."},
@@ -727,7 +727,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "possibility create",
 		Use:   "create",
 		Short: "CreateRecord creates a record of any kind with only its minimum content, returning every effective default.",
-		Long:  "CreateRecord creates a record of any kind with only its minimum content, returning every effective default. It never activates investment or claims achievement by default.\n\nThe request is the procedure's CreateRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "CreateRecord creates a record of any kind with only its minimum content, returning every effective default. It never activates investment or claims achievement by default.\n\nThe request is the procedure's CreateRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "adoption-target", Path: "mutation.record.possibility.adoption_target_ids", Kind: surface.FlagStrings, Usage: "adoption_target_ids are the inquiries, outcomes, or strategies the possibility was adopted as."},
 			{Name: "area", Path: "mutation.record.area_ids", Kind: surface.FlagStrings, Usage: "area_ids are the areas the record belongs to; possibly none."},
@@ -750,7 +750,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "outcome create",
 		Use:   "create",
 		Short: "CreateRecord creates a record of any kind with only its minimum content, returning every effective default.",
-		Long:  "CreateRecord creates a record of any kind with only its minimum content, returning every effective default. It never activates investment or claims achievement by default.\n\nThe request is the procedure's CreateRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "CreateRecord creates a record of any kind with only its minimum content, returning every effective default. It never activates investment or claims achievement by default.\n\nThe request is the procedure's CreateRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "area", Path: "mutation.record.area_ids", Kind: surface.FlagStrings, Usage: "area_ids are the areas the record belongs to; possibly none."},
 			{Name: "body", Path: "mutation.record.body", Kind: surface.FlagString, Usage: "body is the current account, in Markdown."},
@@ -777,7 +777,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "strategy create",
 		Use:   "create",
 		Short: "CreateRecord creates a record of any kind with only its minimum content, returning every effective default.",
-		Long:  "CreateRecord creates a record of any kind with only its minimum content, returning every effective default. It never activates investment or claims achievement by default.\n\nThe request is the procedure's CreateRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "CreateRecord creates a record of any kind with only its minimum content, returning every effective default. It never activates investment or claims achievement by default.\n\nThe request is the procedure's CreateRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "approach", Path: "mutation.record.strategy.approach", Kind: surface.FlagString, Usage: "approach describes the approach."},
 			{Name: "area", Path: "mutation.record.area_ids", Kind: surface.FlagStrings, Usage: "area_ids are the areas the record belongs to; possibly none."},
@@ -801,7 +801,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "commitment create",
 		Use:   "create",
 		Short: "CreateRecord creates a record of any kind with only its minimum content, returning every effective default.",
-		Long:  "CreateRecord creates a record of any kind with only its minimum content, returning every effective default. It never activates investment or claims achievement by default.\n\nThe request is the procedure's CreateRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "CreateRecord creates a record of any kind with only its minimum content, returning every effective default. It never activates investment or claims achievement by default.\n\nThe request is the procedure's CreateRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "area", Path: "mutation.record.area_ids", Kind: surface.FlagStrings, Usage: "area_ids are the areas the record belongs to; possibly none."},
 			{Name: "body", Path: "mutation.record.body", Kind: surface.FlagString, Usage: "body is the current account, in Markdown."},
@@ -826,7 +826,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "record update",
 		Use:   "update [RECORD-ID]",
 		Short: "UpdateRecord edits a record's content through update and clear masks.",
-		Long:  "UpdateRecord edits a record's content through update and clear masks. Fields outside the masks are unchanged.\n\nThe request is the procedure's UpdateRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "UpdateRecord edits a record's content through update and clear masks. Fields outside the masks are unchanged.\n\nThe request is the procedure's UpdateRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.record_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -843,7 +843,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "commitment allocations",
 		Use:   "allocations [RECORD-ID]",
 		Short: "UpdateRecord edits a record's content through update and clear masks.",
-		Long:  "UpdateRecord edits a record's content through update and clear masks. Fields outside the masks are unchanged.\n\nThe request is the procedure's UpdateRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "UpdateRecord edits a record's content through update and clear masks. Fields outside the masks are unchanged.\n\nThe request is the procedure's UpdateRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.record_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -863,7 +863,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "record transition",
 		Use:   "transition [RECORD-ID]",
 		Short: "TransitionRecord moves a record to another permitted state.",
-		Long:  "TransitionRecord moves a record to another permitted state. Nothing cascades. Activating a commitment requires an authority basis and decision-maker.\n\nThe request is the procedure's TransitionRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "TransitionRecord moves a record to another permitted state. Nothing cascades. Activating a commitment requires an authority basis and decision-maker.\n\nThe request is the procedure's TransitionRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.record_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -881,7 +881,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "commitment activate",
 		Use:   "activate [RECORD-ID]",
 		Short: "TransitionRecord moves a record to another permitted state.",
-		Long:  "TransitionRecord moves a record to another permitted state. Nothing cascades. Activating a commitment requires an authority basis and decision-maker.\n\nThe request is the procedure's TransitionRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "TransitionRecord moves a record to another permitted state. Nothing cascades. Activating a commitment requires an authority basis and decision-maker.\n\nThe request is the procedure's TransitionRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.record_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -902,7 +902,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "commitment pause",
 		Use:   "pause [RECORD-ID]",
 		Short: "TransitionRecord moves a record to another permitted state.",
-		Long:  "TransitionRecord moves a record to another permitted state. Nothing cascades. Activating a commitment requires an authority basis and decision-maker.\n\nThe request is the procedure's TransitionRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "TransitionRecord moves a record to another permitted state. Nothing cascades. Activating a commitment requires an authority basis and decision-maker.\n\nThe request is the procedure's TransitionRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.record_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -923,7 +923,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "commitment fulfil",
 		Use:   "fulfil [RECORD-ID]",
 		Short: "TransitionRecord moves a record to another permitted state.",
-		Long:  "TransitionRecord moves a record to another permitted state. Nothing cascades. Activating a commitment requires an authority basis and decision-maker.\n\nThe request is the procedure's TransitionRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "TransitionRecord moves a record to another permitted state. Nothing cascades. Activating a commitment requires an authority basis and decision-maker.\n\nThe request is the procedure's TransitionRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.record_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -944,7 +944,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "commitment withdraw",
 		Use:   "withdraw [RECORD-ID]",
 		Short: "TransitionRecord moves a record to another permitted state.",
-		Long:  "TransitionRecord moves a record to another permitted state. Nothing cascades. Activating a commitment requires an authority basis and decision-maker.\n\nThe request is the procedure's TransitionRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "TransitionRecord moves a record to another permitted state. Nothing cascades. Activating a commitment requires an authority basis and decision-maker.\n\nThe request is the procedure's TransitionRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.record_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -965,7 +965,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "record archive",
 		Use:   "archive [RECORD-ID]",
 		Short: "ArchiveRecord hides a record from default navigation without changing its state.",
-		Long:  "ArchiveRecord hides a record from default navigation without changing its state.\n\nThe request is the procedure's ArchiveRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "ArchiveRecord hides a record from default navigation without changing its state.\n\nThe request is the procedure's ArchiveRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.record_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -982,7 +982,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "record restore",
 		Use:   "restore [RECORD-ID]",
 		Short: "RestoreRecord reverses ArchiveRecord.",
-		Long:  "RestoreRecord reverses ArchiveRecord.\n\nThe request is the procedure's RestoreRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "RestoreRecord reverses ArchiveRecord.\n\nThe request is the procedure's RestoreRecordRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.record_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -999,7 +999,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "record set-areas",
 		Use:   "set-areas [RECORD-ID]",
 		Short: "SetRecordAreas replaces a record's area memberships.",
-		Long:  "SetRecordAreas replaces a record's area memberships. A placement the change would strand rejects it unless the same ChangeSet resolves the placement.\n\nThe request is the procedure's SetRecordAreasRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "SetRecordAreas replaces a record's area memberships. A placement the change would strand rejects it unless the same ChangeSet resolves the placement.\n\nThe request is the procedure's SetRecordAreasRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.record_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -1017,7 +1017,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "record adopt",
 		Use:   "adopt [POSSIBILITY-ID]",
 		Short: "AdoptPossibility links a possibility to the records it becomes and marks it adopted.",
-		Long:  "AdoptPossibility links a possibility to the records it becomes and marks it adopted. It creates no commitment or work.\n\nThe request is the procedure's AdoptPossibilityRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "AdoptPossibility links a possibility to the records it becomes and marks it adopted. It creates no commitment or work.\n\nThe request is the procedure's AdoptPossibilityRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.possibility_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -1036,7 +1036,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "reference create",
 		Use:   "create",
 		Short: "CreateReference records an external source by URI.",
-		Long:  "CreateReference records an external source by URI. Nothing is fetched.\n\nThe request is the procedure's CreateReferenceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "CreateReference records an external source by URI. Nothing is fetched.\n\nThe request is the procedure's CreateReferenceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
 			{Name: "rationale", Path: "rationale", Kind: surface.FlagString, Usage: "rationale optionally says why, and is recorded on the ChangeSet."},
@@ -1051,7 +1051,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "reference update",
 		Use:   "update [REFERENCE-ID]",
 		Short: "UpdateReference edits a reference's descriptive fields; its URI and locator never change.",
-		Long:  "UpdateReference edits a reference's descriptive fields; its URI and locator never change.\n\nThe request is the procedure's UpdateReferenceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "UpdateReference edits a reference's descriptive fields; its URI and locator never change.\n\nThe request is the procedure's UpdateReferenceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.reference_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -1068,7 +1068,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "reference archive",
 		Use:   "archive [REFERENCE-ID]",
 		Short: "ArchiveReference hides a reference from default lists.",
-		Long:  "ArchiveReference hides a reference from default lists.\n\nThe request is the procedure's ArchiveReferenceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "ArchiveReference hides a reference from default lists.\n\nThe request is the procedure's ArchiveReferenceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.reference_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -1085,7 +1085,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "reference restore",
 		Use:   "restore [REFERENCE-ID]",
 		Short: "RestoreReference reverses ArchiveReference.",
-		Long:  "RestoreReference reverses ArchiveReference.\n\nThe request is the procedure's RestoreReferenceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "RestoreReference reverses ArchiveReference.\n\nThe request is the procedure's RestoreReferenceRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.reference_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -1102,7 +1102,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "relation create",
 		Use:   "create",
 		Short: "CreateRelation connects two resources with a typed relation.",
-		Long:  "CreateRelation connects two resources with a typed relation. A duplicate of an active relation is rejected with its identity.\n\nThe request is the procedure's CreateRelationRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "CreateRelation connects two resources with a typed relation. A duplicate of an active relation is rejected with its identity.\n\nThe request is the procedure's CreateRelationRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
 			{Name: "rationale", Path: "rationale", Kind: surface.FlagString, Usage: "rationale optionally says why, and is recorded on the ChangeSet."},
@@ -1117,7 +1117,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "relation update",
 		Use:   "update [RELATION-ID]",
 		Short: "UpdateRelation edits a relation's rationale or provenance; kind and endpoints are immutable.",
-		Long:  "UpdateRelation edits a relation's rationale or provenance; kind and endpoints are immutable.\n\nThe request is the procedure's UpdateRelationRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "UpdateRelation edits a relation's rationale or provenance; kind and endpoints are immutable.\n\nThe request is the procedure's UpdateRelationRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.relation_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -1134,7 +1134,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "relation remove",
 		Use:   "remove [RELATION-ID]",
 		Short: "RemoveRelation retracts a relation, keeping it in history.",
-		Long:  "RemoveRelation retracts a relation, keeping it in history.\n\nThe request is the procedure's RemoveRelationRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "RemoveRelation retracts a relation, keeping it in history.\n\nThe request is the procedure's RemoveRelationRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.relation_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -1152,7 +1152,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "contribution add",
 		Use:   "add [RECORD-ID]",
 		Short: "AddContribution appends a finding, observation, question, reflection, or synthesis to a record without conflicting with edits of its body.",
-		Long:  "AddContribution appends a finding, observation, question, reflection, or synthesis to a record without conflicting with edits of its body.\n\nThe request is the procedure's AddContributionRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "AddContribution appends a finding, observation, question, reflection, or synthesis to a record without conflicting with edits of its body.\n\nThe request is the procedure's AddContributionRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.record_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -1170,7 +1170,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "contribution supersede",
 		Use:   "supersede [CONTRIBUTION-ID]",
 		Short: "SupersedeContribution corrects a contribution by appending its replacement; the original stays inspectable.",
-		Long:  "SupersedeContribution corrects a contribution by appending its replacement; the original stays inspectable.\n\nThe request is the procedure's SupersedeContributionRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "SupersedeContribution corrects a contribution by appending its replacement; the original stays inspectable.\n\nThe request is the procedure's SupersedeContributionRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.contribution_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -1188,7 +1188,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "decision record",
 		Use:   "record",
 		Short: "RecordDecision records an attributable choice, its rationale, and its affected records.",
-		Long:  "RecordDecision records an attributable choice, its rationale, and its affected records. No approval is asked for.\n\nThe request is the procedure's RecordDecisionRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "RecordDecision records an attributable choice, its rationale, and its affected records. No approval is asked for.\n\nThe request is the procedure's RecordDecisionRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
 			{Name: "rationale", Path: "rationale", Kind: surface.FlagString, Usage: "rationale optionally says why, and is recorded on the ChangeSet."},
@@ -1203,7 +1203,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "decision supersede",
 		Use:   "supersede [DECISION-ID]",
 		Short: "SupersedeDecision records a decision that replaces an earlier one, which stays inspectable.",
-		Long:  "SupersedeDecision records a decision that replaces an earlier one, which stays inspectable.\n\nThe request is the procedure's SupersedeDecisionRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "SupersedeDecision records a decision that replaces an earlier one, which stays inspectable.\n\nThe request is the procedure's SupersedeDecisionRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.decision_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -1221,7 +1221,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "assessment record",
 		Use:   "record [OUTCOME-ID]",
 		Short: "RecordAssessment records a dated judgment of an outcome revision with its evidence.",
-		Long:  "RecordAssessment records a dated judgment of an outcome revision with its evidence. It changes no state.\n\nThe request is the procedure's RecordAssessmentRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "RecordAssessment records a dated judgment of an outcome revision with its evidence. It changes no state.\n\nThe request is the procedure's RecordAssessmentRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.outcome_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -1238,7 +1238,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "assessment supersede",
 		Use:   "supersede [ASSESSMENT-ID]",
 		Short: "SupersedeAssessment corrects an assessment by appending its replacement; the original stays inspectable.",
-		Long:  "SupersedeAssessment corrects an assessment by appending its replacement; the original stays inspectable.\n\nThe request is the procedure's SupersedeAssessmentRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "SupersedeAssessment corrects an assessment by appending its replacement; the original stays inspectable.\n\nThe request is the procedure's SupersedeAssessmentRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.assessment_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -1256,7 +1256,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "roadmap place",
 		Use:   "place [SUBJECT-ID]",
 		Short: "SetPlanningPlacement creates or edits one subject's placement in one scope, under its revision or create_if_absent.",
-		Long:  "SetPlanningPlacement creates or edits one subject's placement in one scope, under its revision or create_if_absent.\n\nThe request is the procedure's SetPlanningPlacementRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "SetPlanningPlacement creates or edits one subject's placement in one scope, under its revision or create_if_absent.\n\nThe request is the procedure's SetPlanningPlacementRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.subject_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -1277,7 +1277,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "roadmap unplace",
 		Use:   "unplace [PLACEMENT-ID]",
 		Short: "RemovePlanningPlacement removes a placement; in an area, the global placement becomes the fallback again.",
-		Long:  "RemovePlanningPlacement removes a placement; in an area, the global placement becomes the fallback again.\n\nThe request is the procedure's RemovePlanningPlacementRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "RemovePlanningPlacement removes a placement; in an area, the global placement becomes the fallback again.\n\nThe request is the procedure's RemovePlanningPlacementRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Args:  []string{"mutation.placement_id"},
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended action."},
@@ -1294,7 +1294,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "changes apply",
 		Use:   "apply",
 		Short: "ApplyChangeSet applies up to 100 typed mutations atomically: every one commits, or none does and nothing is recorded.",
-		Long:  "ApplyChangeSet applies up to 100 typed mutations atomically: every one commits, or none does and nothing is recorded.\n\nThe request is the procedure's ApplyChangeSetRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "ApplyChangeSet applies up to 100 typed mutations atomically: every one commits, or none does and nothing is recorded.\n\nThe request is the procedure's ApplyChangeSetRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended change."},
 			{Name: "rationale", Path: "rationale", Kind: surface.FlagString, Usage: "rationale optionally says why the change is made."},
@@ -1308,7 +1308,7 @@ var HorizonServiceCommands = []surface.Command{
 		Path:  "changes validate",
 		Use:   "validate",
 		Short: "ValidateChangeSet checks a proposed ChangeSet without writing anything or reserving state.",
-		Long:  "ValidateChangeSet checks a proposed ChangeSet without writing anything or reserving state.\n\nThe request is the procedure's ValidateChangeSetRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Long:  "ValidateChangeSet checks a proposed ChangeSet without writing anything or reserving state.\n\nThe request is the procedure's ValidateChangeSetRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
 		Flags: []surface.Flag{
 			{Name: "rationale", Path: "rationale", Kind: surface.FlagString, Usage: "rationale optionally says why the change would be made."},
 		},

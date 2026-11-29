@@ -109,6 +109,17 @@ var _ = Describe("AC08 Give a transcript to an external agent", Label(testsuppor
 					"source": map[string]any{"type": "record", "id": digest["id"]}, "target": map[string]any{"type": "record", "id": inquiry["id"]}}}},
 			},
 		}
+		// The same request, without its key, validates first and writes nothing.
+		validation := map[string]any{}
+		for k, v := range request {
+			if k != "idempotency_key" {
+				validation[k] = v
+			}
+		}
+		checked := ok(ctx, agent, "validate_change_set", validation)
+		Expect(checked["valid"]).To(BeTrue())
+		_, unmoved := counts(ctx, agent)
+		Expect(unmoved).To(Equal(before))
 		applied := ok(ctx, agent, "apply_change_set", request)
 		after, head := counts(ctx, agent)
 		Expect(after).To(Equal(records), "the conversation adds no record: a reference, a decision, a contribution, and a relation are not records")

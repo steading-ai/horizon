@@ -202,9 +202,10 @@ func buildCommand(m *protogen.Method, c protoreflect.Message, conv conventions, 
 	}
 	doc := unwrap(comment(m.Desc))
 	cmd.short = helpSentence(doc)
-	cmd.long = doc + "\n\nThe request is the procedure's " + string(input.Name()) + " message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file."
+	cmd.long = doc + "\n\nThe request is the procedure's " + string(input.Name()) + " message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described."
 
-	seen := map[string]bool{fileFlag: true, "help": true}
+	// --file, --schema, and --help are every derived command's own.
+	seen := map[string]bool{fileFlag: true, "schema": true, "help": true}
 	add := func(name, path string, f protoreflect.FieldDescriptor) {
 		if seen[name] || cfg.reserved[name] || !settable(f, conv) {
 			return

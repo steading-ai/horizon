@@ -112,7 +112,7 @@
       "description": "UpdateReferenceMutation edits a reference's descriptive fields.",
       "properties": {
         "clear_mask": {
-          "description": "clear_mask names the patch fields to clear.",
+          "description": "clear_mask names the patch's optional fields to clear, as paths like update_mask's, which it may not overlap.",
           "items": {
             "type": "string"
           },
@@ -134,7 +134,7 @@
           "type": "string"
         },
         "update_mask": {
-          "description": "update_mask names the patch fields to assign.",
+          "description": "update_mask names the patch fields to assign, as paths relative to the patch, such as \"label\" or \"excerpt\"; each takes the patch's value, even an empty one, and a repeated field is replaced whole.",
           "items": {
             "type": "string"
           },

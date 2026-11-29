@@ -50,18 +50,18 @@
           ]
         },
         "external_keys": {
-          "description": "external_keys are namespaced keys for a created placement.",
+          "description": "external_keys are namespaced keys for a created placement; setting an existing placement keeps its keys and ignores these.",
           "items": {
             "$ref": "#/$defs/horizon.v1.ExternalKey"
           },
           "type": "array"
         },
         "horizon": {
-          "description": "horizon is the label to show the subject under; absent means unscheduled.",
+          "description": "horizon is the label to show the subject under; absent means unscheduled. Setting an existing placement replaces its horizon with this one, so leaving it out unschedules the subject.",
           "type": "string"
         },
         "pinned": {
-          "description": "pinned keeps the subject prominent.",
+          "description": "pinned keeps the subject prominent. Setting an existing placement replaces its pin with this one, so leaving it out unpins the subject.",
           "type": "boolean"
         },
         "position": {

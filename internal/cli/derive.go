@@ -1,6 +1,8 @@
 package cli
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -91,11 +93,15 @@ func derivedCommand(app *app, c *surface.Command) *cobra.Command {
 		Args:  atMostArgs(len(c.Args)),
 	}
 	cmd.Flags().StringP(fileFlag, "f", "", "the whole request as JSON, or - to read it from stdin")
+	cmd.Flags().Bool(schemaFlag, false, "print the request's JSON Schema, every field described, and exit")
 	for _, f := range c.Flags {
 		f.Define(cmd.Flags())
 	}
 	derivations[cmd] = &derivation{method: c.Method, command: c, flags: c.Flags}
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
+		if show, _ := cmd.Flags().GetBool(schemaFlag); show {
+			return printSchema(cmd, c.Method)
+		}
 		req, minted, err := buildRequest(cmd, c.Method.Input(), c, args, c.Flags)
 		if err != nil {
 			return usageError{err}
@@ -111,6 +117,28 @@ func derivedCommand(app *app, c *surface.Command) *cobra.Command {
 		return app.print(cmd, res)
 	}
 	return cmd
+}
+
+// schemaFlag asks a command for its request's shape instead of calling it.
+const schemaFlag = "schema"
+
+// printSchema writes the JSON Schema of method's request: the MCP tool's
+// input schema, generated from the same message, so a --file request can
+// be written without guessing its fields or mask paths.
+func printSchema(cmd *cobra.Command, method protoreflect.MethodDescriptor) error {
+	for _, t := range horizonv1surface.HorizonServiceTools {
+		if t.Method.FullName() != method.FullName() {
+			continue
+		}
+		var out bytes.Buffer
+		if err := json.Indent(&out, t.Schema, "", "  "); err != nil {
+			return err
+		}
+		out.WriteByte('\n')
+		_, err := cmd.OutOrStdout().Write(out.Bytes())
+		return err
+	}
+	return fmt.Errorf("%s has no published schema", method.FullName())
 }
 
 // buildRequest assembles the request of input from --file, the

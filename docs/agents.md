@@ -18,7 +18,7 @@ Start bounded, and widen only when you need to.
 - **Traversal** walks relations from a starting point, to a depth and node budget you set. When it stops short it says so and how to continue; a neighbourhood it cut is never the whole neighbourhood.
 - **Lookups** find a resource by its URI or by a namespaced external key, exactly.
 
-Reads of resources, lists, search, traversal, and context state the snapshot they were taken at. Paged reads keep that snapshot, so a list you page through does not shift under another client's writes.
+Reads of resources, lists, search, traversal, and context state the snapshot they were taken at. Paged reads keep that snapshot, so a list you page through does not shift under another client's writes. A change cursor only increases, but it can skip numbers, since a refused or replayed write can use one up; read it, never compute it.
 
 ## Authoring safely
 
@@ -26,8 +26,8 @@ Every write carries an idempotency key, and every change to something that exist
 
 - **Revisions.** An update names the revision it was based on. If someone changed the resource since, the write fails as a revision conflict carrying the current revision. Read the current version, decide whether your change still applies, and write again against it; never retry blindly with a newer revision number.
 - **Idempotency keys.** Choose one per intended change and keep it through retries. If an answer is lost, repeat the same request with the same key: you get the original result, and nothing is written twice. The same key with a different request is refused. A tool that mints a key for you returns it; reuse that one to retry. A new key is a new change, even with identical content: keys make a request safe to retry, not two similar statements into one.
-- **ChangeSets.** Several changes that only make sense together, such as a revised objective, the decision behind it, and a commitment retargeted to the new strategy, belong in one ChangeSet: all of it applies, or none of it. Within it, a resource you create can be named by an alias that later changes refer to. Validate a ChangeSet first when you want the service's verdict without writing anything.
-- **What stays put.** No change cascades. Fulfilling a commitment does not achieve its outcome, superseding a strategy does not abandon its goal, an assessment does not change an outcome's state, and moving an area changes no record's state, priority, or placement. Each change says what it leaves alone; make the other changes yourself, deliberately, if they are wanted.
+- **ChangeSets.** Several changes that only make sense together, such as a revised objective, the decision behind it, and a commitment retargeted to the new strategy, belong in one ChangeSet: all of it applies, or none of it. Within it, a resource you create can be named by an alias that later changes refer to. Validate a ChangeSet first when you want the service's verdict without writing anything; validation takes the same request without its idempotency key, since a read has nothing to retry.
+- **What stays put.** No change cascades. Fulfilling a commitment does not achieve its outcome, superseding a strategy does not abandon its goal, an assessment does not change an outcome's state, selecting a strategy does not move its roadmap placements, and moving an area changes no record's state, priority, or placement. Each change says what it leaves alone; make the other changes yourself, deliberately, if they are wanted.
 - **Commitments.** A commitment starts proposed. Activating it needs an attributable basis: a recorded decision, or an existing delegation, with an explanation. Nothing activates a commitment unless you ask for activation explicitly, and you should ask only when the person's decision or delegation supports it.
 
 ## Attributing
@@ -38,17 +38,17 @@ horizon keeps three things apart, and so should you:
 - **The attributed actor** is who a statement or decision belongs to: the person who said it, or who decided. Record it in the provenance, or as a decision's maker. Attribution is a claim you make, never a credential, and it authorizes nothing elsewhere.
 - **The origin** says whether the content is someone's direct statement, your interpretation, or an import. A synthesis you wrote is your interpretation, attributed to you, even when it summarizes a person; it is not their endorsement.
 
-Cite sources. A reference names an external source by URI, with a locator and an excerpt enough to revisit the evidence; the URI need not resolve, and horizon never fetches it. A source time says when the source was dated, apart from when you recorded it.
+Cite sources. A reference names an external source by URI; the URI need not resolve, and horizon never fetches it. A reference's URI and locator are its identity, so one reference stands for a whole conversation or document, and each citation of it carries its own locator for the part it rests on, such as a section or a turn, with an excerpt where that helps someone revisit the evidence. A source time says when the source was dated, apart from when you recorded it. A source with no URI of its own still gets a reference: give it a URI that names it stably and that you control, such as `urn:uuid:` with a fresh UUID, and a label that says what it is; never invent a URL in someone else's domain.
 
-Correct by superseding, not by overwriting history. A contribution or decision that was wrong is superseded by its correction, which keeps the original readable and makes the current understanding the one shown. An outcome's criteria that change meaning get new criterion IDs, so earlier assessments stay evidence about what they assessed.
+Correct by superseding, not by overwriting history. A contribution or decision that was wrong is superseded by its correction, which keeps the original readable and makes the current understanding the one shown. A decision that replaces an earlier choice, such as selecting a different strategy for the same outcome, supersedes the decision it replaces; a choice made beside earlier ones, which leaves them standing, is a new decision. An outcome's criteria that change meaning get new criterion IDs, so earlier assessments stay evidence about what they assessed.
 
 ## Reconciling a conversation
 
 When a person hands you a conversation or a transcript, horizon has no endpoint to upload it to and no parser for it: interpreting it is your work ([API §9](api.md#9-manual-transcript-scenario)).
 
 1. **Read it** outside horizon, and pick out what might matter, without treating every statement as a decision or a commitment. Tentative enthusiasm is not an investment, and a joke is not a plan.
-2. **Look around**: the areas and records it concerns, and bounded context around them. Find what already exists before creating anything.
-3. **Find or create the source**: a reference for the conversation, with locators for its sections. Search by its URI first; a previous pass may have recorded it.
+2. **Look around**: the areas and records it concerns, bounded context around them, and the roadmaps they are placed on. Find what already exists before creating anything.
+3. **Find or create the source**: one reference for the conversation, and a locator on each citation for the section it rests on. Search by its URI first; a previous pass may have recorded it.
 4. **Apply one ChangeSet** for what the conversation supports: findings and observations sourced to it, possibilities preserved as possibilities, an objective revised only when the person revised it, and a decision recorded, attributed to whoever made it, when one was made.
 5. **Read back the result** and report what changed, what remained ambiguous, and what you left alone on purpose.
 
@@ -65,3 +65,5 @@ Each call commits on its own. If you stop halfway, say exactly which side commit
 ## Discovering tools
 
 List the tools through the protocol and read their schemas: each input schema is generated from the request message, with field descriptions from the contract's own comments, short enum names, and required fields marked. Reads are marked read-only and writes are not. No write destroys history: a removal or an archive keeps what was there, readable as of its time. A tool error carries the structured reason, the field it concerns, the current revision where there is one, and a next step. When a tool you expected is missing or renamed, find the procedure it served in the tool list rather than giving up; when nothing fits, the CLI reaches every procedure too.
+
+Through the CLI, the same schemas are a flag away: `horizon <command> --schema` prints the JSON Schema of the command's request, every field described, and `--file` takes that request whole. Masks name patch fields as paths relative to the patch, such as `title` or `outcome.criteria`. Setting an existing roadmap placement replaces its horizon and pin with what the request gives, so give both. Common fields are also flags, and `--help` lists them; `get` takes a resource's URI, while each kind's own `get`, such as `horizon record get`, takes its ID.

@@ -59,7 +59,7 @@ Names may change before the first release if their semantics and client coverage
 | Roadmap | `SetPlanningPlacement`, `RemovePlanningPlacement` | Upsert or remove one exact scope override under a revision/create precondition. |
 | Atomic authoring | `ApplyChangeSet`, `ValidateChangeSet` | One typed mutation vocabulary, with an optional nonwriting validation pass. |
 
-Standalone mutation procedures and `ApplyChangeSet` use the same domain handlers and invariants. They must not diverge in validation, history, or authorization. `ValidateChangeSet` is a read-only convenience for checking a proposed request; it needs no mutation idempotency key, is not required before applying a valid request, and does not reserve state against concurrent changes.
+Standalone mutation procedures and `ApplyChangeSet` use the same domain handlers and invariants. They must not diverge in validation, history, or authorization. `ValidateChangeSet` is a read-only convenience for checking a proposed request; it takes no idempotency key, since a read has nothing to retry safely, so the request it checks is an `ApplyChangeSet` request without its key. It is not required before applying a valid request, and does not reserve state against concurrent changes.
 
 Normal authoring uses archive and retraction rather than destructive record deletion. Administrative disaster recovery is documented separately. No procedure named ingest, summarize, plan, allocate-agent, execute, synchronize-skift, or infer-priority is needed to satisfy first-version scope.
 
@@ -143,7 +143,7 @@ A request that makes no effective change returns `changed: false`, the existing 
 
 ## 5. History and synchronization
 
-Each committed ChangeSet has an ordered durable cursor. `ListChanges(after_cursor)` returns complete committed ChangeSets in order, pagination, and a next cursor; with `newest_first` it returns them in reverse, continuing through `before_cursor`, and a scope or contribution tags narrow it to an area's or a thread of thinking's change view. A transaction that begins earlier but commits later must not be skipped because it obtained a database sequence value earlier. The implementation and tests must explicitly establish committed ordering rather than equating an allocated sequence with commit order.
+Each committed ChangeSet has an ordered durable cursor. Cursors increase with commit order but are not contiguous: a write draws its cursor before it knows whether it will commit, so a refused, replayed, or unchanged request can leave a gap. A client reads a cursor and never computes one. `ListChanges(after_cursor)` returns complete committed ChangeSets in order, pagination, and a next cursor; with `newest_first` it returns them in reverse, continuing through `before_cursor`, and a scope or contribution tags narrow it to an area's or a thread of thinking's change view. A transaction that begins earlier but commits later must not be skipped because it obtained a database sequence value earlier. The implementation and tests must explicitly establish committed ordering rather than equating an allocated sequence with commit order.
 
 `GetResourceHistory` shows what changed, who wrote it, whom it was attributed to, the source basis, and before/after content. Semantic Decisions are separate from this mechanical history. Correcting a historical contribution or assessment retains the original record and supersession link.
 

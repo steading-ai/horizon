@@ -314,9 +314,12 @@ type UpdateAreaMutation struct {
 	ExpectedRevision int64 `protobuf:"varint,2,opt,name=expected_revision,json=expectedRevision,proto3" json:"expected_revision,omitempty"`
 	// patch holds the new values. Required.
 	Patch *AreaPatch `protobuf:"bytes,3,opt,name=patch,proto3" json:"patch,omitempty"`
-	// update_mask names the patch fields to assign.
+	// update_mask names the patch fields to assign, as paths relative to the
+	// patch, such as "name" or "description"; each takes the patch's
+	// value, even an empty one, and a repeated field is replaced whole.
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,4,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
-	// clear_mask names the patch fields to clear.
+	// clear_mask names the patch's optional fields to clear, as paths like
+	// update_mask's, which it may not overlap.
 	ClearMask     *fieldmaskpb.FieldMask `protobuf:"bytes,5,opt,name=clear_mask,json=clearMask,proto3" json:"clear_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1303,9 +1306,12 @@ type UpdateRecordMutation struct {
 	ExpectedRevision int64 `protobuf:"varint,2,opt,name=expected_revision,json=expectedRevision,proto3" json:"expected_revision,omitempty"`
 	// patch holds the new values. Required.
 	Patch *RecordPatch `protobuf:"bytes,3,opt,name=patch,proto3" json:"patch,omitempty"`
-	// update_mask names the patch fields to assign.
+	// update_mask names the patch fields to assign, as paths relative to the
+	// patch, such as "title" or "outcome.criteria"; each takes the patch's
+	// value, even an empty one, and a repeated field is replaced whole.
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,4,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
-	// clear_mask names the patch fields to clear.
+	// clear_mask names the patch's optional fields to clear, as paths like
+	// update_mask's, which it may not overlap.
 	ClearMask     *fieldmaskpb.FieldMask `protobuf:"bytes,5,opt,name=clear_mask,json=clearMask,proto3" json:"clear_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1890,9 +1896,12 @@ type UpdateReferenceMutation struct {
 	ExpectedRevision int64 `protobuf:"varint,2,opt,name=expected_revision,json=expectedRevision,proto3" json:"expected_revision,omitempty"`
 	// patch holds the new values. Required.
 	Patch *ReferencePatch `protobuf:"bytes,3,opt,name=patch,proto3" json:"patch,omitempty"`
-	// update_mask names the patch fields to assign.
+	// update_mask names the patch fields to assign, as paths relative to the
+	// patch, such as "label" or "excerpt"; each takes the patch's
+	// value, even an empty one, and a repeated field is replaced whole.
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,4,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
-	// clear_mask names the patch fields to clear.
+	// clear_mask names the patch's optional fields to clear, as paths like
+	// update_mask's, which it may not overlap.
 	ClearMask     *fieldmaskpb.FieldMask `protobuf:"bytes,5,opt,name=clear_mask,json=clearMask,proto3" json:"clear_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2200,9 +2209,12 @@ type UpdateRelationMutation struct {
 	ExpectedRevision int64 `protobuf:"varint,2,opt,name=expected_revision,json=expectedRevision,proto3" json:"expected_revision,omitempty"`
 	// patch holds the new values. Required.
 	Patch *RelationPatch `protobuf:"bytes,3,opt,name=patch,proto3" json:"patch,omitempty"`
-	// update_mask names the patch fields to assign.
+	// update_mask names the patch fields to assign, as paths relative to the
+	// patch, such as "rationale" or "provenance"; each takes the patch's
+	// value, even an empty one, and a repeated field is replaced whole.
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,4,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
-	// clear_mask names the patch fields to clear.
+	// clear_mask names the patch's optional fields to clear, as paths like
+	// update_mask's, which it may not overlap.
 	ClearMask     *fieldmaskpb.FieldMask `protobuf:"bytes,5,opt,name=clear_mask,json=clearMask,proto3" json:"clear_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -3057,16 +3069,19 @@ type SetPlanningPlacementMutation struct {
 	//	*SetPlanningPlacementMutation_CreateIfAbsent
 	Precondition isSetPlanningPlacementMutation_Precondition `protobuf_oneof:"precondition"`
 	// horizon is the label to show the subject under; absent means
-	// unscheduled.
+	// unscheduled. Setting an existing placement replaces its horizon with
+	// this one, so leaving it out unschedules the subject.
 	Horizon *string `protobuf:"bytes,6,opt,name=horizon,proto3,oneof" json:"horizon,omitempty"`
-	// pinned keeps the subject prominent.
+	// pinned keeps the subject prominent. Setting an existing placement
+	// replaces its pin with this one, so leaving it out unpins the subject.
 	Pinned bool `protobuf:"varint,7,opt,name=pinned,proto3" json:"pinned,omitempty"`
 	// position is where the subject goes among the scope's placements; its
 	// before_id or after_id is another current placement's ID in the same
 	// scope. Absent, a new placement goes at the end and an existing one
 	// keeps its place.
 	Position *SiblingPosition `protobuf:"bytes,8,opt,name=position,proto3" json:"position,omitempty"`
-	// external_keys are namespaced keys for a created placement.
+	// external_keys are namespaced keys for a created placement; setting an
+	// existing placement keeps its keys and ignores these.
 	ExternalKeys  []*ExternalKey `protobuf:"bytes,9,rep,name=external_keys,json=externalKeys,proto3" json:"external_keys,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

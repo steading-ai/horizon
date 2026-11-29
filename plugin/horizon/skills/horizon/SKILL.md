@@ -12,7 +12,7 @@ horizon keeps a person's exploration and direction: interests, inquiries, possib
 
 ## Tools are found, not named
 
-horizon's MCP tools are generated from its contract, one per procedure, and their names may change between versions. This skill names none. Find the tool for a step in the tool list by what its description says it does, and read its schema before calling it: inputs are the request message, with the contract's own field descriptions and short enum names. The CLI reaches every procedure too, with stable commands; `horizon --help` and `-o json` are there when a tool is missing.
+horizon's MCP tools are generated from its contract, one per procedure, and their names may change between versions. This skill names none. Find the tool for a step in the tool list by what its description says it does, and read its schema before calling it: inputs are the request message, with the contract's own field descriptions and short enum names. The CLI reaches every procedure too, with stable commands: `horizon <command> --schema` prints a request's JSON Schema, `--file` takes the request whole, and `-o json` returns the response as JSON.
 
 ## Orient within bounds
 
@@ -28,7 +28,7 @@ Find what exists before you create anything.
 - **One idempotency key per intended change**, kept through retries. A lost answer is retried with the same key and returns the original result. If a tool minted the key, retry with the one it returned. A new key is a new change, even for identical content.
 - **The revision you read** goes with every change to something that exists. A revision conflict carries the current revision: reread, decide whether your change still applies, then write against the current version. Never just bump the number.
 - **One ChangeSet for changes that belong together**, such as a revised objective, the decision behind it, and the commitment that follows the new strategy. All of it applies or none does; aliases name what it creates. Validate one first when you want the verdict without writing.
-- **Nothing cascades.** Fulfilling a commitment achieves no outcome; superseding a strategy abandons no goal; an assessment changes no state; moving an area changes no record. Make each wanted change yourself.
+- **Nothing cascades.** Fulfilling a commitment achieves no outcome; superseding a strategy abandons no goal; an assessment changes no state; selecting a strategy moves none of its roadmap placements; moving an area changes no record. Make each wanted change yourself, and look at the roadmaps when direction changes.
 - **Commitments start proposed.** Activate one only when asked, with an attributable basis: a recorded decision or an existing delegation, and an explanation.
 - A refusal names its reason, the field, and a next step. Follow it; do not ask the person for approvals the service does not require.
 
@@ -37,8 +37,8 @@ Find what exists before you create anything.
 - **The writer** is you, as the service authenticated you. You cannot set it.
 - **The attributed actor** is who said or decided it: put it in provenance, or as a decision's maker. It is a claim, never a credential.
 - **The origin** says whether content is a direct statement, your interpretation, or an import. Your synthesis of what a person said is your interpretation.
-- **Cite sources** with references: a URI that need not resolve, a locator, an excerpt, and a source time when the source is dated.
-- **Correct by superseding.** The original stays readable. Criteria whose meaning changes get new IDs, so old assessments remain evidence about what they assessed.
+- **Cite sources** with references: one per source, by a URI that need not resolve, and a locator on each citation for the part it rests on. A source with no URI gets one you control, such as `urn:uuid:`; never a made-up URL in someone else's domain.
+- **Correct by superseding.** The original stays readable. A decision that replaces an earlier choice supersedes it; one made beside it is new. Criteria whose meaning changes get new IDs, so old assessments remain evidence about what they assessed.
 
 ## Reconcile a conversation
 

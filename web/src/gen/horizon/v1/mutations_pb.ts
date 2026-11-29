@@ -206,14 +206,17 @@ export type UpdateAreaMutation = Message<"horizon.v1.UpdateAreaMutation"> & {
   patch?: AreaPatch | undefined;
 
   /**
-   * update_mask names the patch fields to assign.
+   * update_mask names the patch fields to assign, as paths relative to the
+   * patch, such as "name" or "description"; each takes the patch's
+   * value, even an empty one, and a repeated field is replaced whole.
    *
    * @generated from field: google.protobuf.FieldMask update_mask = 4;
    */
   updateMask?: FieldMask | undefined;
 
   /**
-   * clear_mask names the patch fields to clear.
+   * clear_mask names the patch's optional fields to clear, as paths like
+   * update_mask's, which it may not overlap.
    *
    * @generated from field: google.protobuf.FieldMask clear_mask = 5;
    */
@@ -756,14 +759,17 @@ export type UpdateRecordMutation = Message<"horizon.v1.UpdateRecordMutation"> & 
   patch?: RecordPatch | undefined;
 
   /**
-   * update_mask names the patch fields to assign.
+   * update_mask names the patch fields to assign, as paths relative to the
+   * patch, such as "title" or "outcome.criteria"; each takes the patch's
+   * value, even an empty one, and a repeated field is replaced whole.
    *
    * @generated from field: google.protobuf.FieldMask update_mask = 4;
    */
   updateMask?: FieldMask | undefined;
 
   /**
-   * clear_mask names the patch fields to clear.
+   * clear_mask names the patch's optional fields to clear, as paths like
+   * update_mask's, which it may not overlap.
    *
    * @generated from field: google.protobuf.FieldMask clear_mask = 5;
    */
@@ -1099,14 +1105,17 @@ export type UpdateReferenceMutation = Message<"horizon.v1.UpdateReferenceMutatio
   patch?: ReferencePatch | undefined;
 
   /**
-   * update_mask names the patch fields to assign.
+   * update_mask names the patch fields to assign, as paths relative to the
+   * patch, such as "label" or "excerpt"; each takes the patch's
+   * value, even an empty one, and a repeated field is replaced whole.
    *
    * @generated from field: google.protobuf.FieldMask update_mask = 4;
    */
   updateMask?: FieldMask | undefined;
 
   /**
-   * clear_mask names the patch fields to clear.
+   * clear_mask names the patch's optional fields to clear, as paths like
+   * update_mask's, which it may not overlap.
    *
    * @generated from field: google.protobuf.FieldMask clear_mask = 5;
    */
@@ -1268,14 +1277,17 @@ export type UpdateRelationMutation = Message<"horizon.v1.UpdateRelationMutation"
   patch?: RelationPatch | undefined;
 
   /**
-   * update_mask names the patch fields to assign.
+   * update_mask names the patch fields to assign, as paths relative to the
+   * patch, such as "rationale" or "provenance"; each takes the patch's
+   * value, even an empty one, and a repeated field is replaced whole.
    *
    * @generated from field: google.protobuf.FieldMask update_mask = 4;
    */
   updateMask?: FieldMask | undefined;
 
   /**
-   * clear_mask names the patch fields to clear.
+   * clear_mask names the patch's optional fields to clear, as paths like
+   * update_mask's, which it may not overlap.
    *
    * @generated from field: google.protobuf.FieldMask clear_mask = 5;
    */
@@ -1796,14 +1808,16 @@ export type SetPlanningPlacementMutation = Message<"horizon.v1.SetPlanningPlacem
 
   /**
    * horizon is the label to show the subject under; absent means
-   * unscheduled.
+   * unscheduled. Setting an existing placement replaces its horizon with
+   * this one, so leaving it out unschedules the subject.
    *
    * @generated from field: optional string horizon = 6;
    */
   horizon?: string | undefined;
 
   /**
-   * pinned keeps the subject prominent.
+   * pinned keeps the subject prominent. Setting an existing placement
+   * replaces its pin with this one, so leaving it out unpins the subject.
    *
    * @generated from field: bool pinned = 7;
    */
@@ -1820,7 +1834,8 @@ export type SetPlanningPlacementMutation = Message<"horizon.v1.SetPlanningPlacem
   position?: SiblingPosition | undefined;
 
   /**
-   * external_keys are namespaced keys for a created placement.
+   * external_keys are namespaced keys for a created placement; setting an
+   * existing placement keeps its keys and ignores these.
    *
    * @generated from field: repeated horizon.v1.ExternalKey external_keys = 9;
    */

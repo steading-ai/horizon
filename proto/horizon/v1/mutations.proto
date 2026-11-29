@@ -86,9 +86,12 @@ message UpdateAreaMutation {
   int64 expected_revision = 2;
   // patch holds the new values. Required.
   AreaPatch patch = 3 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
-  // update_mask names the patch fields to assign.
+  // update_mask names the patch fields to assign, as paths relative to the
+  // patch, such as "name" or "description"; each takes the patch's
+  // value, even an empty one, and a repeated field is replaced whole.
   google.protobuf.FieldMask update_mask = 4;
-  // clear_mask names the patch fields to clear.
+  // clear_mask names the patch's optional fields to clear, as paths like
+  // update_mask's, which it may not overlap.
   google.protobuf.FieldMask clear_mask = 5;
 }
 
@@ -261,9 +264,12 @@ message UpdateRecordMutation {
   int64 expected_revision = 2;
   // patch holds the new values. Required.
   RecordPatch patch = 3 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
-  // update_mask names the patch fields to assign.
+  // update_mask names the patch fields to assign, as paths relative to the
+  // patch, such as "title" or "outcome.criteria"; each takes the patch's
+  // value, even an empty one, and a repeated field is replaced whole.
   google.protobuf.FieldMask update_mask = 4;
-  // clear_mask names the patch fields to clear.
+  // clear_mask names the patch's optional fields to clear, as paths like
+  // update_mask's, which it may not overlap.
   google.protobuf.FieldMask clear_mask = 5;
 }
 
@@ -374,9 +380,12 @@ message UpdateReferenceMutation {
   int64 expected_revision = 2;
   // patch holds the new values. Required.
   ReferencePatch patch = 3 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
-  // update_mask names the patch fields to assign.
+  // update_mask names the patch fields to assign, as paths relative to the
+  // patch, such as "label" or "excerpt"; each takes the patch's
+  // value, even an empty one, and a repeated field is replaced whole.
   google.protobuf.FieldMask update_mask = 4;
-  // clear_mask names the patch fields to clear.
+  // clear_mask names the patch's optional fields to clear, as paths like
+  // update_mask's, which it may not overlap.
   google.protobuf.FieldMask clear_mask = 5;
 }
 
@@ -428,9 +437,12 @@ message UpdateRelationMutation {
   int64 expected_revision = 2;
   // patch holds the new values. Required.
   RelationPatch patch = 3 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
-  // update_mask names the patch fields to assign.
+  // update_mask names the patch fields to assign, as paths relative to the
+  // patch, such as "rationale" or "provenance"; each takes the patch's
+  // value, even an empty one, and a repeated field is replaced whole.
   google.protobuf.FieldMask update_mask = 4;
-  // clear_mask names the patch fields to clear.
+  // clear_mask names the patch's optional fields to clear, as paths like
+  // update_mask's, which it may not overlap.
   google.protobuf.FieldMask clear_mask = 5;
 }
 
@@ -595,16 +607,19 @@ message SetPlanningPlacementMutation {
     Unit create_if_absent = 5;
   }
   // horizon is the label to show the subject under; absent means
-  // unscheduled.
+  // unscheduled. Setting an existing placement replaces its horizon with
+  // this one, so leaving it out unschedules the subject.
   optional string horizon = 6;
-  // pinned keeps the subject prominent.
+  // pinned keeps the subject prominent. Setting an existing placement
+  // replaces its pin with this one, so leaving it out unpins the subject.
   bool pinned = 7;
   // position is where the subject goes among the scope's placements; its
   // before_id or after_id is another current placement's ID in the same
   // scope. Absent, a new placement goes at the end and an existing one
   // keeps its place.
   SiblingPosition position = 8;
-  // external_keys are namespaced keys for a created placement.
+  // external_keys are namespaced keys for a created placement; setting an
+  // existing placement keeps its keys and ignores these.
   repeated ExternalKey external_keys = 9;
 }
 
