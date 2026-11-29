@@ -10,8 +10,9 @@ import (
 	"github.com/steading-ai/horizon/internal/server/interceptor"
 )
 
-// Service implements horizon.v1.HorizonService over the domain. A procedure
-// not yet built answers Unimplemented.
+// Service implements horizon.v1.HorizonService over the domain. Embedding
+// the unimplemented handler keeps a procedure added to the contract
+// answering Unimplemented until it is built.
 type Service struct {
 	horizonv1connect.UnimplementedHorizonServiceHandler
 	domain *domain.Service

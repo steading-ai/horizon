@@ -27,6 +27,10 @@ func Migrate(ctx context.Context, databaseURL string) (migrations.Report, error)
 	return migrations.Apply(ctx, databaseURL)
 }
 
+// Trouble names why reaching or reading a database failed, and what to do,
+// without anything of its URL.
+func Trouble(err error) (reason, fix string) { return migrations.Trouble(err) }
+
 // Status reads where the database's schema stands against this build,
 // without changing it.
 func Status(ctx context.Context, databaseURL string) (migrations.Status, error) {

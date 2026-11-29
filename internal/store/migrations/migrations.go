@@ -385,3 +385,24 @@ func joinClose(err error, c closer) error {
 	}
 	return err
 }
+
+// Trouble names why reaching or reading the database failed, and what to
+// do about it, in words that hold nothing of its URL.
+func Trouble(err error) (reason, fix string) {
+	var pg *pgconn.PgError
+	if errors.As(err, &pg) {
+		switch pg.Code {
+		case "28P01", "28000":
+			return "the database refused the credentials", "check the user and password the database URL gives"
+		case "3D000":
+			return "the database does not exist", "create the database, or check the name the database URL gives"
+		case "42501":
+			return "the database user may not read the schema", "grant the user horizon connects as access to the schema"
+		}
+		return "the database answered with error " + pg.Code, "see PostgreSQL's log for the error"
+	}
+	if errors.Is(err, ErrUnreachable) || errors.Is(err, context.DeadlineExceeded) {
+		return "the database does not answer", "start PostgreSQL and check the host and port the database URL gives"
+	}
+	return "the schema could not be read", "run horizon admin migrate, which reports what it finds"
+}

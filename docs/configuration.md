@@ -27,7 +27,7 @@ The config file is JSON, with the keys in the table below. horizon reads the fil
 | `address` | `--address` | `HORIZON_ADDRESS` | empty | Base URL of the service over the tailnet or a loopback listener. Empty means the unix socket. |
 | `socket` | `--socket` | `HORIZON_SOCKET` | `$XDG_RUNTIME_DIR/horizon/horizon.sock`, else `/run/horizon/horizon.sock` | The service's unix socket: where `serve` listens and where a client dials when `address` is empty. |
 | `output` | `-o`, `--output` | `HORIZON_OUTPUT` | text on a terminal, json otherwise | `json` for one JSON object per line, `text` for output laid out for a person. |
-| `database_url` | `--database-url` | `HORIZON_DATABASE_URL` | empty | PostgreSQL connection URL of the instance's database, for `serve` and `admin`. |
+| `database_url` | `--database-url` | `HORIZON_DATABASE_URL` | empty | PostgreSQL connection URL of the instance's database, for `serve`, `admin`, and the schema check of `doctor`. |
 | `http_address` | `--http-address` | `HORIZON_HTTP_ADDRESS` | empty | Loopback `host:port` for the web UI and the browser's API calls. Empty serves no HTTP listener. |
 | `http_trusted` | `--http-trusted` | `HORIZON_HTTP_TRUSTED` | `false` | Act on loopback HTTP requests as the principal mapped to the server's own uid. |
 | `cors_origins` | `--cors-origin`, repeatable | `HORIZON_CORS_ORIGINS`, comma-separated | none | Browser origins the tailnet listener admits besides its own, for a separately hosted UI. Each is exactly `scheme://host[:port]`, lower case. |

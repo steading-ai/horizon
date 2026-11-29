@@ -90,7 +90,7 @@ Exit status is 0 on success, 1 on a failure, and 2 on a usage error.`,
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error { return usageError{err} })
 	config.AddConfigFlag(root.PersistentFlags())
 	config.AddFlags(root.PersistentFlags(), config.Address, config.Socket, config.Output)
-	root.AddCommand(newVersionCommand(), newAdminCommand(), newServeCommand(), newDoctorCommand(a), newMCPCommand(), newDemoCommand())
+	root.AddCommand(newVersionCommand(), newAdminCommand(), newServeCommand(), newDoctorCommand(a), newMCPCommand(), newDemoCommand(), newExportCommand(a))
 	addDerived(root, a)
 	return root
 }

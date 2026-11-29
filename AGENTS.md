@@ -96,6 +96,7 @@ Before you finish a node, `make lint && make test` must pass.
 - **The contract:** [docs/api.md](docs/api.md).
 - **How the pieces fit:** [docs/architecture.md](docs/architecture.md), and [docs/adrs/](docs/adrs/) for why.
 - **What the UI does:** [docs/ux.md](docs/ux.md).
+- **Backup, restore, and export:** [docs/recovery.md](docs/recovery.md), with [docs/export-format.md](docs/export-format.md) for the export's lines.
 - **What done means:** [docs/acceptance.md](docs/acceptance.md) (AC01–AC18), with [docs/demo.md](docs/demo.md) for the fixture.
 - **Why the model looks like this:** [docs/rationale.md](docs/rationale.md).
 - **The suite's standards:** the Steading wiki's [principles](https://github.com/steading-ai/wiki/blob/main/pages/principles.md), [tech stack](https://github.com/steading-ai/wiki/blob/main/pages/tech-stack.md), [hosting](https://github.com/steading-ai/wiki/blob/main/pages/hosting.md), and [releases](https://github.com/steading-ai/wiki/blob/main/pages/releases.md).

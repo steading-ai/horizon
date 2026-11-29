@@ -12,6 +12,7 @@ import (
 	"github.com/spf13/cobra"
 
 	horizonv1 "github.com/steading-ai/horizon/gen/horizon/v1"
+	"github.com/steading-ai/horizon/internal/admin"
 	"github.com/steading-ai/horizon/internal/client"
 	"github.com/steading-ai/horizon/internal/config"
 	"github.com/steading-ai/horizon/internal/server"
@@ -34,14 +35,17 @@ type Check struct {
 }
 
 func newDoctorCommand(a *app) *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "doctor",
 		Short: "Check that horizon is configured and the service is reachable, authenticates this caller, and is ready",
 		Long: `Run each check and print them as a JSON list: the configuration, whether
 the service is reachable, whether it authenticates this caller, the
-database and its schema as the server reports them, and whether this
-binary carries the web UI. Each has a status (ok, warn, fail, or skip), a
-detail, and a fix. Exits 1 when any check fails.`,
+database and its schema as the server reports them, the schema itself when
+--database-url (or HORIZON_DATABASE_URL) is given, and whether this binary
+carries the web UI. The schema check tells a migration this build has
+pending apart from a schema this build cannot serve at all, which the
+service refuses before it answers anything. Each has a status (ok, warn,
+fail, or skip), a detail, and a fix. Exits 1 when any check fails.`,
 		Args: noArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			checks := doctor(cmd)
@@ -56,6 +60,8 @@ detail, and a fix. Exits 1 when any check fails.`,
 			return nil
 		},
 	}
+	config.AddFlags(cmd.Flags(), config.DatabaseURL)
+	return cmd
 }
 
 func doctor(cmd *cobra.Command) []Check {
@@ -88,6 +94,8 @@ func doctor(cmd *cobra.Command) []Check {
 		checks = append(checks, authCheck(ctx, cl))
 		checks = append(checks, databaseCheck(health))
 	}
+
+	checks = append(checks, schemaCheck(cmd.Context(), s.DatabaseURL))
 
 	ui := Check{Name: "web_ui", Status: "ok", Detail: "this binary carries the built web UI"}
 	if !webui.Available() {
@@ -161,4 +169,33 @@ func (a *app) printChecks(cmd *cobra.Command, checks []Check) error {
 		}
 	}
 	return nil
+}
+
+// schemaCheck reads the database's schema directly, which tells a pending
+// migration apart from a schema this build cannot serve. Its details name
+// schema versions only, never the database URL.
+func schemaCheck(ctx context.Context, databaseURL string) Check {
+	if databaseURL == "" {
+		return Check{Name: "schema", Status: "skip", Detail: "no database URL is configured, so the schema is judged only by the service",
+			Fix: "pass --database-url, or set HORIZON_DATABASE_URL, to check the schema directly"}
+	}
+	ctx, cancel := context.WithTimeout(ctx, doctorTimeout)
+	defer cancel()
+	status, err := admin.Status(ctx, databaseURL)
+	if err != nil {
+		reason, fix := admin.Trouble(err)
+		return Check{Name: "schema", Status: "fail", Detail: reason, Fix: fix}
+	}
+	if err := status.Servable(); err != nil {
+		return Check{Name: "schema", Status: "fail", Detail: "incompatible schema: " + err.Error(),
+			Fix: fmt.Sprintf("install a horizon that carries migration %d, or restore a snapshot taken before the upgrade with horizon admin restore", status.Floor)}
+	}
+	switch {
+	case status.Pending():
+		return Check{Name: "schema", Status: "fail", Detail: fmt.Sprintf("migration pending: the schema is at %d and this build's is %d", status.Current, status.Latest),
+			Fix: "run horizon admin migrate"}
+	case status.Ahead():
+		return Check{Name: "schema", Status: "ok", Detail: fmt.Sprintf("the schema is at %d, newer than this build's %d, which can still serve it", status.Current, status.Latest)}
+	}
+	return Check{Name: "schema", Status: "ok", Detail: fmt.Sprintf("the schema is current, at %d", status.Current)}
 }

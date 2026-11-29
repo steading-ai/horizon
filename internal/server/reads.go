@@ -41,3 +41,9 @@ func (s *Service) ListChanges(ctx context.Context, req *horizonv1.ListChangesReq
 	res, err := s.domain.ListChanges(ctx, req)
 	return res, connectError(err)
 }
+
+// ExportSnapshot implements horizonv1connect.HorizonServiceHandler.
+func (s *Service) ExportSnapshot(ctx context.Context, req *horizonv1.ExportSnapshotRequest) (*horizonv1.ExportSnapshotResponse, error) {
+	res, err := s.domain.ExportSnapshot(ctx, req)
+	return res, connectError(err)
+}

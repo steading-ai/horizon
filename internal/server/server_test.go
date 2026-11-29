@@ -25,7 +25,10 @@ import (
 
 	horizonv1 "github.com/steading-ai/horizon/gen/horizon/v1"
 	"github.com/steading-ai/horizon/gen/horizon/v1/horizonv1connect"
+	"github.com/steading-ai/horizon/gen/horizon/v1/horizonv1surface"
 	"github.com/steading-ai/horizon/internal/admin"
+	"github.com/steading-ai/horizon/internal/client"
+	"github.com/steading-ai/horizon/internal/config"
 	"github.com/steading-ai/horizon/internal/domain"
 	"github.com/steading-ai/horizon/internal/server"
 	"github.com/steading-ai/horizon/internal/server/interceptor"
@@ -176,12 +179,23 @@ var _ = Describe("Capabilities over the unix socket", Label(testsupport.DBLabel)
 		Expect(detailOf(err).GetReason()).To(Equal(horizonv1.ErrorReason_ERROR_REASON_UNAUTHENTICATED))
 	})
 
-	It("answers a procedure not yet built as unimplemented, not as missing", func(ctx SpecContext) {
+	It("implements every procedure of the contract", func(ctx SpecContext) {
 		url := pg.DatabaseURL(ctx)
 		bootstrap(ctx, url, "unix", myUID)
 		r := start(ctx, url, options{})
-		_, err := r.socketClient().ExportSnapshot(ctx, &horizonv1.ExportSnapshotRequest{})
-		Expect(connect.CodeOf(err)).To(Equal(connect.CodeUnimplemented))
+		cl, err := client.New(config.Settings{Socket: r.socket}, client.Identity{Kind: horizonv1.ClientKind_CLIENT_KIND_CLI})
+		Expect(err).NotTo(HaveOccurred())
+		called := map[string]bool{}
+		for _, c := range horizonv1surface.HorizonServiceCommands {
+			name := string(c.Method.Name())
+			if called[name] {
+				continue
+			}
+			called[name] = true
+			err := cl.Call(ctx, c.Method, c.NewRequest(), c.NewResponse())
+			Expect(connect.CodeOf(err)).NotTo(Equal(connect.CodeUnimplemented), name)
+		}
+		Expect(called).To(HaveLen(horizonv1.File_horizon_v1_service_proto.Services().Get(0).Methods().Len()))
 	})
 })
 

@@ -95,7 +95,7 @@ The assembly is deterministic and read from one coherent snapshot. Stored synthe
 
 `ExportSnapshot` is a read-only Connect procedure with bounded pages bound to one committed snapshot watermark. The first page establishes an export identity and manifest; continuation tokens retain the same snapshot and format version. Export all domain and supporting resources, area/roadmap order, associations, stable IDs, archived/retracted state, revisions, and ChangeSet history within that snapshot. Preserve recorded attribution and source provenance as historical data. External source bytes are not fetched.
 
-The manifest states the format version, instance identity, snapshot watermark, export time, included resource/history categories, and explicit exclusions. Pages expose continuation and completion information; the final page supplies counts so the client can detect an incomplete export. The format is typed JSON Lines with a manifest and a completion record. It is part of the published contract, not an undocumented dump of internal SQL tables.
+The manifest states the format version, instance identity, snapshot watermark, export time, included resource/history categories, and explicit exclusions. Pages expose continuation and completion information; the final page supplies counts so the client can detect an incomplete export. The format is typed JSON Lines with a manifest and a completion record, documented in [export-format.md](export-format.md). It is part of the published contract, not an undocumented dump of internal SQL tables.
 
 Exclude service/operator secret material, operational credentials, and idempotency receipts from the logical export. These exclusions do not imply automatic classification or redaction of arbitrary authored content. A complete operator snapshot/restore covers the database and recovery metadata needed for operational restoration, as described in the [architecture](architecture.md). The logical export is an inspection/interchange artifact and must not be advertised as a full operational backup or an already implemented import/restore capability. CLI `export` reads pages through Connect and streams them to a file without holding the entire export in memory.
 
@@ -181,7 +181,7 @@ horizon record get RECORD_ID -o json
 horizon record create --file outcome.json -o json
 horizon changes apply --file changeset.json -o json
 horizon history --type record --id RECORD_ID -o json
-horizon export --output horizon-export.jsonl
+horizon export --file horizon-export.jsonl
 horizon mcp --address SERVICE_ADDRESS
 ```
 

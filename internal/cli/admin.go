@@ -3,9 +3,12 @@ package cli
 import (
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"os"
+	"os/signal"
 	"os/user"
 	"strconv"
+	"syscall"
 
 	"github.com/spf13/cobra"
 
@@ -23,7 +26,7 @@ func newAdminCommand() *cobra.Command {
 		Args:  noArgs,
 		RunE:  func(cmd *cobra.Command, _ []string) error { return cmd.Help() },
 	}
-	cmd.AddCommand(newAdminMigrateCommand(), newAdminBootstrapCommand(), newAdminDemoResetCommand())
+	cmd.AddCommand(newAdminMigrateCommand(), newAdminBootstrapCommand(), newAdminDemoResetCommand(), newAdminSnapshotCommand(), newAdminRestoreCommand())
 	return cmd
 }
 
@@ -142,6 +145,94 @@ ends in _demo, and refuses any other, so real data is never at risk.`,
 			return json.NewEncoder(cmd.OutOrStdout()).Encode(report)
 		},
 	}
+	config.AddFlags(cmd.Flags(), config.DatabaseURL)
+	return cmd
+}
+
+func newAdminSnapshotCommand() *cobra.Command {
+	var file string
+	cmd := &cobra.Command{
+		Use:   "snapshot",
+		Short: "Copy every table to a snapshot file, for a restore",
+		Long: `Copy every table of the database to --file in one consistent transaction,
+while the service goes on writing: the records and every revision, the
+ChangeSets, external keys, idempotency receipts, and the instance. The file
+is a zip of each table's rows in COPY format with a manifest naming the
+schema version and the instance; it is written under a temporary name and
+renamed into place only when whole. Print what was copied as JSON.
+
+This is the operator's backup. horizon admin restore brings a database back
+to exactly it. The logical export, horizon export, is not a backup.`,
+		Args: noArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			if file == "" {
+				return usageError{errors.New("--file is required: the snapshot file to write")}
+			}
+			databaseURL, err := requireDatabaseURL(cmd)
+			if err != nil {
+				return err
+			}
+			// An interrupted snapshot removes its partial file.
+			ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
+			defer stop()
+			res, err := admin.TakeSnapshot(ctx, databaseURL, file)
+			if err != nil {
+				return err
+			}
+			return json.NewEncoder(cmd.OutOrStdout()).Encode(res)
+		},
+	}
+	cmd.Flags().StringVarP(&file, "file", "f", "", "the snapshot file to write")
+	config.AddFlags(cmd.Flags(), config.DatabaseURL)
+	return cmd
+}
+
+func newAdminRestoreCommand() *cobra.Command {
+	var (
+		file  string
+		clean bool
+	)
+	cmd := &cobra.Command{
+		Use:   "restore",
+		Short: "Restore a database to exactly a snapshot",
+		Long: `Restore the database to exactly the snapshot --file names: every ID, the
+instance, every revision and ChangeSet, and the idempotency receipts, so a
+retried request replays as it did before. The schema is rebuilt with this
+build's migrations, to exactly the snapshot's version, before the rows are
+copied back in one transaction.
+
+It refuses a damaged snapshot, one whose rows or revision history do not
+add up, a snapshot whose schema this build does not carry (one taken by a
+newer horizon), and a database that already holds anything, unless --clean,
+which drops everything it holds first. Every check the file can answer runs
+before anything is dropped, but a restore that then fails while copying
+leaves the database empty, and what --clean dropped is not brought back:
+take a snapshot of it first if it matters. Stop the service before
+restoring; anything written after the snapshot was taken is not in it.
+Print what was restored as JSON.`,
+		Args: noArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			if file == "" {
+				return usageError{errors.New("--file is required: the snapshot file to restore")}
+			}
+			databaseURL, err := requireDatabaseURL(cmd)
+			if err != nil {
+				return err
+			}
+			log := slog.New(slog.NewTextHandler(cmd.ErrOrStderr(), nil))
+			// An interrupted restore rolls back its copy and drops what it
+			// migrated, as any failed one does.
+			ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
+			defer stop()
+			res, err := admin.Restore(ctx, databaseURL, admin.RestoreParams{Path: file, Clean: clean}, log)
+			if err != nil {
+				return err
+			}
+			return json.NewEncoder(cmd.OutOrStdout()).Encode(res)
+		},
+	}
+	cmd.Flags().StringVarP(&file, "file", "f", "", "the snapshot file to restore")
+	cmd.Flags().BoolVar(&clean, "clean", false, "drop everything the database holds before restoring")
 	config.AddFlags(cmd.Flags(), config.DatabaseURL)
 	return cmd
 }
