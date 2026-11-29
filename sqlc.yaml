@@ -1,0 +1,50 @@
+# sqlc reads the goose migrations as its schema, so the schema and the
+# queries have one source of truth. Generated code is committed.
+#
+# The overrides keep pgx's own types out of the generated models, so the
+# domain, which may import the store but never pgx, can use them: dates and
+# instants are time.Time, decimals are strings, and JSON is raw bytes.
+version: "2"
+sql:
+  - engine: postgresql
+    schema: internal/store/migrations
+    queries: internal/store/queries
+    gen:
+      go:
+        package: store
+        out: internal/store
+        sql_package: pgx/v5
+        emit_empty_slices: true
+        emit_db_tags: true
+        emit_pointers_for_null_types: true
+        output_db_file_name: db.gen.go
+        output_models_file_name: models.gen.go
+        output_files_suffix: .gen
+        overrides:
+          - db_type: timestamptz
+            go_type: time.Time
+          - db_type: timestamptz
+            nullable: true
+            go_type:
+              type: time.Time
+              pointer: true
+          - db_type: date
+            go_type: time.Time
+          - db_type: date
+            nullable: true
+            go_type:
+              type: time.Time
+              pointer: true
+          - db_type: pg_catalog.numeric
+            go_type: string
+          - db_type: pg_catalog.numeric
+            nullable: true
+            go_type:
+              type: string
+              pointer: true
+          - db_type: jsonb
+            go_type:
+              import: encoding/json
+              type: RawMessage
+          - db_type: tsvector
+            go_type: string

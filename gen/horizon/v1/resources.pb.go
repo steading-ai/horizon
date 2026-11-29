@@ -4556,9 +4556,14 @@ type ChangeSet struct {
 	// sources are the request's overall source associations, if any.
 	Sources []*SourceAssociation `protobuf:"bytes,7,rep,name=sources,proto3" json:"sources,omitempty"`
 	// entries are the revisions written, in mutation order.
-	Entries       []*ChangeEntry `protobuf:"bytes,8,rep,name=entries,proto3" json:"entries,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Entries []*ChangeEntry `protobuf:"bytes,8,rep,name=entries,proto3" json:"entries,omitempty"`
+	// procedure is the procedure that wrote it, such as ApplyChangeSet.
+	Procedure string `protobuf:"bytes,9,opt,name=procedure,proto3" json:"procedure,omitempty"`
+	// identity_scheme is how the transport identified the writer: unix,
+	// loopback, or tailscale.
+	IdentityScheme string `protobuf:"bytes,10,opt,name=identity_scheme,json=identityScheme,proto3" json:"identity_scheme,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ChangeSet) Reset() {
@@ -4645,6 +4650,20 @@ func (x *ChangeSet) GetEntries() []*ChangeEntry {
 		return x.Entries
 	}
 	return nil
+}
+
+func (x *ChangeSet) GetProcedure() string {
+	if x != nil {
+		return x.Procedure
+	}
+	return ""
+}
+
+func (x *ChangeSet) GetIdentityScheme() string {
+	if x != nil {
+		return x.IdentityScheme
+	}
+	return ""
 }
 
 // Resource is any one resource, typed.
@@ -5316,7 +5335,7 @@ const file_horizon_v1_resources_proto_rawDesc = "" +
 	"\x0emutation_index\x18\x01 \x01(\x05R\rmutationIndex\x12\x1a\n" +
 	"\bmutation\x18\x02 \x01(\tR\bmutation\x123\n" +
 	"\bresource\x18\x03 \x01(\v2\x17.horizon.v1.ResourceRefR\bresource\x12\x1a\n" +
-	"\brevision\x18\x04 \x01(\x03R\brevision\"\xdf\x02\n" +
+	"\brevision\x18\x04 \x01(\x03R\brevision\"\xa6\x03\n" +
 	"\tChangeSet\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
 	"\bsequence\x18\x02 \x01(\x03R\bsequence\x12=\n" +
@@ -5325,7 +5344,10 @@ const file_horizon_v1_resources_proto_rawDesc = "" +
 	"\x06client\x18\x05 \x01(\v2\x16.horizon.v1.ClientInfoR\x06client\x12\x1c\n" +
 	"\trationale\x18\x06 \x01(\tR\trationale\x127\n" +
 	"\asources\x18\a \x03(\v2\x1d.horizon.v1.SourceAssociationR\asources\x121\n" +
-	"\aentries\x18\b \x03(\v2\x17.horizon.v1.ChangeEntryR\aentries\"\xb5\x04\n" +
+	"\aentries\x18\b \x03(\v2\x17.horizon.v1.ChangeEntryR\aentries\x12\x1c\n" +
+	"\tprocedure\x18\t \x01(\tR\tprocedure\x12'\n" +
+	"\x0fidentity_scheme\x18\n" +
+	" \x01(\tR\x0eidentityScheme\"\xb5\x04\n" +
 	"\bResource\x12&\n" +
 	"\x04area\x18\x01 \x01(\v2\x10.horizon.v1.AreaH\x00R\x04area\x12,\n" +
 	"\x06record\x18\x02 \x01(\v2\x12.horizon.v1.RecordH\x00R\x06record\x125\n" +

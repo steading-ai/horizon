@@ -65,7 +65,7 @@ Run without a subcommand it prints this help.`,
 	}
 	root.CompletionOptions.DisableDefaultCmd = true
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error { return usageError{err} })
-	root.AddCommand(newVersionCommand())
+	root.AddCommand(newVersionCommand(), newAdminCommand())
 	return root
 }
 

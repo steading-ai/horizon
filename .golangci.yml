@@ -54,6 +54,11 @@ linters:
       forbid:
         - pattern: ^testing\.
           msg: use Ginkgo and Gomega; testing belongs only in *_suite_test.go
+        # The raw transaction and the pool are how specs lay fixtures. In
+        # code that ships they would be a way around the store.
+        - pattern: ^store\.(Raw|Store\.Pool)$
+          pkg: ^github\.com/steading-ai/horizon/internal/store$
+          msg: for spec fixtures only; SQL that ships lives in the store (docs/adrs/007-following-the-wiki-where-skift-differs.md)
     # Ginkgo and Gomega are written with dot imports by design.
     revive:
       rules:
@@ -68,6 +73,10 @@ linters:
         linters:
           - forbidigo
         text: testing belongs only in
+      - path: _test\.go$
+        linters:
+          - forbidigo
+        text: for spec fixtures only
 
 issues:
   # Report every rule that fires on a line. Hiding one violation behind

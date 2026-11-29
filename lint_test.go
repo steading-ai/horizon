@@ -27,10 +27,6 @@ func makeIn(dir string, args ...string) *gexec.Session {
 	return startIn(dir, "make", args...).Wait(5 * time.Minute)
 }
 
-// storeStub is a store package for a copied checkout, so a file importing
-// it compiles and the only thing wrong with it is the boundary it crosses.
-const storeStub = "package store\n\n// Store stands in for the store.\ntype Store struct{}\n"
-
 var _ = Describe("Lint and package boundaries", func() {
 	It("make lint passes on the current tree", func() {
 		Expect(makeIn(checkout(), "lint")).To(gexec.Exit(0))
@@ -39,9 +35,8 @@ var _ = Describe("Lint and package boundaries", func() {
 	It("A handler may not reach the store directly", func() {
 		By(`given a copy of the tree with a file under "internal/server" importing "internal/store"`)
 		dir := checkout()
-		writeFile(dir, "internal/store/store.go", storeStub)
 		writeFile(dir, "internal/server/handler.go",
-			"package server\n\nimport \"github.com/steading-ai/horizon/internal/store\"\n\n// Handle reaches the store directly.\nvar Handle store.Store\n")
+			"package server\n\nimport \"github.com/steading-ai/horizon/internal/store\"\n\n// Handle reaches the store directly.\nvar Handle *store.Store\n")
 
 		By(`when I run "make lint"`)
 		session := makeIn(dir, "lint")
@@ -68,6 +63,40 @@ var _ = Describe("Lint and package boundaries", func() {
 		Expect(string(session.Out.Contents())).To(SatisfyAll(
 			ContainSubstring("internal/domain/around.go"),
 			ContainSubstring("pgx-only-in-store"),
+		))
+	})
+
+	It("The raw transaction is only for specs", func() {
+		By("given a copy of the tree with a non-test file in internal/domain that calls store.Raw")
+		dir := checkout()
+		writeFile(dir, "internal/domain/around.go",
+			"package domain\n\nimport (\n\t\"context\"\n\n\t\"github.com/steading-ai/horizon/internal/store\"\n)\n\n// Around sends SQL around the store.\nfunc Around(ctx context.Context, tx store.Tx) error {\n\t_, err := store.Raw(tx).Exec(ctx, \"SELECT 1\")\n\treturn err\n}\n")
+
+		By(`when I run "make lint"`)
+		session := makeIn(dir, "lint")
+
+		By("then it fails naming the file and the forbidigo rule")
+		Expect(session).NotTo(gexec.Exit(0))
+		Expect(string(session.Out.Contents())).To(SatisfyAll(
+			ContainSubstring("internal/domain/around.go"),
+			ContainSubstring("for spec fixtures only"),
+		))
+	})
+
+	It("The store's pool is only for specs", func() {
+		By("given a copy of the tree with a non-test file in internal/admin that reaches the store's pool")
+		dir := checkout()
+		writeFile(dir, "internal/admin/around.go",
+			"package admin\n\nimport \"github.com/steading-ai/horizon/internal/store\"\n\n// Around reaches the pool around the store.\nfunc Around(s *store.Store) { _ = s.Pool() }\n")
+
+		By(`when I run "make lint"`)
+		session := makeIn(dir, "lint")
+
+		By("then it fails naming the file and the forbidigo rule")
+		Expect(session).NotTo(gexec.Exit(0))
+		Expect(string(session.Out.Contents())).To(SatisfyAll(
+			ContainSubstring("internal/admin/around.go"),
+			ContainSubstring("for spec fixtures only"),
 		))
 	})
 

@@ -14,18 +14,21 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/onsi/ginkgo/v2"
 	"github.com/onsi/gomega"
 	"github.com/testcontainers/testcontainers-go"
 	tclog "github.com/testcontainers/testcontainers-go/log"
 	"github.com/testcontainers/testcontainers-go/wait"
+
+	"github.com/steading-ai/horizon/internal/store"
+	"github.com/steading-ai/horizon/internal/store/migrations"
 )
 
 // postgresImage is the same pinned PostgreSQL image the development stack in
@@ -56,9 +59,10 @@ const EnvServer = "HORIZON_TEST_POSTGRES_URL"
 type Migrate func(ctx context.Context, databaseURL string) error
 
 // MigrateHorizon is the Migrate a suite passes to [Start] for horizon's own
-// schema. horizon has no migrations yet, so it leaves the template empty;
-// the store's migrations plug in here.
-func MigrateHorizon(context.Context, string) error { return nil }
+// schema: the store's goose migrations, as the binary applies them.
+func MigrateHorizon(ctx context.Context, databaseURL string) error {
+	return migrations.Migrate(ctx, databaseURL)
+}
 
 // Postgres is one server shared by every spec in a suite. Ginkgo runs
 // parallel specs in separate processes, so the container is started by the
@@ -249,7 +253,7 @@ func (p *Postgres) clone(ctx context.Context, name string) (*pgxpool.Pool, error
 	if err := p.admin(ctx, `CREATE DATABASE `+pgx.Identifier{name}.Sanitize()+` TEMPLATE `+p.template); err != nil {
 		return nil, fmt.Errorf("create database %s: %w", name, err)
 	}
-	pool, err := openPool(ctx, p.databaseURL(name))
+	pool, err := store.NewPool(ctx, p.databaseURL(name))
 	if err != nil {
 		return nil, errors.Join(fmt.Errorf("open pool on %s: %w", name, err), p.drop(ctx, name))
 	}
@@ -382,20 +386,76 @@ func setDefaultEnv(key, value string) {
 	}
 }
 
-// openPool opens a pool that scans timestamptz in UTC, so a value read from
-// the database equals the same value after a JSON round trip.
-func openPool(ctx context.Context, databaseURL string) (*pgxpool.Pool, error) {
-	config, err := pgxpool.ParseConfig(databaseURL)
+// Store wraps a spec's pool in the store the domain runs on, for specs in
+// packages that build on the store but may not import pgx themselves.
+func Store(pool *pgxpool.Pool) *store.Store {
+	return store.FromPool(pool)
+}
+
+// CreateDatabase creates an empty database on the server and returns its
+// URL. Unlike [Postgres.EmptyDatabase] it does not belong to a spec, so the
+// caller drops it with [Postgres.DropDatabase].
+func (p *Postgres) CreateDatabase(ctx context.Context, name string) (string, error) {
+	if err := p.admin(ctx, `CREATE DATABASE `+pgx.Identifier{name}.Sanitize()); err != nil {
+		return "", fmt.Errorf("create database %s: %w", name, err)
+	}
+	return p.databaseURL(name), nil
+}
+
+// DropDatabase drops a database [Postgres.CreateDatabase] made.
+func (p *Postgres) DropDatabase(ctx context.Context, name string) error {
+	return p.drop(ctx, name)
+}
+
+// DumpSchema is pg_dump's account of a database's schema, with the lines
+// that vary from run to run removed: the server and pg_dump versions, and
+// the random key of pg_dump's \restrict guard. It runs pg_dump from the
+// same pinned image the server runs, through podman on the host network,
+// so the dump's format matches the server's version exactly.
+func DumpSchema(ctx context.Context, databaseURL string) (string, error) {
+	useRootlessPodmanSocket()
+	cmd := exec.CommandContext(ctx, "podman", "run", "--rm", "--network=host", postgresImage,
+		"pg_dump", "--schema-only", "--no-owner", "--no-privileges", databaseURL)
+	var stderr strings.Builder
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
 	if err != nil {
-		return nil, err
+		return "", fmt.Errorf("pg_dump: %w: %s", err, stderr.String())
 	}
-	config.AfterConnect = func(_ context.Context, conn *pgx.Conn) error {
-		conn.TypeMap().RegisterType(&pgtype.Type{
-			Name:  "timestamptz",
-			OID:   pgtype.TimestamptzOID,
-			Codec: &pgtype.TimestamptzCodec{ScanLocation: time.UTC},
-		})
-		return nil
+	var kept []string
+	for line := range strings.SplitSeq(string(out), "\n") {
+		if strings.HasPrefix(line, "-- Dumped from database version") ||
+			strings.HasPrefix(line, "-- Dumped by pg_dump version") ||
+			strings.HasPrefix(line, `\restrict `) || strings.HasPrefix(line, `\unrestrict `) {
+			continue
+		}
+		kept = append(kept, line)
 	}
-	return pgxpool.NewWithConfig(ctx, config)
+	return strings.Join(kept, "\n"), nil
+}
+
+// Exec runs one statement against the database at databaseURL, for a spec
+// outside the store that lays a fixture no query covers, such as a raised
+// schema floor. Code that ships sends SQL only through the store.
+func Exec(ctx context.Context, databaseURL, sql string, args ...any) error {
+	conn, err := pgx.Connect(ctx, databaseURL)
+	if err != nil {
+		return err
+	}
+	defer conn.Close(ctx) //nolint:errcheck // single-statement session
+	_, err = conn.Exec(ctx, sql, args...)
+	return err
+}
+
+// QueryInt64 reads one integer from the database at databaseURL, for a spec
+// outside the store that checks state no query covers.
+func QueryInt64(ctx context.Context, databaseURL, sql string, args ...any) (int64, error) {
+	conn, err := pgx.Connect(ctx, databaseURL)
+	if err != nil {
+		return 0, err
+	}
+	defer conn.Close(ctx) //nolint:errcheck // single-statement session
+	var n int64
+	err = conn.QueryRow(ctx, sql, args...).Scan(&n)
+	return n, err
 }

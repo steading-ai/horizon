@@ -993,6 +993,11 @@ message ChangeSet {
   repeated SourceAssociation sources = 7;
   // entries are the revisions written, in mutation order.
   repeated ChangeEntry entries = 8;
+  // procedure is the procedure that wrote it, such as ApplyChangeSet.
+  string procedure = 9;
+  // identity_scheme is how the transport identified the writer: unix,
+  // loopback, or tailscale.
+  string identity_scheme = 10;
 }
 
 // Resource is any one resource, typed.

@@ -84,19 +84,21 @@ check-generated: web-deps
 	    echo "lint: generated code is stale relative to proto/; run make generate"; \
 	    exit 1; \
 	  fi
-	@if [ -f sqlc.yaml ] && ! sqlc diff; then \
+	@if ! sqlc diff; then \
 	  echo "lint: generated code is stale relative to internal/store/queries/; run make generate"; \
 	  exit 1; \
 	fi
 
 # Code generators. Each is deterministic: running twice leaves the tree
-# unchanged, which check-generated relies on.
+# unchanged, which check-generated relies on. The schema dump starts a
+# throwaway PostgreSQL through podman; a db spec fails when it is stale.
 generate: web-deps
 	go generate ./...
 	@find gen web/src/gen -type f ! -name '*_test.go' -delete 2>/dev/null || true
 	buf generate
 	buf build --as-file-descriptor-set -o internal/protodoc/descriptors.binpb
-	@if [ -f sqlc.yaml ]; then sqlc generate; fi
+	sqlc generate
+	go run ./internal/tools/schemadump internal/store/schema.sql
 
 # The frontend's packages, from its lockfile, including protoc-gen-es.
 web-deps:

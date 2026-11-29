@@ -41,6 +41,8 @@ internal/
   cli/             the cobra command tree
   mcptools/        MCP tool definitions over the client
   codec/           the JSON codec with short enum names
+  ulid/            the identifiers every resource carries
+  tools/           build-time programs, such as the schema dump
   protodoc/        the contract's comments at runtime, from a committed descriptor set
   testsupport/     the PostgreSQL harness for specs
 web/               the React application, built into the binary
@@ -55,7 +57,7 @@ Tool versions live in `mise.toml` and canonical commands in the `Makefile`. Only
 
 ```bash
 mise install       # every tool
-make generate      # every generator whose configuration exists; commit the output
+make generate      # buf, sqlc, and the schema dump (needs podman); commit the output
 make build         # the binary, ./horizon
 make test          # every spec
 make test-unit     # specs that need no database; DOCKER_HOST points nowhere
@@ -64,7 +66,7 @@ make lint          # hk check --all
 make db-up         # a local PostgreSQL for interactive work, on DB_PORT from .env
 ```
 
-`PKGS=./internal/cli` narrows any test target to part of the tree. A spec that opens PostgreSQL carries the `db` label and takes its own database with `testsupport.Postgres.Database`, cloned from a migrated template. A suite that starts PostgreSQL holds only `db` specs, because its setup runs whenever any of its specs is selected. `HORIZON_TEST_POSTGRES_URL` points a suite at a running server instead of a container. The root suite holds the repository's hygiene: links, the licence, pins, and the lint boundaries, each proven against a copy of the tree. `.claude/settings.json` runs `hk agent stop-hook`, so an agent's turn ends with the checks passing.
+`PKGS=./internal/cli` narrows any test target to part of the tree. A spec that opens PostgreSQL carries the `db` label and takes its own database with `testsupport.Postgres.Database`, cloned from a migrated template. A suite that starts PostgreSQL holds only `db` specs, because its setup runs whenever any of its specs is selected. `HORIZON_TEST_POSTGRES_URL` points a suite at a running server instead of a container. A spec outside the store that must lay a fixture in SQL uses `testsupport.Exec`, since pgx is the store's alone. `internal/store/schema.sql` is the schema a fresh migration produces; a db spec fails when it is stale. The root suite holds the repository's hygiene: links, the licence, pins, and the lint boundaries, each proven against a copy of the tree. `.claude/settings.json` runs `hk agent stop-hook`, so an agent's turn ends with the checks passing.
 
 Before you finish a node, `make lint && make test` must pass.
 
