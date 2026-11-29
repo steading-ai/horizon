@@ -446,3 +446,28 @@ export function rebase(base: Draft, draft: Draft, theirs: Draft): Draft {
   }
   return out;
 }
+
+/** labels name each field a draft holds, as a person reads it. */
+export const labels: Record<Path, string> = {
+  title: "Title",
+  body: "Body",
+  tags: "Tags",
+  "interest.focus": "Focus",
+  "inquiry.question": "Question",
+  "inquiry.open_questions": "Open questions",
+  "outcome.desired_condition": "Desired condition",
+  "outcome.mode": "Mode",
+  "outcome.scale": "Scale",
+  "outcome.target_date": "Target date",
+  "outcome.review_condition": "Review condition",
+  "outcome.criteria": "Criteria",
+  "strategy.approach": "Approach",
+  "strategy.assumptions": "Assumptions",
+  "strategy.review_conditions": "Review conditions",
+  "commitment.target_id": "Target",
+  "commitment.scope": "Scope",
+  "commitment.owner": "Owner",
+  "commitment.period": "Period",
+  "commitment.review_condition": "Review condition",
+  "commitment.allocations": "Allocations",
+};

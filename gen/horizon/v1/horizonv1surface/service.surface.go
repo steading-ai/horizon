@@ -536,6 +536,9 @@ var HorizonServiceCommands = []surface.Command{
 		Flags: []surface.Flag{
 			{Name: "after-cursor", Path: "after_cursor", Kind: surface.FlagString, Usage: "after_cursor returns ChangeSets with a greater sequence."},
 			{Name: "page-size", Path: "page_size", Kind: surface.FlagString, Usage: "page_size is the most ChangeSets to return."},
+			{Name: "contribution-tags", Path: "contribution_tags", Kind: surface.FlagStrings, Usage: "contribution_tags keeps ChangeSets that wrote a contribution carrying every one of these tags."},
+			{Name: "newest-first", Path: "newest_first", Kind: surface.FlagBool, Usage: "newest_first lists ChangeSets newest first, and next_cursor then continues below the last one returned, through before_cursor."},
+			{Name: "before-cursor", Path: "before_cursor", Kind: surface.FlagString, Usage: "before_cursor returns ChangeSets with a lesser sequence; with newest_first it continues a list from its next_cursor."},
 		},
 		Method:      horizonServiceMethods.ByName("ListChanges"),
 		NewRequest:  func() proto.Message { return new(v1.ListChangesRequest) },

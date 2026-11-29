@@ -2393,16 +2393,35 @@ message ListChangesRequest {
   int64 after_cursor = 1;
   // page_size is the most ChangeSets to return.
   int32 page_size = 2;
+  // scope keeps ChangeSets with an entry that concerns it, judged as of
+  // that ChangeSet: a record in the scope then; a contribution or
+  // assessment of one; a decision affecting one; a relation with one at
+  // either end; a placement of one, or on an area in the scope; or an area
+  // in the scope. Global, or absent, keeps every ChangeSet.
+  Scope scope = 3;
+  // contribution_tags keeps ChangeSets that wrote a contribution carrying
+  // every one of these tags.
+  repeated string contribution_tags = 4;
+  // newest_first lists ChangeSets newest first, and next_cursor then
+  // continues below the last one returned, through before_cursor.
+  bool newest_first = 5;
+  // before_cursor returns ChangeSets with a lesser sequence; with
+  // newest_first it continues a list from its next_cursor.
+  optional int64 before_cursor = 6;
 }
 
 // ListChangesResponse is the response of ListChanges. Its order is commit
-// order and never skips a committed ChangeSet.
+// order, or the reverse with newest_first, and it never skips a committed
+// ChangeSet the request keeps.
 message ListChangesResponse {
-  // changesets are the ChangeSets, in commit order.
+  // changesets are the ChangeSets, in commit order or newest first.
   repeated ChangeSet changesets = 1;
-  // next_cursor is the cursor to pass next time.
+  // next_cursor is the sequence of the last ChangeSet returned: the
+  // after_cursor to pass next time, or with newest_first the
+  // before_cursor.
   int64 next_cursor = 2;
-  // has_more is true when more ChangeSets follow next_cursor now.
+  // has_more is true when more ChangeSets follow next_cursor now, in the
+  // order asked for.
   bool has_more = 3;
 }
 

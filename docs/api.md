@@ -39,7 +39,7 @@ Names may change before the first release if their semantics and client coverage
 | `GetPortfolio` | Scope and state filters; distinct commitments and declared allocations partitioned by resource/unit/intent/effective period. |
 | `GetResourceHistory` | Typed resource, revision range, pagination; before/after states and ChangeSet attribution. |
 | `GetChangeSet` | ChangeSet ID; committed operations, resulting resources/revisions, sources, and writer. |
-| `GetChangeHead` / `ListChanges` | Current committed cursor, or the cursor as it stood at a given time (the latest ChangeSet committed by then), or changes after a cursor; durable synchronization through polling, and "what changed since a date" for a context request. |
+| `GetChangeHead` / `ListChanges` | Current committed cursor, or the cursor as it stood at a given time (the latest ChangeSet committed by then), or changes after a cursor, optionally newest first, within a scope (judged as of each ChangeSet), or carrying contribution tags; durable synchronization through polling, an area's change view, and "what changed since a date" for a context request. |
 | `ExportSnapshot` | Paged, coherent logical export of domain/supporting resources, stable IDs, and history, with a versioned export manifest; excludes secrets, operational credentials, and idempotency receipts. |
 
 `GetResource` covers all public resource types, including PlanningPlacement and supporting resources. Area-specific conveniences may be added without creating another storage or business-logic path. List/search responses include whether archived or superseded resources were excluded.
@@ -143,7 +143,7 @@ A request that makes no effective change returns `changed: false`, the existing 
 
 ## 5. History and synchronization
 
-Each committed ChangeSet has an ordered durable cursor. `ListChanges(after_cursor)` returns complete committed ChangeSets in order, pagination, and a next cursor. A transaction that begins earlier but commits later must not be skipped because it obtained a database sequence value earlier. The implementation and tests must explicitly establish committed ordering rather than equating an allocated sequence with commit order.
+Each committed ChangeSet has an ordered durable cursor. `ListChanges(after_cursor)` returns complete committed ChangeSets in order, pagination, and a next cursor; with `newest_first` it returns them in reverse, continuing through `before_cursor`, and a scope or contribution tags narrow it to an area's or a thread of thinking's change view. A transaction that begins earlier but commits later must not be skipped because it obtained a database sequence value earlier. The implementation and tests must explicitly establish committed ordering rather than equating an allocated sequence with commit order.
 
 `GetResourceHistory` shows what changed, who wrote it, whom it was attributed to, the source basis, and before/after content. Semantic Decisions are separate from this mechanical history. Correcting a historical contribution or assessment retains the original record and supersession link.
 

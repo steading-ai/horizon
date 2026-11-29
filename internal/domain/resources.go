@@ -249,7 +249,8 @@ func (s *Service) GetChangeHead(ctx context.Context, req *horizonv1.GetChangeHea
 }
 
 // ListChanges returns the committed ChangeSets after a cursor, in commit
-// order. Writers commit in sequence order under one lock, so every
+// order or newest first, all or those concerning a scope or carrying
+// contribution tags. Writers commit in sequence order under one lock, so every
 // ChangeSet at or below the head is committed, and none is ever skipped
 // (docs/adrs/002-one-writer-at-a-time.md).
 func (s *Service) ListChanges(ctx context.Context, req *horizonv1.ListChangesRequest) (*horizonv1.ListChangesResponse, error) {
@@ -273,7 +274,32 @@ func (s *Service) ListChanges(ctx context.Context, req *horizonv1.ListChangesReq
 	if err != nil {
 		return nil, err
 	}
-	rows, err := r.q.ListChangeSetsAfter(ctx, store.ListChangeSetsAfterParams{After: req.GetAfterCursor(), Head: head, PageSize: int64(size) + 1})
+	if req.BeforeCursor != nil && req.GetBeforeCursor() <= req.GetAfterCursor()+1 {
+		return nil, invalidField("before_cursor", "before_cursor %d leaves nothing after after_cursor %d", req.GetBeforeCursor(), req.GetAfterCursor())
+	}
+	areas, unassigned, err := r.scopeAreas(ctx, req.GetScope(), head)
+	if err != nil {
+		return nil, err
+	}
+	_, global := req.GetScope().GetScope().(*horizonv1.Scope_Global)
+	params := store.ListScopedChangeSetsParams{
+		After:      req.GetAfterCursor(),
+		Head:       head,
+		Before:     req.BeforeCursor,
+		Scoped:     req.GetScope().GetScope() != nil && !global,
+		Unassigned: unassigned,
+		AreaIds:    append([]string{}, areas...),
+		PageSize:   int64(size) + 1,
+	}
+	if len(req.GetContributionTags()) > 0 {
+		params.Tags = req.GetContributionTags()
+	}
+	var rows []store.Changeset
+	if req.GetNewestFirst() {
+		rows, err = r.q.ListScopedChangeSetsNewest(ctx, store.ListScopedChangeSetsNewestParams(params))
+	} else {
+		rows, err = r.q.ListScopedChangeSets(ctx, params)
+	}
 	if err != nil {
 		return nil, err
 	}

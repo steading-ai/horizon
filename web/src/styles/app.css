@@ -1487,3 +1487,47 @@ dialog.wide {
   gap: var(--space-2);
   flex: 1;
 }
+
+/* History, timelines, and search (docs/ux.md §2, §4) */
+
+.changesets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.changeset {
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.entries {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.attributed {
+  color: var(--text-muted);
+}
+
+.revision {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.neighborhood {
+  margin-top: var(--space-2);
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--border-strong);
+  font-size: var(--text-sm);
+}
+
+.key-lookup {
+  margin-bottom: var(--space-4);
+}
+
+.key-lookup > summary {
+  cursor: pointer;
+  color: var(--text-muted);
+}

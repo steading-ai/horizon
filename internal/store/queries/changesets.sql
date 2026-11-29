@@ -31,6 +31,31 @@ WHERE seq > sqlc.arg(after)::bigint AND seq <= sqlc.arg(head)::bigint
 ORDER BY seq
 LIMIT sqlc.arg(page_size)::bigint;
 
+-- name: ListScopedChangeSets :many
+-- ListScopedChangeSets pages ChangeSets oldest first between two cursors,
+-- those concerning a scope when one is given and carrying tags when they
+-- are given (changesets_concerning, changesets_with_tags).
+SELECT c.* FROM changesets AS c
+WHERE c.seq > sqlc.arg(after)::bigint
+  AND c.seq <= sqlc.arg(head)::bigint
+  AND (sqlc.narg(before)::bigint IS NULL OR c.seq < sqlc.narg(before)::bigint)
+  AND (NOT sqlc.arg(scoped)::boolean OR c.seq IN (SELECT changesets_concerning(sqlc.arg(unassigned)::boolean, sqlc.arg(area_ids)::text[])))
+  AND (sqlc.narg(tags)::text[] IS NULL OR c.seq IN (SELECT changesets_with_tags(sqlc.narg(tags)::text[])))
+ORDER BY c.seq
+LIMIT sqlc.arg(page_size)::bigint;
+
+-- name: ListScopedChangeSetsNewest :many
+-- ListScopedChangeSetsNewest is ListScopedChangeSets newest first, walking
+-- the key backward so a page stops as soon as it is full.
+SELECT c.* FROM changesets AS c
+WHERE c.seq > sqlc.arg(after)::bigint
+  AND c.seq <= sqlc.arg(head)::bigint
+  AND (sqlc.narg(before)::bigint IS NULL OR c.seq < sqlc.narg(before)::bigint)
+  AND (NOT sqlc.arg(scoped)::boolean OR c.seq IN (SELECT changesets_concerning(sqlc.arg(unassigned)::boolean, sqlc.arg(area_ids)::text[])))
+  AND (sqlc.narg(tags)::text[] IS NULL OR c.seq IN (SELECT changesets_with_tags(sqlc.narg(tags)::text[])))
+ORDER BY c.seq DESC
+LIMIT sqlc.arg(page_size)::bigint;
+
 -- name: ListChangeSetEntries :many
 SELECT * FROM changeset_entries WHERE seq = $1 ORDER BY ordinal;
 

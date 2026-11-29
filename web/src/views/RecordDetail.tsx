@@ -17,11 +17,12 @@ import { Decisions } from "./record/Decisions";
 import { InquiryLead } from "./record/InquiryLead";
 import { Memberships } from "./record/Memberships";
 import { OutcomeStrategies } from "./record/OutcomeStrategies";
-import { conflicts, draftOf, fieldValue, patchOf, paths, rebase, validate, type Draft, type Path } from "./record/model";
+import { conflicts, draftOf, fieldValue, labels, patchOf, paths, rebase, validate, type Draft, type Path } from "./record/model";
 import { Provenance } from "./record/Provenance";
 import { References } from "./record/References";
 import { Relations } from "./record/Relations";
 import { StateActions } from "./record/StateActions";
+import { Timeline } from "./record/Timeline";
 import { RecordTitle, useRecord } from "./record/useRecord";
 import { ViewFields } from "./record/ViewFields";
 
@@ -221,6 +222,7 @@ export function RecordDetail({ id, headingLevel }: { id: string; headingLevel: 1
       {rec.payload.case !== "inquiry" ? <Contributions record={rec} /> : null}
       <Decisions record={rec} />
       <Provenance record={rec} />
+      <Timeline record={rec} />
     </article>
   );
 }
@@ -312,29 +314,7 @@ function EditForm({
   );
 }
 
-const labels: Record<Path, string> = {
-  title: "Title",
-  body: "Body",
-  tags: "Tags",
-  "interest.focus": "Focus",
-  "inquiry.question": "Question",
-  "inquiry.open_questions": "Open questions",
-  "outcome.desired_condition": "Desired condition",
-  "outcome.mode": "Mode",
-  "outcome.scale": "Scale",
-  "outcome.target_date": "Target date",
-  "outcome.review_condition": "Review condition",
-  "outcome.criteria": "Criteria",
-  "strategy.approach": "Approach",
-  "strategy.assumptions": "Assumptions",
-  "strategy.review_conditions": "Review conditions",
-  "commitment.target_id": "Target",
-  "commitment.scope": "Scope",
-  "commitment.owner": "Owner",
-  "commitment.period": "Period",
-  "commitment.review_condition": "Review condition",
-  "commitment.allocations": "Allocations",
-};
+
 
 
 /** Shown is a field's value in a draft, as a person reads it. */

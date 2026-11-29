@@ -13,8 +13,8 @@ import { Portfolio, portfolioSearchOf, type PortfolioSearch } from "./views/Port
 import { RecordPage } from "./views/RecordPage";
 import { Roadmap } from "./views/Roadmap";
 import { ReturnContext, sinceOf, type ContextViewSearch } from "./views/ReturnContext";
-import { History } from "./views/History";
-import { SearchView } from "./views/SearchView";
+import { History, historySearchOf, type HistorySearch } from "./views/History";
+import { SearchView, searchFiltersOf, type SearchViewSearch } from "./views/SearchView";
 
 // Every view carries the scope in its URL, and moving between views keeps
 // it (docs/ux.md §2): the rail's links carry it explicitly, since a
@@ -48,18 +48,19 @@ const portfolio = createRoute({
   component: Portfolio,
 });
 
-const history = createRoute({ getParentRoute: () => rootRoute, path: "/history", component: History });
-
-export interface SearchViewSearch {
-  q?: string;
-}
+const history = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/history",
+  validateSearch: (raw: Record<string, unknown>): HistorySearch => historySearchOf(raw),
+  component: History,
+});
 
 const search = createRoute({
   getParentRoute: () => rootRoute,
   path: "/search",
   validateSearch: (raw: Record<string, unknown>): SearchViewSearch => {
     const q = queryOf(raw);
-    return q ? { q } : {};
+    return { ...(q ? { q } : {}), ...searchFiltersOf(raw) };
   },
   component: SearchView,
 });

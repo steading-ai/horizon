@@ -244,3 +244,130 @@ func (q *Queries) ListChangeSetsAfter(ctx context.Context, arg ListChangeSetsAft
 	}
 	return items, nil
 }
+
+const listScopedChangeSets = `-- name: ListScopedChangeSets :many
+SELECT c.seq, c.id, c.committed_at, c.principal_id, c.identity_scheme, c.client_kind, c.client_label, c.rationale, c.procedure FROM changesets AS c
+WHERE c.seq > $1::bigint
+  AND c.seq <= $2::bigint
+  AND ($3::bigint IS NULL OR c.seq < $3::bigint)
+  AND (NOT $4::boolean OR c.seq IN (SELECT changesets_concerning($5::boolean, $6::text[])))
+  AND ($7::text[] IS NULL OR c.seq IN (SELECT changesets_with_tags($7::text[])))
+ORDER BY c.seq
+LIMIT $8::bigint
+`
+
+type ListScopedChangeSetsParams struct {
+	After      int64    `db:"after"`
+	Head       int64    `db:"head"`
+	Before     *int64   `db:"before"`
+	Scoped     bool     `db:"scoped"`
+	Unassigned bool     `db:"unassigned"`
+	AreaIds    []string `db:"area_ids"`
+	Tags       []string `db:"tags"`
+	PageSize   int64    `db:"page_size"`
+}
+
+// ListScopedChangeSets pages ChangeSets oldest first between two cursors,
+// those concerning a scope when one is given and carrying tags when they
+// are given (changesets_concerning, changesets_with_tags).
+func (q *Queries) ListScopedChangeSets(ctx context.Context, arg ListScopedChangeSetsParams) ([]Changeset, error) {
+	rows, err := q.db.Query(ctx, listScopedChangeSets,
+		arg.After,
+		arg.Head,
+		arg.Before,
+		arg.Scoped,
+		arg.Unassigned,
+		arg.AreaIds,
+		arg.Tags,
+		arg.PageSize,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Changeset{}
+	for rows.Next() {
+		var i Changeset
+		if err := rows.Scan(
+			&i.Seq,
+			&i.ID,
+			&i.CommittedAt,
+			&i.PrincipalID,
+			&i.IdentityScheme,
+			&i.ClientKind,
+			&i.ClientLabel,
+			&i.Rationale,
+			&i.Procedure,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listScopedChangeSetsNewest = `-- name: ListScopedChangeSetsNewest :many
+SELECT c.seq, c.id, c.committed_at, c.principal_id, c.identity_scheme, c.client_kind, c.client_label, c.rationale, c.procedure FROM changesets AS c
+WHERE c.seq > $1::bigint
+  AND c.seq <= $2::bigint
+  AND ($3::bigint IS NULL OR c.seq < $3::bigint)
+  AND (NOT $4::boolean OR c.seq IN (SELECT changesets_concerning($5::boolean, $6::text[])))
+  AND ($7::text[] IS NULL OR c.seq IN (SELECT changesets_with_tags($7::text[])))
+ORDER BY c.seq DESC
+LIMIT $8::bigint
+`
+
+type ListScopedChangeSetsNewestParams struct {
+	After      int64    `db:"after"`
+	Head       int64    `db:"head"`
+	Before     *int64   `db:"before"`
+	Scoped     bool     `db:"scoped"`
+	Unassigned bool     `db:"unassigned"`
+	AreaIds    []string `db:"area_ids"`
+	Tags       []string `db:"tags"`
+	PageSize   int64    `db:"page_size"`
+}
+
+// ListScopedChangeSetsNewest is ListScopedChangeSets newest first, walking
+// the key backward so a page stops as soon as it is full.
+func (q *Queries) ListScopedChangeSetsNewest(ctx context.Context, arg ListScopedChangeSetsNewestParams) ([]Changeset, error) {
+	rows, err := q.db.Query(ctx, listScopedChangeSetsNewest,
+		arg.After,
+		arg.Head,
+		arg.Before,
+		arg.Scoped,
+		arg.Unassigned,
+		arg.AreaIds,
+		arg.Tags,
+		arg.PageSize,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Changeset{}
+	for rows.Next() {
+		var i Changeset
+		if err := rows.Scan(
+			&i.Seq,
+			&i.ID,
+			&i.CommittedAt,
+			&i.PrincipalID,
+			&i.IdentityScheme,
+			&i.ClientKind,
+			&i.ClientLabel,
+			&i.Rationale,
+			&i.Procedure,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
