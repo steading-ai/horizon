@@ -23,7 +23,7 @@ func newAdminCommand() *cobra.Command {
 		Args:  noArgs,
 		RunE:  func(cmd *cobra.Command, _ []string) error { return cmd.Help() },
 	}
-	cmd.AddCommand(newAdminMigrateCommand(), newAdminBootstrapCommand())
+	cmd.AddCommand(newAdminMigrateCommand(), newAdminBootstrapCommand(), newAdminDemoResetCommand())
 	return cmd
 }
 
@@ -117,4 +117,31 @@ func defaultDisplayName() string {
 		return u.Username
 	}
 	return "operator"
+}
+
+func newAdminDemoResetCommand() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "demo-reset",
+		Short: "Drop, recreate, and migrate a demo database",
+		Long: `Drop the database --database-url names, recreate it empty, and migrate
+it, ready for "horizon demo seed". It acts only on a database whose name
+ends in _demo, and refuses any other, so real data is never at risk.`,
+		Args: noArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			databaseURL, err := requireDatabaseURL(cmd)
+			if err != nil {
+				return err
+			}
+			report, err := admin.DemoReset(cmd.Context(), databaseURL)
+			if errors.Is(err, admin.ErrNotDemo) {
+				return usageError{err}
+			}
+			if err != nil {
+				return err
+			}
+			return json.NewEncoder(cmd.OutOrStdout()).Encode(report)
+		},
+	}
+	config.AddFlags(cmd.Flags(), config.DatabaseURL)
+	return cmd
 }
