@@ -1,0 +1,2218 @@
+{
+  "fixture_version": 1,
+  "demo_only": true,
+  "namespace": "horizon.demo.v1",
+  "description": "Fictional examples of the kinds of work horizon is meant for. No record states anyone's actual priorities, authorization, spending, progress, or circumstances.",
+  "display_as_of": "2026-11-28T12:00:00Z",
+  "identity_policy": "All IDs are importer aliases. Allocate server IDs, map aliases, and use namespaced external keys for safe reruns. Never inject server audit metadata.",
+  "areas": [
+    {
+      "id": "area-steading",
+      "name": "Steading",
+      "description": "An open, composable agent engineering ecosystem.",
+      "archived": false,
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "area-steading"
+        }
+      ]
+    },
+    {
+      "id": "area-platform",
+      "name": "Platform",
+      "description": "Independent use, reliable components, and a usable experience.",
+      "archived": false,
+      "parent_id": "area-steading",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "area-platform"
+        }
+      ]
+    },
+    {
+      "id": "area-research",
+      "name": "Research",
+      "description": "Questions and possibilities that may inform the suite.",
+      "archived": false,
+      "parent_id": "area-steading",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "area-research"
+        }
+      ]
+    },
+    {
+      "id": "area-community",
+      "name": "Community",
+      "description": "Communication and independent adoption.",
+      "archived": false,
+      "parent_id": "area-steading",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "area-community"
+        }
+      ]
+    },
+    {
+      "id": "area-writing",
+      "name": "Writing",
+      "description": "Essays and talks; fictional example content.",
+      "archived": false,
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "area-writing"
+        }
+      ]
+    },
+    {
+      "id": "area-household",
+      "name": "Household",
+      "description": "Dependable records and routines for a fictional household.",
+      "archived": false,
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "area-household"
+        }
+      ]
+    },
+    {
+      "id": "area-archives",
+      "name": "Archives",
+      "description": "",
+      "archived": false,
+      "parent_id": "area-household",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "area-archives"
+        }
+      ]
+    },
+    {
+      "id": "area-learning",
+      "name": "Personal learning",
+      "description": "Learning pursued for understanding and enjoyment.",
+      "archived": false,
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "area-learning"
+        }
+      ]
+    },
+    {
+      "id": "area-sketching",
+      "name": "Sketching",
+      "description": "",
+      "archived": false,
+      "parent_id": "area-learning",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "area-sketching"
+        }
+      ]
+    },
+    {
+      "id": "area-empty",
+      "name": "Unexplored area",
+      "description": "Deliberately empty to exercise empty-state UI.",
+      "archived": false,
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "area-empty"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "ref-planning",
+      "uri": "https://example.invalid/horizon-demo/conversations/baseline",
+      "label": "Fictional baseline planning discussion",
+      "type_hint": "conversation",
+      "source_timestamp": "2026-11-10T16:00:00Z",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "ref-planning"
+        }
+      ]
+    },
+    {
+      "id": "ref-review",
+      "uri": "https://example.invalid/horizon-demo/conversations/review",
+      "label": "Fictional strategy review",
+      "type_hint": "conversation",
+      "source_timestamp": "2026-11-20T16:00:00Z",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "ref-review"
+        }
+      ]
+    },
+    {
+      "id": "ref-recovery-old",
+      "uri": "https://example.invalid/horizon-demo/evidence/restore-older",
+      "label": "Fictional earlier restore check",
+      "type_hint": "artifact",
+      "source_timestamp": "2026-11-12T16:00:00Z",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "ref-recovery-old"
+        }
+      ]
+    },
+    {
+      "id": "ref-recovery-new",
+      "uri": "https://example.invalid/horizon-demo/evidence/restore-newer",
+      "label": "Fictional newer restore check",
+      "type_hint": "artifact",
+      "source_timestamp": "2026-11-25T16:00:00Z",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "ref-recovery-new"
+        }
+      ]
+    },
+    {
+      "id": "ref-adoption",
+      "uri": "https://example.invalid/horizon-demo/evidence/adoption",
+      "label": "Fictional adoption observation",
+      "type_hint": "artifact",
+      "source_timestamp": "2026-11-24T16:00:00Z",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "ref-adoption"
+        }
+      ]
+    },
+    {
+      "id": "ref-skift-adoption",
+      "uri": "https://example.invalid/skift/nodes/demo-adoption",
+      "label": "Example external Skift work reference",
+      "type_hint": "work",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "ref-skift-adoption"
+        }
+      ]
+    },
+    {
+      "id": "ref-skift-recovery",
+      "uri": "https://example.invalid/skift/nodes/demo-restore",
+      "label": "Example external human and agent work reference",
+      "type_hint": "work",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "ref-skift-recovery"
+        }
+      ]
+    },
+    {
+      "id": "ref-repository",
+      "uri": "https://example.invalid/repositories/demo-project",
+      "label": "Example external repository",
+      "type_hint": "repository",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "ref-repository"
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "interest-preservation",
+      "kind": "interest",
+      "title": "Long-term digital preservation",
+      "body": "",
+      "area_ids": [
+        "area-research",
+        "area-archives"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "interest-preservation"
+        }
+      ],
+      "interest": {
+        "state": "active",
+        "focus": "File formats, redundancy, and keeping records readable for decades."
+      }
+    },
+    {
+      "id": "interest-reading",
+      "kind": "interest",
+      "title": "Reading and annotation",
+      "body": "Exploration can be valuable without a product outcome.",
+      "area_ids": [
+        "area-research"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "interest-reading"
+        }
+      ],
+      "interest": {
+        "state": "active"
+      }
+    },
+    {
+      "id": "interest-sketching",
+      "kind": "interest",
+      "title": "Sketching from life",
+      "body": "Dormancy is explicitly recorded; it is not inferred from lack of recent activity.",
+      "area_ids": [
+        "area-sketching"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "interest-sketching"
+        }
+      ],
+      "interest": {
+        "state": "dormant"
+      }
+    },
+    {
+      "id": "inquiry-direction",
+      "kind": "inquiry",
+      "title": "Representing exploration and direction",
+      "body": "This is an inquiry, not a promise to implement every proposed mechanism.",
+      "area_ids": [
+        "area-research"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "inquiry-direction"
+        }
+      ],
+      "inquiry": {
+        "state": "open",
+        "question": "Which distinctions make returning to complex work easier?",
+        "open_questions": [
+          {
+            "id": "q-maintenance",
+            "question": "Does a maintenance outcome feel natural for enduring responsibilities?"
+          },
+          {
+            "id": "q-placement",
+            "question": "How often do area-specific roadmap placements help?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "inquiry-backups",
+      "kind": "inquiry",
+      "title": "Understanding the backup routine",
+      "body": "The demo answer concerns a fictional measurement. No real system was measured.",
+      "area_ids": [
+        "area-archives"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "inquiry-backups"
+        }
+      ],
+      "inquiry": {
+        "state": "answered",
+        "question": "Which step of the example backup routine takes the longest?",
+        "open_questions": []
+      }
+    },
+    {
+      "id": "inquiry-practice",
+      "kind": "inquiry",
+      "title": "Finding a useful sketching practice",
+      "body": "Set aside without a resumption deadline.",
+      "area_ids": [
+        "area-sketching"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "inquiry-practice"
+        }
+      ],
+      "inquiry": {
+        "state": "paused",
+        "question": "What forms of practice help with quick sketches?",
+        "open_questions": [
+          {
+            "id": "q-practice",
+            "question": "Which activity is enjoyable enough to repeat?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "possibility-digest",
+      "kind": "possibility",
+      "title": "A printed weekly digest of current direction",
+      "body": "A possibility for reading current direction on paper, away from screens. No commitment or implementation exists.",
+      "area_ids": [
+        "area-research",
+        "area-household"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "agent_interpretation",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "possibility-digest"
+        }
+      ],
+      "possibility": {
+        "state": "open"
+      }
+    },
+    {
+      "id": "possibility-fieldnotes",
+      "kind": "possibility",
+      "title": "An offline field notebook",
+      "body": "Retained as an interesting branch with no current investment.",
+      "area_ids": [
+        "area-research"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "possibility-fieldnotes"
+        }
+      ],
+      "possibility": {
+        "state": "set_aside"
+      }
+    },
+    {
+      "id": "possibility-boardgame",
+      "kind": "possibility",
+      "title": "A cooperative board game about the seasons",
+      "body": "Unassigned speculation, deliberately without an area, outcome, date, or budget.",
+      "area_ids": [],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "agent_interpretation",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "possibility-boardgame"
+        }
+      ],
+      "possibility": {
+        "state": "open"
+      }
+    },
+    {
+      "id": "possibility-horizon",
+      "kind": "possibility",
+      "title": "A durable place for direction",
+      "body": "The originating possibility remains identifiable after adoption.",
+      "area_ids": [
+        "area-research"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "possibility-horizon"
+        }
+      ],
+      "possibility": {
+        "state": "adopted",
+        "adoption_target_ids": [
+          "outcome-horizon"
+        ]
+      }
+    },
+    {
+      "id": "outcome-ecosystem",
+      "kind": "outcome",
+      "title": "A composable agent engineering ecosystem",
+      "body": "",
+      "area_ids": [
+        "area-steading"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "outcome-ecosystem"
+        }
+      ],
+      "outcome": {
+        "state": "pursuing",
+        "mode": "achieve",
+        "scale": "ambition",
+        "desired_condition": "People can combine independently useful components to direct autonomous engineering.",
+        "criteria": [
+          {
+            "id": "criterion-composable",
+            "description": "Components remain useful independently and can be combined through their contracts."
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome-adoption",
+      "kind": "outcome",
+      "title": "Enable independent adoption",
+      "body": "The target of ten is fictional. Its purpose is to exercise a measurable outcome and later criteria revision.",
+      "area_ids": [
+        "area-platform",
+        "area-community"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "outcome-adoption"
+        }
+      ],
+      "outcome": {
+        "state": "pursuing",
+        "mode": "achieve",
+        "scale": "goal",
+        "desired_condition": "External users can use the system without the creator operating it for them.",
+        "criteria": [
+          {
+            "id": "criterion-users",
+            "description": "Independent external users observed using the system.",
+            "unit": "users",
+            "target": {
+              "operator": "gte",
+              "decimal_value": "10"
+            }
+          }
+        ],
+        "target_date": "2027-01-31"
+      }
+    },
+    {
+      "id": "outcome-horizon",
+      "kind": "outcome",
+      "title": "Use Horizon to recover and change direction",
+      "body": "No numeric progress percentage is invented.",
+      "area_ids": [
+        "area-platform",
+        "area-research"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "outcome-horizon"
+        }
+      ],
+      "outcome": {
+        "state": "pursuing",
+        "mode": "achieve",
+        "scale": "objective",
+        "desired_condition": "A person can understand and revise direction across several areas using the actual application.",
+        "criteria": [
+          {
+            "id": "criterion-context",
+            "description": "Explain current outcomes, selected strategies, and commitments after a gap."
+          },
+          {
+            "id": "criterion-revision",
+            "description": "Revise an objective through the UI and observe the same result through tools."
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome-clarity",
+      "kind": "outcome",
+      "title": "Write essays whose reasoning is easy to follow",
+      "body": "",
+      "area_ids": [
+        "area-writing"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "outcome-clarity"
+        }
+      ],
+      "outcome": {
+        "state": "pursuing",
+        "mode": "achieve",
+        "scale": "goal",
+        "desired_condition": "Readers can follow the reasoning and tradeoffs in a published essay.",
+        "criteria": [
+          {
+            "id": "criterion-explain",
+            "description": "A reader can restate the essay's main argument and the alternatives it considered."
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome-narrative",
+      "kind": "outcome",
+      "title": "Publish a useful engineering narrative",
+      "body": "Shared across Writing and Steading/Community without duplication or an active commitment.",
+      "area_ids": [
+        "area-writing",
+        "area-community"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "outcome-narrative"
+        }
+      ],
+      "outcome": {
+        "state": "proposed",
+        "mode": "achieve",
+        "scale": "objective",
+        "desired_condition": "A reusable narrative makes the component architecture understandable to a new contributor.",
+        "criteria": [
+          {
+            "id": "criterion-reader",
+            "description": "A new reader can identify the responsibilities and interfaces of the components."
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome-recoverability",
+      "kind": "outcome",
+      "title": "Keep household records recoverable",
+      "body": "Standing responsibility. It may be assessed as met without ever entering achieved state.",
+      "area_ids": [
+        "area-archives"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "outcome-recoverability"
+        }
+      ],
+      "outcome": {
+        "state": "pursuing",
+        "mode": "maintain",
+        "scale": "goal",
+        "desired_condition": "Important household records remain recoverable after a device fails.",
+        "criteria": [
+          {
+            "id": "criterion-recoverable",
+            "description": "The current restore procedure works for each designated record collection."
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome-recovery-demo",
+      "kind": "outcome",
+      "title": "Demonstrate an unattended restore",
+      "body": "",
+      "area_ids": [
+        "area-archives"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "outcome-recovery-demo"
+        }
+      ],
+      "outcome": {
+        "state": "pursuing",
+        "mode": "achieve",
+        "scale": "objective",
+        "desired_condition": "A restore rehearsal recovers the example photo library without manual repair.",
+        "criteria": [
+          {
+            "id": "criterion-demo",
+            "description": "A documented rehearsal demonstrates the restore path."
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome-sketching",
+      "kind": "outcome",
+      "title": "Sketch an everyday scene in ten minutes",
+      "body": "An aspiration with no active investment is valid.",
+      "area_ids": [
+        "area-sketching"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "outcome-sketching"
+        }
+      ],
+      "outcome": {
+        "state": "proposed",
+        "mode": "achieve",
+        "scale": "goal",
+        "desired_condition": "A quick sketch of an everyday scene is recognizable and enjoyable to make.",
+        "criteria": [
+          {
+            "id": "criterion-sketch",
+            "description": "Complete a recognizable ten-minute sketch with reasonable comfort."
+          }
+        ]
+      }
+    },
+    {
+      "id": "strategy-hosted",
+      "kind": "strategy",
+      "title": "Prioritize a hosted entry point",
+      "body": "",
+      "area_ids": [
+        "area-platform"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "strategy-hosted"
+        }
+      ],
+      "strategy": {
+        "state": "selected",
+        "approach": "Reduce setup steps through a hosted starting point.",
+        "assumptions": [
+          {
+            "id": "assumption-hosting",
+            "statement": "Hosting setup is currently a larger barrier than local deployment clarity."
+          }
+        ],
+        "review_conditions": [
+          "Reconsider if deployment evidence points to documentation and local setup instead."
+        ]
+      }
+    },
+    {
+      "id": "strategy-selfhost",
+      "kind": "strategy",
+      "title": "Make independent self-hosting reliable",
+      "body": "",
+      "area_ids": [
+        "area-platform"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "strategy-selfhost"
+        }
+      ],
+      "strategy": {
+        "state": "proposed",
+        "approach": "Make one documented deployment path reproducible before extending convenience services.",
+        "assumptions": [
+          {
+            "id": "assumption-local",
+            "statement": "A reliable deployment path can reveal the remaining adoption barriers."
+          }
+        ],
+        "review_conditions": [
+          "Review after observing independent deployments."
+        ]
+      }
+    },
+    {
+      "id": "strategy-concierge",
+      "kind": "strategy",
+      "title": "Operate every trial deployment personally",
+      "body": "Superseded as the main approach because the outcome concerns independent use.",
+      "area_ids": [
+        "area-platform"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "strategy-concierge"
+        }
+      ],
+      "strategy": {
+        "state": "superseded",
+        "approach": "Perform setup for trial users to observe failures directly.",
+        "assumptions": [
+          {
+            "id": "assumption-concierge",
+            "statement": "Close observation is useful during early investigation."
+          }
+        ],
+        "review_conditions": []
+      }
+    },
+    {
+      "id": "strategy-recovery",
+      "kind": "strategy",
+      "title": "Verify restores before automating them",
+      "body": "",
+      "area_ids": [
+        "area-archives"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "strategy-recovery"
+        }
+      ],
+      "strategy": {
+        "state": "selected",
+        "approach": "Verify restores and keep an offline copy before adding more automation.",
+        "assumptions": [
+          {
+            "id": "assumption-offline",
+            "statement": "The offline copy survives the relevant failure."
+          }
+        ],
+        "review_conditions": [
+          "Reassess when a new device or storage service changes the restore path."
+        ]
+      }
+    },
+    {
+      "id": "strategy-horizon",
+      "kind": "strategy",
+      "title": "Use a complete domain and direct interface",
+      "body": "",
+      "area_ids": [
+        "area-platform",
+        "area-research"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "strategy-horizon"
+        }
+      ],
+      "strategy": {
+        "state": "selected",
+        "approach": "Use the full domain, UI, and tools to learn which distinctions work in practice.",
+        "assumptions": [
+          {
+            "id": "assumption-trial",
+            "statement": "Interactions across the features matter to evaluation."
+          }
+        ],
+        "review_conditions": [
+          "Review repeated friction observed during actual use."
+        ]
+      }
+    },
+    {
+      "id": "commitment-adoption",
+      "kind": "commitment",
+      "title": "Invest in independent adoption",
+      "body": "",
+      "area_ids": [
+        "area-platform",
+        "area-community"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "commitment-adoption"
+        }
+      ],
+      "commitment": {
+        "state": "active",
+        "target_id": "strategy-hosted",
+        "scope": "Improve the chosen adoption pathway within the declared trial investment.",
+        "allocations": [
+          {
+            "id": "allocation-adoption-tokens",
+            "resource": "agent-compute",
+            "amount": "2000000",
+            "unit": "tokens",
+            "intent": "limit",
+            "external_keys": [
+              {
+                "namespace": "horizon.demo.v1",
+                "key": "allocation-adoption-tokens"
+              }
+            ]
+          }
+        ],
+        "decision_maker": "demo-person",
+        "authority_basis": {
+          "kind": "direct_decision",
+          "reference_ids": [
+            "ref-planning"
+          ],
+          "decision_ids": [
+            "decision-investment"
+          ],
+          "explanation": "Fictional explicit investment recorded for the demo."
+        }
+      }
+    },
+    {
+      "id": "commitment-horizon",
+      "kind": "commitment",
+      "title": "Exercise the complete Horizon concept",
+      "body": "",
+      "area_ids": [
+        "area-platform",
+        "area-research"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "commitment-horizon"
+        }
+      ],
+      "commitment": {
+        "state": "active",
+        "target_id": "strategy-horizon",
+        "scope": "Build and use the domain, tools, and interface for the fictional trial.",
+        "allocations": [
+          {
+            "id": "allocation-horizon-tokens",
+            "resource": "agent-compute",
+            "amount": "1000000",
+            "unit": "tokens",
+            "intent": "limit",
+            "external_keys": [
+              {
+                "namespace": "horizon.demo.v1",
+                "key": "allocation-horizon-tokens"
+              }
+            ]
+          },
+          {
+            "id": "allocation-horizon-usd",
+            "resource": "hosting-spend",
+            "amount": "30",
+            "unit": "USD",
+            "intent": "limit",
+            "external_keys": [
+              {
+                "namespace": "horizon.demo.v1",
+                "key": "allocation-horizon-usd"
+              }
+            ]
+          }
+        ],
+        "decision_maker": "demo-person",
+        "authority_basis": {
+          "kind": "direct_decision",
+          "reference_ids": [
+            "ref-planning"
+          ],
+          "decision_ids": [
+            "decision-investment"
+          ],
+          "explanation": "Fictional explicit investment recorded for the demo."
+        }
+      }
+    },
+    {
+      "id": "commitment-research",
+      "kind": "commitment",
+      "title": "Investigate representation tradeoffs",
+      "body": "",
+      "area_ids": [
+        "area-research"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "commitment-research"
+        }
+      ],
+      "commitment": {
+        "state": "paused",
+        "target_id": "inquiry-direction",
+        "scope": "Investigate the question without promising an implementation.",
+        "allocations": [
+          {
+            "id": "allocation-research-tokens",
+            "resource": "agent-compute",
+            "amount": "250000",
+            "unit": "tokens",
+            "intent": "limit",
+            "external_keys": [
+              {
+                "namespace": "horizon.demo.v1",
+                "key": "allocation-research-tokens"
+              }
+            ]
+          }
+        ],
+        "decision_maker": "demo-person",
+        "authority_basis": {
+          "kind": "direct_decision",
+          "reference_ids": [
+            "ref-planning"
+          ],
+          "decision_ids": [
+            "decision-investment"
+          ],
+          "explanation": "Fictional explicit investment recorded for the demo."
+        }
+      }
+    },
+    {
+      "id": "commitment-recovery",
+      "kind": "commitment",
+      "title": "Rehearse a recovery path",
+      "body": "",
+      "area_ids": [
+        "area-archives"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "commitment-recovery"
+        }
+      ],
+      "commitment": {
+        "state": "active",
+        "target_id": "strategy-recovery",
+        "scope": "Perform a bounded restore rehearsal.",
+        "allocations": [
+          {
+            "id": "allocation-recovery-attention",
+            "resource": "human-attention",
+            "amount": "4",
+            "unit": "hours",
+            "intent": "target",
+            "external_keys": [
+              {
+                "namespace": "horizon.demo.v1",
+                "key": "allocation-recovery-attention"
+              }
+            ]
+          }
+        ],
+        "decision_maker": "demo-person",
+        "authority_basis": {
+          "kind": "direct_decision",
+          "reference_ids": [
+            "ref-planning"
+          ],
+          "decision_ids": [
+            "decision-investment"
+          ],
+          "explanation": "Fictional explicit investment recorded for the demo."
+        }
+      }
+    },
+    {
+      "id": "commitment-writing",
+      "kind": "commitment",
+      "title": "Consider writing the architecture narrative",
+      "body": "",
+      "area_ids": [
+        "area-writing",
+        "area-community"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "commitment-writing"
+        }
+      ],
+      "commitment": {
+        "state": "proposed",
+        "target_id": "outcome-narrative",
+        "scope": "Possible writing investment for consideration.",
+        "allocations": [
+          {
+            "id": "allocation-writing-attention",
+            "resource": "human-attention",
+            "amount": "2",
+            "unit": "hours",
+            "intent": "target",
+            "external_keys": [
+              {
+                "namespace": "horizon.demo.v1",
+                "key": "allocation-writing-attention"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "commitment-practice",
+      "kind": "commitment",
+      "title": "Decline a fixed practice block",
+      "body": "",
+      "area_ids": [
+        "area-sketching"
+      ],
+      "tags": [],
+      "archived": false,
+      "provenance": {
+        "origin": "direct_statement",
+        "attributed_to": "demo-person",
+        "reference_ids": [
+          "ref-planning"
+        ],
+        "explanation": "Fictional demonstration content."
+      },
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "commitment-practice"
+        }
+      ],
+      "commitment": {
+        "state": "withdrawn",
+        "target_id": "inquiry-practice",
+        "scope": "A proposed fixed schedule was withdrawn before activation.",
+        "allocations": []
+      }
+    }
+  ],
+  "contributions": [
+    {
+      "id": "contribution-structure",
+      "record_id": "inquiry-direction",
+      "kind": "finding",
+      "body": "Distinguish source material, interpretations, current direction, and resource commitments. This is a design hypothesis in the demo.",
+      "reference_ids": [
+        "ref-review"
+      ],
+      "attributed_to": "demo-agent",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "contribution-structure"
+        }
+      ],
+      "tags": [
+        "mode:explore"
+      ]
+    },
+    {
+      "id": "contribution-digest",
+      "record_id": "possibility-digest",
+      "kind": "reflection",
+      "body": "A printed digest could connect reading with agent discussion. Interest does not imply investment.",
+      "reference_ids": [
+        "ref-planning"
+      ],
+      "attributed_to": "demo-person",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "contribution-digest"
+        }
+      ],
+      "tags": [
+        "mode:explore"
+      ]
+    },
+    {
+      "id": "contribution-adoption",
+      "record_id": "outcome-adoption",
+      "kind": "observation",
+      "body": "The fictional observation records two independent users. It does not establish ten or imply remaining work is 80 percent of a task backlog.",
+      "reference_ids": [
+        "ref-adoption"
+      ],
+      "attributed_to": "demo-agent",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "contribution-adoption"
+        }
+      ],
+      "tags": [
+        "mode:assess"
+      ]
+    },
+    {
+      "id": "contribution-recovery-old",
+      "record_id": "outcome-recoverability",
+      "kind": "observation",
+      "body": "The initial demo statement says the earlier rehearsal covers every current record collection.",
+      "reference_ids": [
+        "ref-recovery-old"
+      ],
+      "attributed_to": "demo-agent",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "contribution-recovery-old"
+        }
+      ],
+      "tags": [
+        "mode:assess"
+      ]
+    },
+    {
+      "id": "contribution-recovery-correction",
+      "record_id": "outcome-recoverability",
+      "kind": "observation",
+      "body": "Correction: the earlier rehearsal predates a new device and does not establish the current restore path.",
+      "reference_ids": [
+        "ref-recovery-new"
+      ],
+      "attributed_to": "demo-agent",
+      "supersedes_id": "contribution-recovery-old",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "contribution-recovery-correction"
+        }
+      ],
+      "tags": [
+        "mode:assess"
+      ]
+    },
+    {
+      "id": "contribution-return",
+      "record_id": "inquiry-practice",
+      "kind": "synthesis",
+      "body": "The inquiry was paused because another outcome received attention. The open question is which enjoyable activity is worth repeating; no date was selected.",
+      "reference_ids": [
+        "ref-review"
+      ],
+      "attributed_to": "demo-agent",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "contribution-return"
+        }
+      ],
+      "tags": [
+        "mode:reflect"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "decision-concierge",
+      "choice": "Use a personally operated trial first.",
+      "rationale": "Observe setup problems while the approach is exploratory.",
+      "affected_record_ids": [
+        "strategy-concierge",
+        "outcome-adoption"
+      ],
+      "attributed_to": "demo-person",
+      "reference_ids": [
+        "ref-planning"
+      ],
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "decision-concierge"
+        }
+      ]
+    },
+    {
+      "id": "decision-pathway",
+      "choice": "Replace the personally operated approach with a hosted starting point.",
+      "rationale": "The desired outcome requires independent use.",
+      "affected_record_ids": [
+        "strategy-concierge",
+        "strategy-hosted",
+        "outcome-adoption"
+      ],
+      "attributed_to": "demo-person",
+      "reference_ids": [
+        "ref-review"
+      ],
+      "supersedes_id": "decision-concierge",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "decision-pathway"
+        }
+      ]
+    },
+    {
+      "id": "decision-investment",
+      "choice": "Authorize the declared demo investments and pause the exploratory allocation.",
+      "rationale": "Concentrate on the adoption and recovery outcomes while retaining the inquiry.",
+      "affected_record_ids": [
+        "commitment-adoption",
+        "commitment-horizon",
+        "commitment-research",
+        "commitment-recovery"
+      ],
+      "attributed_to": "demo-person",
+      "reference_ids": [
+        "ref-planning"
+      ],
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "decision-investment"
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "assessment-adoption",
+      "outcome_id": "outcome-adoption",
+      "as_of": "2026-11-24T16:00:00Z",
+      "judgment": "partly_met",
+      "observations": [
+        {
+          "criterion_id": "criterion-users",
+          "text": "Fictional observed independent users.",
+          "decimal_value": "2",
+          "unit": "users"
+        }
+      ],
+      "reference_ids": [
+        "ref-adoption"
+      ],
+      "attributed_to": "demo-agent",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "assessment-adoption"
+        }
+      ]
+    },
+    {
+      "id": "assessment-recovery-old",
+      "outcome_id": "outcome-recoverability",
+      "as_of": "2026-11-12T16:00:00Z",
+      "judgment": "met",
+      "observations": [
+        {
+          "criterion_id": "criterion-recoverable",
+          "text": "The earlier fictional restore rehearsal passed."
+        }
+      ],
+      "reference_ids": [
+        "ref-recovery-old"
+      ],
+      "attributed_to": "demo-person",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "assessment-recovery-old"
+        }
+      ]
+    },
+    {
+      "id": "assessment-recovery-new",
+      "outcome_id": "outcome-recoverability",
+      "as_of": "2026-11-25T16:00:00Z",
+      "judgment": "partly_met",
+      "observations": [
+        {
+          "criterion_id": "criterion-recoverable",
+          "text": "A new device leaves one record collection's restore path unverified."
+        }
+      ],
+      "reference_ids": [
+        "ref-recovery-new"
+      ],
+      "attributed_to": "demo-person",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "assessment-recovery-new"
+        }
+      ]
+    },
+    {
+      "id": "assessment-clarity",
+      "outcome_id": "outcome-clarity",
+      "as_of": "2026-11-26T16:00:00Z",
+      "judgment": "unknown",
+      "observations": [
+        {
+          "criterion_id": "criterion-explain",
+          "text": "No observation against this criterion has yet been collected."
+        }
+      ],
+      "reference_ids": [],
+      "attributed_to": "demo-person",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "assessment-clarity"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "relation-adoption-ecosystem",
+      "kind": "advances",
+      "source": {
+        "type": "record",
+        "id": "outcome-adoption"
+      },
+      "target": {
+        "type": "record",
+        "id": "outcome-ecosystem"
+      },
+      "rationale": "",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "relation-adoption-ecosystem"
+        }
+      ]
+    },
+    {
+      "id": "relation-horizon-ecosystem",
+      "kind": "advances",
+      "source": {
+        "type": "record",
+        "id": "outcome-horizon"
+      },
+      "target": {
+        "type": "record",
+        "id": "outcome-ecosystem"
+      },
+      "rationale": "",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "relation-horizon-ecosystem"
+        }
+      ]
+    },
+    {
+      "id": "relation-narrative-adoption",
+      "kind": "advances",
+      "source": {
+        "type": "record",
+        "id": "outcome-narrative"
+      },
+      "target": {
+        "type": "record",
+        "id": "outcome-adoption"
+      },
+      "rationale": "",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "relation-narrative-adoption"
+        }
+      ]
+    },
+    {
+      "id": "relation-hosted-adoption",
+      "kind": "advances",
+      "source": {
+        "type": "record",
+        "id": "strategy-hosted"
+      },
+      "target": {
+        "type": "record",
+        "id": "outcome-adoption"
+      },
+      "rationale": "",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "relation-hosted-adoption"
+        }
+      ]
+    },
+    {
+      "id": "relation-selfhost-adoption",
+      "kind": "advances",
+      "source": {
+        "type": "record",
+        "id": "strategy-selfhost"
+      },
+      "target": {
+        "type": "record",
+        "id": "outcome-adoption"
+      },
+      "rationale": "",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "relation-selfhost-adoption"
+        }
+      ]
+    },
+    {
+      "id": "relation-hosted-concierge",
+      "kind": "supersedes",
+      "source": {
+        "type": "record",
+        "id": "strategy-hosted"
+      },
+      "target": {
+        "type": "record",
+        "id": "strategy-concierge"
+      },
+      "rationale": "",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "relation-hosted-concierge"
+        }
+      ]
+    },
+    {
+      "id": "relation-horizon-outcome",
+      "kind": "advances",
+      "source": {
+        "type": "record",
+        "id": "strategy-horizon"
+      },
+      "target": {
+        "type": "record",
+        "id": "outcome-horizon"
+      },
+      "rationale": "",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "relation-horizon-outcome"
+        }
+      ]
+    },
+    {
+      "id": "relation-recovery-standard",
+      "kind": "advances",
+      "source": {
+        "type": "record",
+        "id": "outcome-recovery-demo"
+      },
+      "target": {
+        "type": "record",
+        "id": "outcome-recoverability"
+      },
+      "rationale": "",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "relation-recovery-standard"
+        }
+      ]
+    },
+    {
+      "id": "relation-recovery-approach",
+      "kind": "advances",
+      "source": {
+        "type": "record",
+        "id": "strategy-recovery"
+      },
+      "target": {
+        "type": "record",
+        "id": "outcome-recovery-demo"
+      },
+      "rationale": "",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "relation-recovery-approach"
+        }
+      ]
+    },
+    {
+      "id": "relation-research-horizon",
+      "kind": "informs",
+      "source": {
+        "type": "record",
+        "id": "inquiry-direction"
+      },
+      "target": {
+        "type": "record",
+        "id": "outcome-horizon"
+      },
+      "rationale": "",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "relation-research-horizon"
+        }
+      ]
+    },
+    {
+      "id": "relation-possibility-horizon",
+      "kind": "inspires",
+      "source": {
+        "type": "record",
+        "id": "possibility-horizon"
+      },
+      "target": {
+        "type": "record",
+        "id": "outcome-horizon"
+      },
+      "rationale": "",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "relation-possibility-horizon"
+        }
+      ]
+    },
+    {
+      "id": "relation-digest-reading",
+      "kind": "relates_to",
+      "source": {
+        "type": "record",
+        "id": "possibility-digest"
+      },
+      "target": {
+        "type": "record",
+        "id": "interest-reading"
+      },
+      "rationale": "",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "relation-digest-reading"
+        }
+      ]
+    },
+    {
+      "id": "relation-structure-outcome",
+      "kind": "informs",
+      "source": {
+        "type": "contribution",
+        "id": "contribution-structure"
+      },
+      "target": {
+        "type": "record",
+        "id": "outcome-horizon"
+      },
+      "rationale": "",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "relation-structure-outcome"
+        }
+      ]
+    },
+    {
+      "id": "relation-evidence-adoption",
+      "kind": "supports",
+      "source": {
+        "type": "reference",
+        "id": "ref-adoption"
+      },
+      "target": {
+        "type": "record",
+        "id": "outcome-adoption"
+      },
+      "rationale": "",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "relation-evidence-adoption"
+        }
+      ]
+    },
+    {
+      "id": "relation-recovery-challenge",
+      "kind": "challenges",
+      "source": {
+        "type": "contribution",
+        "id": "contribution-recovery-correction"
+      },
+      "target": {
+        "type": "record",
+        "id": "strategy-recovery"
+      },
+      "rationale": "",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "relation-recovery-challenge"
+        }
+      ]
+    },
+    {
+      "id": "relation-skift-adoption",
+      "kind": "informs",
+      "source": {
+        "type": "reference",
+        "id": "ref-skift-adoption"
+      },
+      "target": {
+        "type": "record",
+        "id": "outcome-adoption"
+      },
+      "rationale": "",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "relation-skift-adoption"
+        }
+      ]
+    },
+    {
+      "id": "relation-skift-recovery",
+      "kind": "informs",
+      "source": {
+        "type": "reference",
+        "id": "ref-skift-recovery"
+      },
+      "target": {
+        "type": "record",
+        "id": "outcome-recovery-demo"
+      },
+      "rationale": "",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "relation-skift-recovery"
+        }
+      ]
+    },
+    {
+      "id": "relation-repository",
+      "kind": "informs",
+      "source": {
+        "type": "reference",
+        "id": "ref-repository"
+      },
+      "target": {
+        "type": "record",
+        "id": "outcome-horizon"
+      },
+      "rationale": "",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "relation-repository"
+        }
+      ]
+    },
+    {
+      "id": "relation-narrative-sequence",
+      "kind": "precedes",
+      "source": {
+        "type": "record",
+        "id": "outcome-narrative"
+      },
+      "target": {
+        "type": "record",
+        "id": "outcome-adoption"
+      },
+      "rationale": "Advisory demo sequencing; does not block any work.",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "relation-narrative-sequence"
+        }
+      ]
+    }
+  ],
+  "placements": [
+    {
+      "id": "placement-adoption-global",
+      "subject_id": "outcome-adoption",
+      "scope": {
+        "global": true
+      },
+      "rank": "a",
+      "pinned": true,
+      "horizon": "Now",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "placement-adoption-global"
+        }
+      ]
+    },
+    {
+      "id": "placement-horizon-global",
+      "subject_id": "outcome-horizon",
+      "scope": {
+        "global": true
+      },
+      "rank": "b",
+      "pinned": true,
+      "horizon": "Now",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "placement-horizon-global"
+        }
+      ]
+    },
+    {
+      "id": "placement-recovery-global",
+      "subject_id": "outcome-recovery-demo",
+      "scope": {
+        "global": true
+      },
+      "rank": "c",
+      "pinned": false,
+      "horizon": "Next",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "placement-recovery-global"
+        }
+      ]
+    },
+    {
+      "id": "placement-standard-global",
+      "subject_id": "outcome-recoverability",
+      "scope": {
+        "global": true
+      },
+      "rank": "d",
+      "pinned": true,
+      "horizon": "Ongoing",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "placement-standard-global"
+        }
+      ]
+    },
+    {
+      "id": "placement-narrative-global",
+      "subject_id": "outcome-narrative",
+      "scope": {
+        "global": true
+      },
+      "rank": "e",
+      "pinned": false,
+      "horizon": "Later",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "placement-narrative-global"
+        }
+      ]
+    },
+    {
+      "id": "placement-narrative-writing",
+      "subject_id": "outcome-narrative",
+      "scope": {
+        "area_id": "area-writing"
+      },
+      "rank": "a",
+      "pinned": true,
+      "horizon": "Now",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "placement-narrative-writing"
+        }
+      ]
+    },
+    {
+      "id": "placement-narrative-steading",
+      "subject_id": "outcome-narrative",
+      "scope": {
+        "area_id": "area-steading"
+      },
+      "rank": "d",
+      "pinned": false,
+      "horizon": "Next",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "placement-narrative-steading"
+        }
+      ]
+    },
+    {
+      "id": "placement-sketching-global",
+      "subject_id": "outcome-sketching",
+      "scope": {
+        "global": true
+      },
+      "rank": "f",
+      "pinned": false,
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "placement-sketching-global"
+        }
+      ]
+    },
+    {
+      "id": "placement-hosted-platform",
+      "subject_id": "strategy-hosted",
+      "scope": {
+        "area_id": "area-platform"
+      },
+      "rank": "a",
+      "pinned": false,
+      "horizon": "Now",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "placement-hosted-platform"
+        }
+      ]
+    },
+    {
+      "id": "placement-selfhost-platform",
+      "subject_id": "strategy-selfhost",
+      "scope": {
+        "area_id": "area-platform"
+      },
+      "rank": "b",
+      "pinned": false,
+      "horizon": "Alternative",
+      "external_keys": [
+        {
+          "namespace": "horizon.demo.v1",
+          "key": "placement-selfhost-platform"
+        }
+      ]
+    }
+  ],
+  "revision_stories": [
+    {
+      "record_id": "strategy-concierge",
+      "initial_overrides": {
+        "strategy.state": "selected"
+      },
+      "final_from_record": true,
+      "description": "Create the original approach as selected, then supersede it in the same changeset that creates the replacement relation and records the new decision."
+    },
+    {
+      "record_id": "inquiry-practice",
+      "initial_overrides": {
+        "inquiry.state": "open"
+      },
+      "final_from_record": true,
+      "description": "Create as open, then explicitly pause with the return-context contribution."
+    },
+    {
+      "record_id": "commitment-research",
+      "initial_overrides": {
+        "commitment.state": "active"
+      },
+      "final_from_record": true,
+      "description": "Create the authorized investment as active, then pause it without changing the inquiry state or outcome direction."
+    }
+  ],
+  "expected_baseline": {
+    "unique_records": 29,
+    "active_commitment_ids": [
+      "commitment-adoption",
+      "commitment-horizon",
+      "commitment-recovery"
+    ],
+    "paused_commitment_ids": [
+      "commitment-research"
+    ],
+    "active_declared_allocations": [
+      {
+        "resource": "agent-compute",
+        "unit": "tokens",
+        "intent": "limit",
+        "amount": "3000000"
+      },
+      {
+        "resource": "hosting-spend",
+        "unit": "USD",
+        "intent": "limit",
+        "amount": "30"
+      },
+      {
+        "resource": "human-attention",
+        "unit": "hours",
+        "intent": "target",
+        "amount": "4"
+      }
+    ],
+    "important_cases": [
+      "A cross-area outcome appears once in a global or ancestor union.",
+      "Writing shows the narrative in Now; Steading shows it in Next; the global view shows it in Later.",
+      "The recoverability maintenance outcome remains pursuing even though its earlier assessment was met.",
+      "The latest recovery assessment is partly_met, and the earlier observation remains visible.",
+      "The proposed writing allocation and paused research allocation do not enter active totals.",
+      "No active commitment targets the printed-digest possibility or the unassigned board-game possibility.",
+      "Example external URIs may be unavailable without breaking the product."
+    ]
+  }
+}
