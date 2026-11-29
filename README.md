@@ -8,7 +8,7 @@ One Connect-RPC contract serves a web UI built into the binary, a CLI, and MCP t
 
 ## Status
 
-horizon is being built. Its design is in [docs](docs/), and its backlog is the `horizon` project in skift. Nothing has been released.
+horizon runs: the service, the web UI built into it, the CLI, and the MCP tools are complete against the [design](docs/), and the [acceptance scenarios](docs/acceptance.md) are automated end to end ([scenarios and their proofs](tests/acceptance/scenarios.md)). Nothing has been released yet, so the schema and the contract may still change without a migration path from an earlier version.
 
 ## Documentation
 
@@ -17,6 +17,13 @@ To understand what it is:
 - [Vision and decisions](docs/vision.md)
 - [Requirements](docs/requirements.md)
 - [Research rationale](docs/rationale.md)
+
+To run it or work in it:
+
+- [Operating horizon](docs/operating.md): from a clean checkout to a running instance, and its backups
+- [Working in horizon as an agent](docs/agents.md), with the [Claude Code plugin](plugin/horizon/README.md)
+- [The CLI](docs/cli.md) and [its configuration](docs/configuration.md)
+- [Recovery](docs/recovery.md) and the [export format](docs/export-format.md)
 
 To look something up:
 

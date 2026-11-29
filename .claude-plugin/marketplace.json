@@ -1,0 +1,14 @@
+{
+  "name": "horizon",
+  "description": "The horizon plugin: registers horizon's MCP server and teaches an agent to orient in, author, and reconcile a person's exploration and direction.",
+  "owner": {
+    "name": "Ivy Evans"
+  },
+  "plugins": [
+    {
+      "name": "horizon",
+      "source": "./plugin/horizon",
+      "version": "0.1.0"
+    }
+  ]
+}

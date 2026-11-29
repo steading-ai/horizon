@@ -1,0 +1,10 @@
+{
+  "name": "horizon",
+  "version": "0.1.0",
+  "description": "Exploration, strategic direction, and ambitious goals. Registers the horizon MCP server and teaches the model to read direction boundedly, author safely, keep attribution honest, and reconcile a conversation without inventing work.",
+  "author": {
+    "name": "Ivy Evans"
+  },
+  "repository": "https://github.com/steading-ai/horizon",
+  "license": "ISC"
+}
