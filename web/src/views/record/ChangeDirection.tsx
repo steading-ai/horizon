@@ -170,7 +170,7 @@ export function ChangeDirection({ record, onClose }: { record: RecordMessage; on
   };
 
   const refuse = (message: string) => {
-    setFailure({ message, reason: "", allowed: [], unconfirmed: false, conflict: false });
+    setFailure({ message, reason: "", allowed: [], affected: [], unconfirmed: false, conflict: false });
   };
 
   const submit = async () => {

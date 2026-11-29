@@ -5,6 +5,7 @@ import { parseSearch, type ShellSearch } from "./lib/scope";
 import { queryOf } from "./shell/search";
 import { Shell } from "./shell/Shell";
 import { Activity, activitySearchOf, type ActivitySearch } from "./views/Activity";
+import { Areas } from "./views/Areas";
 import { Exploration } from "./views/Exploration";
 import { Inquiries } from "./views/Inquiries";
 import { Compare, compareSearchOf, type CompareSearch } from "./views/Compare";
@@ -84,7 +85,9 @@ const compare = createRoute({
 
 const record = createRoute({ getParentRoute: () => rootRoute, path: "/records/$recordId", component: RecordPage });
 
-const routeTree = rootRoute.addChildren([overview, roadmap, exploration, activity, inquiries, portfolio, history, search, context, compare, record]);
+const areas = createRoute({ getParentRoute: () => rootRoute, path: "/areas", component: Areas });
+
+const routeTree = rootRoute.addChildren([overview, roadmap, exploration, activity, inquiries, portfolio, history, search, context, compare, record, areas]);
 
 export function newRouter(queryClient: QueryClient) {
   return createRouter({ routeTree, context: { queryClient }, defaultPreload: false, scrollRestoration: true });

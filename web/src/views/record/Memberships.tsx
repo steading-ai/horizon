@@ -1,14 +1,13 @@
-import { useMutation } from "@connectrpc/connect-query";
-import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 
 import type { Record as RecordMessage } from "../../gen/horizon/v1/resources_pb";
-import { HorizonService } from "../../gen/horizon/v1/service_pb";
-import { failureOf, type Failure } from "../../lib/errors";
+import { parentsOf } from "../../lib/areaTree";
+import type { Failure } from "../../lib/errors";
 import { searchFor } from "../../lib/scope";
 import { announce } from "../../shell/announce";
 import { useAreas } from "../../shell/areas";
+import { useOrganize } from "../areas/Organize";
 
 /**
  * Memberships lists the areas a record belongs to, each a route to that
@@ -17,7 +16,8 @@ import { useAreas } from "../../shell/areas";
  * copies it (docs/ux.md §3).
  */
 export function Memberships({ record }: { record: RecordMessage }) {
-  const areas = useAreas();
+  // Archived areas are named too: a record in one stays in it, visibly.
+  const areas = useAreas({ archived: true });
   const [editing, setEditing] = useState(false);
   const editButton = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef(false);
@@ -27,7 +27,7 @@ export function Memberships({ record }: { record: RecordMessage }) {
       editButton.current?.focus();
     }
   }, [editing]);
-  const nameOf = (id: string) => areas.entries?.find((e) => e.area?.id === id)?.area?.name ?? id;
+  const areaOf = (id: string) => areas.entries?.find((e) => e.area?.id === id)?.area;
   return (
     <section className="detail-section" aria-labelledby="memberships-heading">
       <div className="section-head">
@@ -60,8 +60,9 @@ export function Memberships({ record }: { record: RecordMessage }) {
           {record.areaIds.map((id) => (
             <li key={id}>
               <Link to="." search={(prev) => searchFor({ kind: "area", areaId: id, descendants: false }, prev)}>
-                {nameOf(id)}
+                {areaOf(id)?.name ?? "An area that is not available"}
               </Link>
+              {areaOf(id)?.archived ? <span className="muted"> (archived)</span> : null}
             </li>
           ))}
         </ul>
@@ -71,28 +72,35 @@ export function Memberships({ record }: { record: RecordMessage }) {
 }
 
 function MembershipEditor({ record, onDone }: { record: RecordMessage; onDone: () => void }) {
-  const areas = useAreas();
+  const all = useAreas({ archived: true });
   const id = useId();
-  const queryClient = useQueryClient();
-  const set = useMutation(HorizonService.method.setRecordAreas);
+  const organize = useOrganize();
   const [chosen, setChosen] = useState<string[]>(record.areaIds);
   const [filter, setFilter] = useState("");
   const [failure, setFailure] = useState<Failure | null>(null);
-  const shown = (areas.entries ?? []).filter((e) => e.area && e.area.name.toLowerCase().includes(filter.trim().toLowerCase()));
+  // Archived areas are offered only where the record already is, so a
+  // membership in one can be seen and removed, never newly made.
+  const shown = (all.entries ?? []).filter(
+    (e) => e.area && (!e.area.archived || record.areaIds.includes(e.area.id)) && e.area.name.toLowerCase().includes(filter.trim().toLowerCase()),
+  );
 
+  // A change that would strand one of the record's area placements asks
+  // what becomes of each before anything is saved.
   const save = async () => {
     setFailure(null);
-    try {
-      await set.mutateAsync({
-        idempotencyKey: crypto.randomUUID(),
-        mutation: { recordId: record.id, expectedRevision: record.meta?.revision ?? 0n, areaIds: chosen },
-      });
+    const entries = all.entries ?? [];
+    const outcome = await organize.propose({
+      mutations: [{ operation: { case: "setRecordAreas", value: { recordId: record.id, expectedRevision: record.meta?.revision ?? 0n, areaIds: chosen } } }],
+      rationale: "",
+      parents: parentsOf(entries),
+      order: entries.filter((e) => e.area && !e.area.archived).map((e) => e.area?.id ?? ""),
+      areasOf: (subject) => (subject.id === record.id ? chosen : subject.areaIds),
+    });
+    if (outcome.kind === "applied") {
       announce("Areas saved.");
-      await queryClient.invalidateQueries();
       onDone();
-    } catch (err) {
-      setFailure(failureOf(err));
-    }
+    } else if (outcome.kind === "refused") setFailure(outcome.failure);
+    else announce("Nothing was changed.");
   };
 
   return (
@@ -124,6 +132,7 @@ function MembershipEditor({ record, onDone }: { record: RecordMessage; onDone: (
                 }}
               />
               {e.area.name}
+              {e.area.archived ? <span className="muted"> (archived)</span> : null}
             </label>
           ) : null,
         )}
@@ -131,18 +140,21 @@ function MembershipEditor({ record, onDone }: { record: RecordMessage; onDone: (
       </fieldset>
       {failure ? (
         <p className="error-text" role="alert">
-          {failure.conflict ? "The record changed since this was shown; check its areas and save again. " : "Not saved: "}
+          {failure.conflict
+            ? "Not saved: something it depends on changed since this was shown. Check the areas and save again; any choices made for placements are kept. "
+            : "Not saved: "}
           {failure.message}
         </p>
       ) : null}
       <div className="dialog-actions">
-        <button type="button" className="button" onClick={onDone} disabled={set.isPending}>
+        <button type="button" className="button" onClick={onDone} disabled={organize.busy}>
           Cancel
         </button>
-        <button type="button" className="button primary" onClick={() => void save()} disabled={set.isPending}>
-          {set.isPending ? "Saving…" : "Save areas"}
+        <button type="button" className="button primary" onClick={() => void save()} disabled={organize.busy || !all.complete}>
+          {organize.busy ? "Saving…" : "Save areas"}
         </button>
       </div>
+      {organize.dialog}
     </div>
   );
 }

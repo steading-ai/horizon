@@ -99,7 +99,7 @@ export function SupersedeStrategy({ record, onClose }: { record: RecordMessage; 
 
   const submit = async () => {
     if (!title.trim() || !approach.trim()) {
-      setFailure({ message: "The replacement needs a title and an approach.", reason: "", allowed: [], unconfirmed: false, conflict: false });
+      setFailure({ message: "The replacement needs a title and an approach.", reason: "", allowed: [], affected: [], unconfirmed: false, conflict: false });
       return;
     }
     setFailure(null);

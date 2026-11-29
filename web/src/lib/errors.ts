@@ -1,6 +1,7 @@
 import { Code, ConnectError } from "@connectrpc/connect";
 
 import { ErrorDetailSchema, ErrorReason } from "../gen/horizon/v1/errors_pb";
+import type { ResourceRef } from "../gen/horizon/v1/resources_pb";
 
 /** Failure is a server's answer to a refused request, as the UI uses it. */
 export interface Failure {
@@ -14,6 +15,8 @@ export interface Failure {
   field?: string;
   currentRevision?: bigint;
   allowed: string[];
+  /** affected are the other resources the refusal concerns, such as the placements a change would strand. */
+  affected: ResourceRef[];
   /** unconfirmed is true when the service may not have heard the request. */
   unconfirmed: boolean;
   conflict: boolean;
@@ -45,6 +48,7 @@ export function failureOf(err: unknown): Failure {
     ...(detail?.fieldPath ? { field: fieldKey(detail.fieldPath) } : {}),
     ...(detail?.currentRevision !== undefined ? { currentRevision: detail.currentRevision } : {}),
     allowed: detail?.allowed ?? [],
+    affected: detail?.affected ?? [],
     unconfirmed: !detail && unconfirmedCodes.includes(e.code),
     conflict: detail?.reason === ErrorReason.REVISION_CONFLICT,
   };

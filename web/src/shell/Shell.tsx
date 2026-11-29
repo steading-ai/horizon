@@ -19,6 +19,7 @@ import { ResourceType } from "../gen/horizon/v1/resources_pb";
 import { scopeOf, scopeParams, searchFor } from "../lib/scope";
 import { RecordPanel } from "../views/RecordPanel";
 import { AreaDrawer } from "./AreaDrawer";
+import { remember, remembered } from "./prefs";
 import { DemoBanner, StaleBanner } from "./Banners";
 import { announcerId } from "./announce";
 import { LiveProvider } from "./live";
@@ -35,24 +36,6 @@ const views = [
   { to: "/history", label: "History", icon: HistoryIcon, create: "outcome" },
   { to: "/search", label: "Search", icon: SearchIcon, create: "outcome" },
 ] as const satisfies readonly { to: string; label: string; icon: unknown; create: CreateKind }[];
-
-/** remembered reads a layout preference this browser keeps. */
-function remembered(key: string, fallback: boolean): boolean {
-  try {
-    const v = localStorage.getItem(key);
-    return v === null ? fallback : v === "1";
-  } catch {
-    return fallback;
-  }
-}
-
-function remember(key: string, value: boolean) {
-  try {
-    localStorage.setItem(key, value ? "1" : "0");
-  } catch {
-    // A browser that keeps nothing simply forgets the preference.
-  }
-}
 
 export function Shell() {
   return (

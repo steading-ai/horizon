@@ -263,7 +263,7 @@ export function TransitionDialog({ record, to, onClose }: { record: RecordMessag
     try {
       if (adopting && fresh.kind !== "") {
         if (!fresh.title.trim() || !fresh.detail.trim()) {
-          setFailure({ message: `A new ${fresh.kind} needs a title and its ${detailLabel[fresh.kind].toLowerCase()}.`, reason: "", allowed: [], unconfirmed: false, conflict: false });
+          setFailure({ message: `A new ${fresh.kind} needs a title and its ${detailLabel[fresh.kind].toLowerCase()}.`, reason: "", allowed: [], affected: [], unconfirmed: false, conflict: false });
           return;
         }
         await apply.mutateAsync({
@@ -283,7 +283,7 @@ export function TransitionDialog({ record, to, onClose }: { record: RecordMessag
         });
       } else if (activating) {
         const refuse = (message: string) => {
-          setFailure({ message, reason: "", allowed: [], unconfirmed: false, conflict: false });
+          setFailure({ message, reason: "", allowed: [], affected: [], unconfirmed: false, conflict: false });
         };
         if (!maker.trim() || !explanation.trim()) {
           refuse("Say who decided, and why the investment is authorized.");

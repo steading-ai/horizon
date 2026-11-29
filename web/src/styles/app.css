@@ -1531,3 +1531,100 @@ dialog.wide {
   cursor: pointer;
   color: var(--text-muted);
 }
+
+/* Areas: the settings view, the drawer's foot, and placement resolution. */
+
+.area-list {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  max-width: 52rem;
+}
+
+.area-row {
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+  padding-right: var(--space-2);
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.area-row:first-child {
+  border-top: 0;
+}
+
+.area-row.archived .row-title {
+  color: var(--text-muted);
+}
+
+.area-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.area-head {
+  flex: 1;
+  min-width: 0;
+}
+
+.area-head[draggable="true"] {
+  cursor: grab;
+}
+
+.area-row .row-head,
+.area-row .row-fact {
+  margin: 0;
+}
+
+.arrange-panel > * + * {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.area-describe .field,
+.area-move .field {
+  max-width: 28rem;
+  margin-bottom: var(--space-2);
+}
+
+.new-area {
+  align-items: flex-end;
+  margin-bottom: var(--space-3);
+}
+
+.drawer-foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4) 0;
+  border-top: 1px solid var(--border);
+  font-size: var(--text-sm);
+}
+
+.archived-name {
+  color: var(--text-muted);
+}
+
+.tree-mark {
+  font-size: var(--text-xs);
+}
+
+.placement-resolution fieldset.stranded {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.placement-resolution fieldset.stranded legend {
+  padding: 0 var(--space-1);
+  font-weight: 600;
+}
+
+.placement-resolution fieldset.stranded .toggle {
+  display: flex;
+  margin-top: var(--space-1);
+}
