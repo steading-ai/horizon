@@ -168,7 +168,7 @@ var _ = Describe("A request that changes nothing", Label(testsupport.DBLabel), f
 		Expect(res.GetResources()).To(HaveLen(1))
 		Expect(res.GetResources()[0].GetResource().GetArea().GetMeta().GetRevision()).To(Equal(int64(2)))
 		Expect(w.count(ctx, "changesets")).To(Equal(changesets))
-		head, err := w.svc.GetChangeHead(ctx)
+		head, err := w.svc.GetChangeHead(ctx, &horizonv1.GetChangeHeadRequest{})
 		Expect(err).NotTo(HaveOccurred())
 		Expect(res.GetCursor()).To(Equal(head.GetCursor()))
 	})
@@ -277,7 +277,7 @@ var _ = Describe("A ChangeSet held open mid-commit", Label(testsupport.DBLabel),
 	It("is invisible to the log until it commits, and is then seen after everything before it", func(ctx SpecContext) {
 		w := newWorld(ctx)
 		w.area(ctx, "Before")
-		head, err := w.svc.GetChangeHead(ctx)
+		head, err := w.svc.GetChangeHead(ctx, &horizonv1.GetChangeHeadRequest{})
 		Expect(err).NotTo(HaveOccurred())
 
 		holding, release := make(chan struct{}), make(chan struct{})
@@ -300,7 +300,7 @@ var _ = Describe("A ChangeSet held open mid-commit", Label(testsupport.DBLabel),
 
 		By("while it is held, the head and the log stop at what was committed before it")
 		Consistently(func() []int64 { return fullLog(ctx, w, head.GetCursor()) }, "300ms").Should(BeEmpty())
-		now, err := w.svc.GetChangeHead(ctx)
+		now, err := w.svc.GetChangeHead(ctx, &horizonv1.GetChangeHeadRequest{})
 		Expect(err).NotTo(HaveOccurred())
 		Expect(now.GetCursor()).To(Equal(head.GetCursor()))
 

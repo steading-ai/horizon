@@ -606,7 +606,8 @@ type HorizonServiceClient interface {
 	GetResourceHistory(context.Context, *v1.GetResourceHistoryRequest) (*v1.GetResourceHistoryResponse, error)
 	// GetChangeSet returns one committed ChangeSet.
 	GetChangeSet(context.Context, *v1.GetChangeSetRequest) (*v1.GetChangeSetResponse, error)
-	// GetChangeHead returns the current change cursor.
+	// GetChangeHead returns the current change cursor, or the cursor as it
+	// stood at an earlier time.
 	GetChangeHead(context.Context, *v1.GetChangeHeadRequest) (*v1.GetChangeHeadResponse, error)
 	// ListChanges returns complete committed ChangeSets after a cursor, in
 	// commit order.
@@ -761,7 +762,8 @@ type HorizonServiceHandler interface {
 	GetResourceHistory(context.Context, *v1.GetResourceHistoryRequest) (*v1.GetResourceHistoryResponse, error)
 	// GetChangeSet returns one committed ChangeSet.
 	GetChangeSet(context.Context, *v1.GetChangeSetRequest) (*v1.GetChangeSetResponse, error)
-	// GetChangeHead returns the current change cursor.
+	// GetChangeHead returns the current change cursor, or the cursor as it
+	// stood at an earlier time.
 	GetChangeHead(context.Context, *v1.GetChangeHeadRequest) (*v1.GetChangeHeadResponse, error)
 	// ListChanges returns complete committed ChangeSets after a cursor, in
 	// commit order.

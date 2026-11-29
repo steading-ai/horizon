@@ -31,8 +31,8 @@ func (s *Service) GetChangeSet(ctx context.Context, req *horizonv1.GetChangeSetR
 }
 
 // GetChangeHead implements horizonv1connect.HorizonServiceHandler.
-func (s *Service) GetChangeHead(ctx context.Context, _ *horizonv1.GetChangeHeadRequest) (*horizonv1.GetChangeHeadResponse, error) {
-	res, err := s.domain.GetChangeHead(ctx)
+func (s *Service) GetChangeHead(ctx context.Context, req *horizonv1.GetChangeHeadRequest) (*horizonv1.GetChangeHeadResponse, error) {
+	res, err := s.domain.GetChangeHead(ctx, req)
 	return res, connectError(err)
 }
 

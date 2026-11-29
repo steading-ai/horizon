@@ -32,7 +32,7 @@ export function SearchView() {
             {hits.data.hits.map((h) => (
               <li key={`${String(h.resource?.type)}:${h.resource?.id ?? ""}`} style={{ padding: "8px 0", borderBottom: "1px solid var(--border)" }}>
                 {h.resource?.type === ResourceType.RECORD ? (
-                  <Link to="." search={(prev) => ({ ...prev, record: h.resource?.id })}>
+                  <Link to="." resetScroll={false} search={(prev) => ({ ...prev, record: h.resource?.id })}>
                     <strong>{h.title}</strong>
                   </Link>
                 ) : (

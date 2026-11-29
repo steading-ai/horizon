@@ -228,8 +228,19 @@ func (s *Service) GetChangeSet(ctx context.Context, req *horizonv1.GetChangeSetR
 	return res, nil
 }
 
-// GetChangeHead returns the latest committed ChangeSet's sequence.
-func (s *Service) GetChangeHead(ctx context.Context) (*horizonv1.GetChangeHeadResponse, error) {
+// GetChangeHead returns the latest committed ChangeSet's sequence, now or
+// as it stood at as_of.
+func (s *Service) GetChangeHead(ctx context.Context, req *horizonv1.GetChangeHeadRequest) (*horizonv1.GetChangeHeadResponse, error) {
+	if req.AsOf != nil {
+		if err := req.GetAsOf().CheckValid(); err != nil {
+			return nil, invalidField("as_of", "as_of is not a valid time: %v", err)
+		}
+		head, err := s.store.Queries().HeadSeqAt(ctx, req.GetAsOf().AsTime())
+		if err != nil {
+			return nil, err
+		}
+		return &horizonv1.GetChangeHeadResponse{Cursor: head, ObservedAt: timestamppb.Now()}, nil
+	}
 	head, err := s.head(ctx)
 	if err != nil {
 		return nil, err

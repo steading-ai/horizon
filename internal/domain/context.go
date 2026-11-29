@@ -145,7 +145,13 @@ func (s *Service) GetContext(ctx context.Context, req *horizonv1.GetContextReque
 			continue
 		default:
 			spec := sectionRecords[sec]
-			found, err = a.records(ctx, recordFilter(spec.kind, spec.states))
+			p := recordFilter(spec.kind, spec.states)
+			if sec == horizonv1.ContextSection_CONTEXT_SECTION_COMMITMENTS {
+				// Archiving only hides: an archived active commitment still
+				// counts (docs/domain-model.md §5), so it is not left out.
+				p.Archived = nil
+			}
+			found, err = a.records(ctx, p)
 		}
 		if err != nil {
 			return nil, err

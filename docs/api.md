@@ -39,7 +39,7 @@ Names may change before the first release if their semantics and client coverage
 | `GetPortfolio` | Scope and state filters; distinct commitments and declared allocations partitioned by resource/unit/intent/effective period. |
 | `GetResourceHistory` | Typed resource, revision range, pagination; before/after states and ChangeSet attribution. |
 | `GetChangeSet` | ChangeSet ID; committed operations, resulting resources/revisions, sources, and writer. |
-| `GetChangeHead` / `ListChanges` | Current committed cursor, or changes after a cursor; durable synchronization through polling. |
+| `GetChangeHead` / `ListChanges` | Current committed cursor, or the cursor as it stood at a given time (the latest ChangeSet committed by then), or changes after a cursor; durable synchronization through polling, and "what changed since a date" for a context request. |
 | `ExportSnapshot` | Paged, coherent logical export of domain/supporting resources, stable IDs, and history, with a versioned export manifest; excludes secrets, operational credentials, and idempotency receipts. |
 
 `GetResource` covers all public resource types, including PlanningPlacement and supporting resources. Area-specific conveniences may be added without creating another storage or business-logic path. List/search responses include whether archived or superseded resources were excluded.
@@ -85,7 +85,7 @@ The server advertises concrete bounds through `GetCapabilities`. The defaults ar
 
 ### Context reads without inference
 
-`GetContext` assembles requested sections such as current outcomes and criteria, selected strategies, active/paused commitments, open inquiries, possibilities, recent decisions, assessments, source references, and recent changes. It accepts a scope, optional focus resources, an optional earlier change cursor, and per-section/total content limits. Content budgets use explicit record and character counts, avoiding a tokenizer or model dependency.
+`GetContext` assembles requested sections such as current outcomes and criteria, selected strategies, active/paused commitments (archived ones too, since archiving does not stop an investment), open inquiries, possibilities, recent decisions, assessments, source references, and recent changes. It accepts a scope, optional focus resources, an optional earlier change cursor, and per-section/total content limits. Content budgets use explicit record and character counts, avoiding a tokenizer or model dependency.
 
 The assembly is deterministic and read from one coherent snapshot. Stored synthesis contributions can be included with their author, date, sources, and supersession status. They are not regenerated or silently promoted into facts. The response distinguishes unknown evidence, missing fields, and omitted content due to limits. It does not infer thinking modes, determine importance, judge whether a review condition has become true, or narrate why a person changed their mind.
 

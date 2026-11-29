@@ -17,7 +17,7 @@ export function RecordPanel({ id }: { id: string }) {
           className="icon-button"
           aria-label="Close the record"
           title="Close the record"
-          onClick={() => void navigate({ to: ".", search: (prev) => ({ ...prev, record: undefined }) })}
+          onClick={() => void navigate({ to: ".", resetScroll: false, search: (prev) => ({ ...prev, record: undefined }) })}
         >
           <CloseIcon />
         </button>

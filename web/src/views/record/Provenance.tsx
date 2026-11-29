@@ -66,7 +66,7 @@ export function Provenance({ record }: { record: RecordMessage }) {
 }
 
 /** SourceLabel names a cited reference by its label, showing its URI as text. */
-function SourceLabel({ id, locator }: { id: string; locator: string }) {
+export function SourceLabel({ id, locator }: { id: string; locator: string }) {
   const ref = useQuery(HorizonService.method.getResource, { selector: { case: "ref", value: { type: ResourceType.REFERENCE, id } } });
   const r = ref.data?.resource?.resource;
   if (r?.case !== "reference") return <span className="muted">{ref.isError ? `a reference that is not available (${id})` : "…"}</span>;

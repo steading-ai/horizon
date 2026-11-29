@@ -337,7 +337,8 @@ const (
 	ContextSection_CONTEXT_SECTION_OUTCOMES ContextSection = 1
 	// CONTEXT_SECTION_STRATEGIES is selected strategies.
 	ContextSection_CONTEXT_SECTION_STRATEGIES ContextSection = 2
-	// CONTEXT_SECTION_COMMITMENTS is active and paused commitments.
+	// CONTEXT_SECTION_COMMITMENTS is active and paused commitments, archived
+	// or not: archiving hides a commitment but does not stop the investment.
 	ContextSection_CONTEXT_SECTION_COMMITMENTS ContextSection = 3
 	// CONTEXT_SECTION_INQUIRIES is open and paused inquiries.
 	ContextSection_CONTEXT_SECTION_INQUIRIES ContextSection = 4
@@ -7925,7 +7926,11 @@ func (x *GetChangeSetResponse) GetResources() []*Resource {
 
 // GetChangeHeadRequest is the request of GetChangeHead.
 type GetChangeHeadRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// as_of returns the cursor as it stood then: the sequence of the latest
+	// ChangeSet committed at or before it, 0 when none was. Absent means
+	// now. A later time than now is the current cursor.
+	AsOf          *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=as_of,json=asOf,proto3,oneof" json:"as_of,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -7958,6 +7963,13 @@ func (x *GetChangeHeadRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use GetChangeHeadRequest.ProtoReflect.Descriptor instead.
 func (*GetChangeHeadRequest) Descriptor() ([]byte, []int) {
 	return file_horizon_v1_service_proto_rawDescGZIP(), []int{106}
+}
+
+func (x *GetChangeHeadRequest) GetAsOf() *timestamppb.Timestamp {
+	if x != nil {
+		return x.AsOf
+	}
+	return nil
 }
 
 // GetChangeHeadResponse is the response of GetChangeHead.
@@ -9302,8 +9314,10 @@ const file_horizon_v1_service_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"\x7f\n" +
 	"\x14GetChangeSetResponse\x123\n" +
 	"\tchangeset\x18\x01 \x01(\v2\x15.horizon.v1.ChangeSetR\tchangeset\x122\n" +
-	"\tresources\x18\x02 \x03(\v2\x14.horizon.v1.ResourceR\tresources\"\x16\n" +
-	"\x14GetChangeHeadRequest\"l\n" +
+	"\tresources\x18\x02 \x03(\v2\x14.horizon.v1.ResourceR\tresources\"V\n" +
+	"\x14GetChangeHeadRequest\x124\n" +
+	"\x05as_of\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\x04asOf\x88\x01\x01B\b\n" +
+	"\x06_as_of\"l\n" +
 	"\x15GetChangeHeadResponse\x12\x16\n" +
 	"\x06cursor\x18\x01 \x01(\x03R\x06cursor\x12;\n" +
 	"\vobserved_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
@@ -10114,128 +10128,129 @@ var file_horizon_v1_service_proto_depIdxs = []int32{
 	163, // 200: horizon.v1.GetResourceHistoryResponse.snapshot:type_name -> horizon.v1.Snapshot
 	176, // 201: horizon.v1.GetChangeSetResponse.changeset:type_name -> horizon.v1.ChangeSet
 	160, // 202: horizon.v1.GetChangeSetResponse.resources:type_name -> horizon.v1.Resource
-	166, // 203: horizon.v1.GetChangeHeadResponse.observed_at:type_name -> google.protobuf.Timestamp
-	176, // 204: horizon.v1.ListChangesResponse.changesets:type_name -> horizon.v1.ChangeSet
-	166, // 205: horizon.v1.ExportManifest.exported_at:type_name -> google.protobuf.Timestamp
-	160, // 206: horizon.v1.ExportItem.resource:type_name -> horizon.v1.Resource
-	176, // 207: horizon.v1.ExportItem.changeset:type_name -> horizon.v1.ChangeSet
-	125, // 208: horizon.v1.ExportCompletion.counts:type_name -> horizon.v1.ExportCompletion.CountsEntry
-	116, // 209: horizon.v1.ExportSnapshotResponse.manifest:type_name -> horizon.v1.ExportManifest
-	117, // 210: horizon.v1.ExportSnapshotResponse.items:type_name -> horizon.v1.ExportItem
-	118, // 211: horizon.v1.ExportSnapshotResponse.completion:type_name -> horizon.v1.ExportCompletion
-	127, // 212: horizon.v1.ApplyChangeSetRequest.sources:type_name -> horizon.v1.SourceAssociation
-	182, // 213: horizon.v1.ApplyChangeSetRequest.mutations:type_name -> horizon.v1.Mutation
-	183, // 214: horizon.v1.ApplyChangeSetRequest.preconditions:type_name -> horizon.v1.Precondition
-	128, // 215: horizon.v1.ApplyChangeSetResponse.result:type_name -> horizon.v1.MutationResult
-	127, // 216: horizon.v1.ValidateChangeSetRequest.sources:type_name -> horizon.v1.SourceAssociation
-	182, // 217: horizon.v1.ValidateChangeSetRequest.mutations:type_name -> horizon.v1.Mutation
-	183, // 218: horizon.v1.ValidateChangeSetRequest.preconditions:type_name -> horizon.v1.Precondition
-	184, // 219: horizon.v1.ValidateChangeSetResponse.violation:type_name -> horizon.v1.ErrorDetail
-	65,  // 220: horizon.v1.HorizonService.GetCapabilities:input_type -> horizon.v1.GetCapabilitiesRequest
-	67,  // 221: horizon.v1.HorizonService.GetResource:input_type -> horizon.v1.GetResourceRequest
-	69,  // 222: horizon.v1.HorizonService.LookupExternalKey:input_type -> horizon.v1.LookupExternalKeyRequest
-	72,  // 223: horizon.v1.HorizonService.ListAreas:input_type -> horizon.v1.ListAreasRequest
-	74,  // 224: horizon.v1.HorizonService.ListRecords:input_type -> horizon.v1.ListRecordsRequest
-	76,  // 225: horizon.v1.HorizonService.ListReferences:input_type -> horizon.v1.ListReferencesRequest
-	78,  // 226: horizon.v1.HorizonService.ListRelations:input_type -> horizon.v1.ListRelationsRequest
-	80,  // 227: horizon.v1.HorizonService.ListContributions:input_type -> horizon.v1.ListContributionsRequest
-	82,  // 228: horizon.v1.HorizonService.ListDecisions:input_type -> horizon.v1.ListDecisionsRequest
-	84,  // 229: horizon.v1.HorizonService.ListAssessments:input_type -> horizon.v1.ListAssessmentsRequest
-	86,  // 230: horizon.v1.HorizonService.Search:input_type -> horizon.v1.SearchRequest
-	90,  // 231: horizon.v1.HorizonService.Traverse:input_type -> horizon.v1.TraverseRequest
-	95,  // 232: horizon.v1.HorizonService.GetContext:input_type -> horizon.v1.GetContextRequest
-	99,  // 233: horizon.v1.HorizonService.GetRoadmap:input_type -> horizon.v1.GetRoadmapRequest
-	105, // 234: horizon.v1.HorizonService.GetPortfolio:input_type -> horizon.v1.GetPortfolioRequest
-	108, // 235: horizon.v1.HorizonService.GetResourceHistory:input_type -> horizon.v1.GetResourceHistoryRequest
-	110, // 236: horizon.v1.HorizonService.GetChangeSet:input_type -> horizon.v1.GetChangeSetRequest
-	112, // 237: horizon.v1.HorizonService.GetChangeHead:input_type -> horizon.v1.GetChangeHeadRequest
-	114, // 238: horizon.v1.HorizonService.ListChanges:input_type -> horizon.v1.ListChangesRequest
-	119, // 239: horizon.v1.HorizonService.ExportSnapshot:input_type -> horizon.v1.ExportSnapshotRequest
-	6,   // 240: horizon.v1.HorizonService.CreateArea:input_type -> horizon.v1.CreateAreaRequest
-	8,   // 241: horizon.v1.HorizonService.UpdateArea:input_type -> horizon.v1.UpdateAreaRequest
-	10,  // 242: horizon.v1.HorizonService.MoveArea:input_type -> horizon.v1.MoveAreaRequest
-	12,  // 243: horizon.v1.HorizonService.ReorderArea:input_type -> horizon.v1.ReorderAreaRequest
-	14,  // 244: horizon.v1.HorizonService.ArchiveArea:input_type -> horizon.v1.ArchiveAreaRequest
-	16,  // 245: horizon.v1.HorizonService.RestoreArea:input_type -> horizon.v1.RestoreAreaRequest
-	18,  // 246: horizon.v1.HorizonService.CreateRecord:input_type -> horizon.v1.CreateRecordRequest
-	20,  // 247: horizon.v1.HorizonService.UpdateRecord:input_type -> horizon.v1.UpdateRecordRequest
-	22,  // 248: horizon.v1.HorizonService.TransitionRecord:input_type -> horizon.v1.TransitionRecordRequest
-	24,  // 249: horizon.v1.HorizonService.ArchiveRecord:input_type -> horizon.v1.ArchiveRecordRequest
-	26,  // 250: horizon.v1.HorizonService.RestoreRecord:input_type -> horizon.v1.RestoreRecordRequest
-	28,  // 251: horizon.v1.HorizonService.SetRecordAreas:input_type -> horizon.v1.SetRecordAreasRequest
-	30,  // 252: horizon.v1.HorizonService.AdoptPossibility:input_type -> horizon.v1.AdoptPossibilityRequest
-	32,  // 253: horizon.v1.HorizonService.CreateReference:input_type -> horizon.v1.CreateReferenceRequest
-	34,  // 254: horizon.v1.HorizonService.UpdateReference:input_type -> horizon.v1.UpdateReferenceRequest
-	36,  // 255: horizon.v1.HorizonService.ArchiveReference:input_type -> horizon.v1.ArchiveReferenceRequest
-	38,  // 256: horizon.v1.HorizonService.RestoreReference:input_type -> horizon.v1.RestoreReferenceRequest
-	40,  // 257: horizon.v1.HorizonService.CreateRelation:input_type -> horizon.v1.CreateRelationRequest
-	42,  // 258: horizon.v1.HorizonService.UpdateRelation:input_type -> horizon.v1.UpdateRelationRequest
-	44,  // 259: horizon.v1.HorizonService.RemoveRelation:input_type -> horizon.v1.RemoveRelationRequest
-	46,  // 260: horizon.v1.HorizonService.AddContribution:input_type -> horizon.v1.AddContributionRequest
-	48,  // 261: horizon.v1.HorizonService.SupersedeContribution:input_type -> horizon.v1.SupersedeContributionRequest
-	50,  // 262: horizon.v1.HorizonService.RecordDecision:input_type -> horizon.v1.RecordDecisionRequest
-	52,  // 263: horizon.v1.HorizonService.SupersedeDecision:input_type -> horizon.v1.SupersedeDecisionRequest
-	54,  // 264: horizon.v1.HorizonService.RecordAssessment:input_type -> horizon.v1.RecordAssessmentRequest
-	56,  // 265: horizon.v1.HorizonService.SupersedeAssessment:input_type -> horizon.v1.SupersedeAssessmentRequest
-	58,  // 266: horizon.v1.HorizonService.SetPlanningPlacement:input_type -> horizon.v1.SetPlanningPlacementRequest
-	60,  // 267: horizon.v1.HorizonService.RemovePlanningPlacement:input_type -> horizon.v1.RemovePlanningPlacementRequest
-	121, // 268: horizon.v1.HorizonService.ApplyChangeSet:input_type -> horizon.v1.ApplyChangeSetRequest
-	123, // 269: horizon.v1.HorizonService.ValidateChangeSet:input_type -> horizon.v1.ValidateChangeSetRequest
-	66,  // 270: horizon.v1.HorizonService.GetCapabilities:output_type -> horizon.v1.GetCapabilitiesResponse
-	68,  // 271: horizon.v1.HorizonService.GetResource:output_type -> horizon.v1.GetResourceResponse
-	70,  // 272: horizon.v1.HorizonService.LookupExternalKey:output_type -> horizon.v1.LookupExternalKeyResponse
-	73,  // 273: horizon.v1.HorizonService.ListAreas:output_type -> horizon.v1.ListAreasResponse
-	75,  // 274: horizon.v1.HorizonService.ListRecords:output_type -> horizon.v1.ListRecordsResponse
-	77,  // 275: horizon.v1.HorizonService.ListReferences:output_type -> horizon.v1.ListReferencesResponse
-	79,  // 276: horizon.v1.HorizonService.ListRelations:output_type -> horizon.v1.ListRelationsResponse
-	81,  // 277: horizon.v1.HorizonService.ListContributions:output_type -> horizon.v1.ListContributionsResponse
-	83,  // 278: horizon.v1.HorizonService.ListDecisions:output_type -> horizon.v1.ListDecisionsResponse
-	85,  // 279: horizon.v1.HorizonService.ListAssessments:output_type -> horizon.v1.ListAssessmentsResponse
-	89,  // 280: horizon.v1.HorizonService.Search:output_type -> horizon.v1.SearchResponse
-	93,  // 281: horizon.v1.HorizonService.Traverse:output_type -> horizon.v1.TraverseResponse
-	98,  // 282: horizon.v1.HorizonService.GetContext:output_type -> horizon.v1.GetContextResponse
-	101, // 283: horizon.v1.HorizonService.GetRoadmap:output_type -> horizon.v1.GetRoadmapResponse
-	106, // 284: horizon.v1.HorizonService.GetPortfolio:output_type -> horizon.v1.GetPortfolioResponse
-	109, // 285: horizon.v1.HorizonService.GetResourceHistory:output_type -> horizon.v1.GetResourceHistoryResponse
-	111, // 286: horizon.v1.HorizonService.GetChangeSet:output_type -> horizon.v1.GetChangeSetResponse
-	113, // 287: horizon.v1.HorizonService.GetChangeHead:output_type -> horizon.v1.GetChangeHeadResponse
-	115, // 288: horizon.v1.HorizonService.ListChanges:output_type -> horizon.v1.ListChangesResponse
-	120, // 289: horizon.v1.HorizonService.ExportSnapshot:output_type -> horizon.v1.ExportSnapshotResponse
-	7,   // 290: horizon.v1.HorizonService.CreateArea:output_type -> horizon.v1.CreateAreaResponse
-	9,   // 291: horizon.v1.HorizonService.UpdateArea:output_type -> horizon.v1.UpdateAreaResponse
-	11,  // 292: horizon.v1.HorizonService.MoveArea:output_type -> horizon.v1.MoveAreaResponse
-	13,  // 293: horizon.v1.HorizonService.ReorderArea:output_type -> horizon.v1.ReorderAreaResponse
-	15,  // 294: horizon.v1.HorizonService.ArchiveArea:output_type -> horizon.v1.ArchiveAreaResponse
-	17,  // 295: horizon.v1.HorizonService.RestoreArea:output_type -> horizon.v1.RestoreAreaResponse
-	19,  // 296: horizon.v1.HorizonService.CreateRecord:output_type -> horizon.v1.CreateRecordResponse
-	21,  // 297: horizon.v1.HorizonService.UpdateRecord:output_type -> horizon.v1.UpdateRecordResponse
-	23,  // 298: horizon.v1.HorizonService.TransitionRecord:output_type -> horizon.v1.TransitionRecordResponse
-	25,  // 299: horizon.v1.HorizonService.ArchiveRecord:output_type -> horizon.v1.ArchiveRecordResponse
-	27,  // 300: horizon.v1.HorizonService.RestoreRecord:output_type -> horizon.v1.RestoreRecordResponse
-	29,  // 301: horizon.v1.HorizonService.SetRecordAreas:output_type -> horizon.v1.SetRecordAreasResponse
-	31,  // 302: horizon.v1.HorizonService.AdoptPossibility:output_type -> horizon.v1.AdoptPossibilityResponse
-	33,  // 303: horizon.v1.HorizonService.CreateReference:output_type -> horizon.v1.CreateReferenceResponse
-	35,  // 304: horizon.v1.HorizonService.UpdateReference:output_type -> horizon.v1.UpdateReferenceResponse
-	37,  // 305: horizon.v1.HorizonService.ArchiveReference:output_type -> horizon.v1.ArchiveReferenceResponse
-	39,  // 306: horizon.v1.HorizonService.RestoreReference:output_type -> horizon.v1.RestoreReferenceResponse
-	41,  // 307: horizon.v1.HorizonService.CreateRelation:output_type -> horizon.v1.CreateRelationResponse
-	43,  // 308: horizon.v1.HorizonService.UpdateRelation:output_type -> horizon.v1.UpdateRelationResponse
-	45,  // 309: horizon.v1.HorizonService.RemoveRelation:output_type -> horizon.v1.RemoveRelationResponse
-	47,  // 310: horizon.v1.HorizonService.AddContribution:output_type -> horizon.v1.AddContributionResponse
-	49,  // 311: horizon.v1.HorizonService.SupersedeContribution:output_type -> horizon.v1.SupersedeContributionResponse
-	51,  // 312: horizon.v1.HorizonService.RecordDecision:output_type -> horizon.v1.RecordDecisionResponse
-	53,  // 313: horizon.v1.HorizonService.SupersedeDecision:output_type -> horizon.v1.SupersedeDecisionResponse
-	55,  // 314: horizon.v1.HorizonService.RecordAssessment:output_type -> horizon.v1.RecordAssessmentResponse
-	57,  // 315: horizon.v1.HorizonService.SupersedeAssessment:output_type -> horizon.v1.SupersedeAssessmentResponse
-	59,  // 316: horizon.v1.HorizonService.SetPlanningPlacement:output_type -> horizon.v1.SetPlanningPlacementResponse
-	61,  // 317: horizon.v1.HorizonService.RemovePlanningPlacement:output_type -> horizon.v1.RemovePlanningPlacementResponse
-	122, // 318: horizon.v1.HorizonService.ApplyChangeSet:output_type -> horizon.v1.ApplyChangeSetResponse
-	124, // 319: horizon.v1.HorizonService.ValidateChangeSet:output_type -> horizon.v1.ValidateChangeSetResponse
-	270, // [270:320] is the sub-list for method output_type
-	220, // [220:270] is the sub-list for method input_type
-	220, // [220:220] is the sub-list for extension type_name
-	220, // [220:220] is the sub-list for extension extendee
-	0,   // [0:220] is the sub-list for field type_name
+	166, // 203: horizon.v1.GetChangeHeadRequest.as_of:type_name -> google.protobuf.Timestamp
+	166, // 204: horizon.v1.GetChangeHeadResponse.observed_at:type_name -> google.protobuf.Timestamp
+	176, // 205: horizon.v1.ListChangesResponse.changesets:type_name -> horizon.v1.ChangeSet
+	166, // 206: horizon.v1.ExportManifest.exported_at:type_name -> google.protobuf.Timestamp
+	160, // 207: horizon.v1.ExportItem.resource:type_name -> horizon.v1.Resource
+	176, // 208: horizon.v1.ExportItem.changeset:type_name -> horizon.v1.ChangeSet
+	125, // 209: horizon.v1.ExportCompletion.counts:type_name -> horizon.v1.ExportCompletion.CountsEntry
+	116, // 210: horizon.v1.ExportSnapshotResponse.manifest:type_name -> horizon.v1.ExportManifest
+	117, // 211: horizon.v1.ExportSnapshotResponse.items:type_name -> horizon.v1.ExportItem
+	118, // 212: horizon.v1.ExportSnapshotResponse.completion:type_name -> horizon.v1.ExportCompletion
+	127, // 213: horizon.v1.ApplyChangeSetRequest.sources:type_name -> horizon.v1.SourceAssociation
+	182, // 214: horizon.v1.ApplyChangeSetRequest.mutations:type_name -> horizon.v1.Mutation
+	183, // 215: horizon.v1.ApplyChangeSetRequest.preconditions:type_name -> horizon.v1.Precondition
+	128, // 216: horizon.v1.ApplyChangeSetResponse.result:type_name -> horizon.v1.MutationResult
+	127, // 217: horizon.v1.ValidateChangeSetRequest.sources:type_name -> horizon.v1.SourceAssociation
+	182, // 218: horizon.v1.ValidateChangeSetRequest.mutations:type_name -> horizon.v1.Mutation
+	183, // 219: horizon.v1.ValidateChangeSetRequest.preconditions:type_name -> horizon.v1.Precondition
+	184, // 220: horizon.v1.ValidateChangeSetResponse.violation:type_name -> horizon.v1.ErrorDetail
+	65,  // 221: horizon.v1.HorizonService.GetCapabilities:input_type -> horizon.v1.GetCapabilitiesRequest
+	67,  // 222: horizon.v1.HorizonService.GetResource:input_type -> horizon.v1.GetResourceRequest
+	69,  // 223: horizon.v1.HorizonService.LookupExternalKey:input_type -> horizon.v1.LookupExternalKeyRequest
+	72,  // 224: horizon.v1.HorizonService.ListAreas:input_type -> horizon.v1.ListAreasRequest
+	74,  // 225: horizon.v1.HorizonService.ListRecords:input_type -> horizon.v1.ListRecordsRequest
+	76,  // 226: horizon.v1.HorizonService.ListReferences:input_type -> horizon.v1.ListReferencesRequest
+	78,  // 227: horizon.v1.HorizonService.ListRelations:input_type -> horizon.v1.ListRelationsRequest
+	80,  // 228: horizon.v1.HorizonService.ListContributions:input_type -> horizon.v1.ListContributionsRequest
+	82,  // 229: horizon.v1.HorizonService.ListDecisions:input_type -> horizon.v1.ListDecisionsRequest
+	84,  // 230: horizon.v1.HorizonService.ListAssessments:input_type -> horizon.v1.ListAssessmentsRequest
+	86,  // 231: horizon.v1.HorizonService.Search:input_type -> horizon.v1.SearchRequest
+	90,  // 232: horizon.v1.HorizonService.Traverse:input_type -> horizon.v1.TraverseRequest
+	95,  // 233: horizon.v1.HorizonService.GetContext:input_type -> horizon.v1.GetContextRequest
+	99,  // 234: horizon.v1.HorizonService.GetRoadmap:input_type -> horizon.v1.GetRoadmapRequest
+	105, // 235: horizon.v1.HorizonService.GetPortfolio:input_type -> horizon.v1.GetPortfolioRequest
+	108, // 236: horizon.v1.HorizonService.GetResourceHistory:input_type -> horizon.v1.GetResourceHistoryRequest
+	110, // 237: horizon.v1.HorizonService.GetChangeSet:input_type -> horizon.v1.GetChangeSetRequest
+	112, // 238: horizon.v1.HorizonService.GetChangeHead:input_type -> horizon.v1.GetChangeHeadRequest
+	114, // 239: horizon.v1.HorizonService.ListChanges:input_type -> horizon.v1.ListChangesRequest
+	119, // 240: horizon.v1.HorizonService.ExportSnapshot:input_type -> horizon.v1.ExportSnapshotRequest
+	6,   // 241: horizon.v1.HorizonService.CreateArea:input_type -> horizon.v1.CreateAreaRequest
+	8,   // 242: horizon.v1.HorizonService.UpdateArea:input_type -> horizon.v1.UpdateAreaRequest
+	10,  // 243: horizon.v1.HorizonService.MoveArea:input_type -> horizon.v1.MoveAreaRequest
+	12,  // 244: horizon.v1.HorizonService.ReorderArea:input_type -> horizon.v1.ReorderAreaRequest
+	14,  // 245: horizon.v1.HorizonService.ArchiveArea:input_type -> horizon.v1.ArchiveAreaRequest
+	16,  // 246: horizon.v1.HorizonService.RestoreArea:input_type -> horizon.v1.RestoreAreaRequest
+	18,  // 247: horizon.v1.HorizonService.CreateRecord:input_type -> horizon.v1.CreateRecordRequest
+	20,  // 248: horizon.v1.HorizonService.UpdateRecord:input_type -> horizon.v1.UpdateRecordRequest
+	22,  // 249: horizon.v1.HorizonService.TransitionRecord:input_type -> horizon.v1.TransitionRecordRequest
+	24,  // 250: horizon.v1.HorizonService.ArchiveRecord:input_type -> horizon.v1.ArchiveRecordRequest
+	26,  // 251: horizon.v1.HorizonService.RestoreRecord:input_type -> horizon.v1.RestoreRecordRequest
+	28,  // 252: horizon.v1.HorizonService.SetRecordAreas:input_type -> horizon.v1.SetRecordAreasRequest
+	30,  // 253: horizon.v1.HorizonService.AdoptPossibility:input_type -> horizon.v1.AdoptPossibilityRequest
+	32,  // 254: horizon.v1.HorizonService.CreateReference:input_type -> horizon.v1.CreateReferenceRequest
+	34,  // 255: horizon.v1.HorizonService.UpdateReference:input_type -> horizon.v1.UpdateReferenceRequest
+	36,  // 256: horizon.v1.HorizonService.ArchiveReference:input_type -> horizon.v1.ArchiveReferenceRequest
+	38,  // 257: horizon.v1.HorizonService.RestoreReference:input_type -> horizon.v1.RestoreReferenceRequest
+	40,  // 258: horizon.v1.HorizonService.CreateRelation:input_type -> horizon.v1.CreateRelationRequest
+	42,  // 259: horizon.v1.HorizonService.UpdateRelation:input_type -> horizon.v1.UpdateRelationRequest
+	44,  // 260: horizon.v1.HorizonService.RemoveRelation:input_type -> horizon.v1.RemoveRelationRequest
+	46,  // 261: horizon.v1.HorizonService.AddContribution:input_type -> horizon.v1.AddContributionRequest
+	48,  // 262: horizon.v1.HorizonService.SupersedeContribution:input_type -> horizon.v1.SupersedeContributionRequest
+	50,  // 263: horizon.v1.HorizonService.RecordDecision:input_type -> horizon.v1.RecordDecisionRequest
+	52,  // 264: horizon.v1.HorizonService.SupersedeDecision:input_type -> horizon.v1.SupersedeDecisionRequest
+	54,  // 265: horizon.v1.HorizonService.RecordAssessment:input_type -> horizon.v1.RecordAssessmentRequest
+	56,  // 266: horizon.v1.HorizonService.SupersedeAssessment:input_type -> horizon.v1.SupersedeAssessmentRequest
+	58,  // 267: horizon.v1.HorizonService.SetPlanningPlacement:input_type -> horizon.v1.SetPlanningPlacementRequest
+	60,  // 268: horizon.v1.HorizonService.RemovePlanningPlacement:input_type -> horizon.v1.RemovePlanningPlacementRequest
+	121, // 269: horizon.v1.HorizonService.ApplyChangeSet:input_type -> horizon.v1.ApplyChangeSetRequest
+	123, // 270: horizon.v1.HorizonService.ValidateChangeSet:input_type -> horizon.v1.ValidateChangeSetRequest
+	66,  // 271: horizon.v1.HorizonService.GetCapabilities:output_type -> horizon.v1.GetCapabilitiesResponse
+	68,  // 272: horizon.v1.HorizonService.GetResource:output_type -> horizon.v1.GetResourceResponse
+	70,  // 273: horizon.v1.HorizonService.LookupExternalKey:output_type -> horizon.v1.LookupExternalKeyResponse
+	73,  // 274: horizon.v1.HorizonService.ListAreas:output_type -> horizon.v1.ListAreasResponse
+	75,  // 275: horizon.v1.HorizonService.ListRecords:output_type -> horizon.v1.ListRecordsResponse
+	77,  // 276: horizon.v1.HorizonService.ListReferences:output_type -> horizon.v1.ListReferencesResponse
+	79,  // 277: horizon.v1.HorizonService.ListRelations:output_type -> horizon.v1.ListRelationsResponse
+	81,  // 278: horizon.v1.HorizonService.ListContributions:output_type -> horizon.v1.ListContributionsResponse
+	83,  // 279: horizon.v1.HorizonService.ListDecisions:output_type -> horizon.v1.ListDecisionsResponse
+	85,  // 280: horizon.v1.HorizonService.ListAssessments:output_type -> horizon.v1.ListAssessmentsResponse
+	89,  // 281: horizon.v1.HorizonService.Search:output_type -> horizon.v1.SearchResponse
+	93,  // 282: horizon.v1.HorizonService.Traverse:output_type -> horizon.v1.TraverseResponse
+	98,  // 283: horizon.v1.HorizonService.GetContext:output_type -> horizon.v1.GetContextResponse
+	101, // 284: horizon.v1.HorizonService.GetRoadmap:output_type -> horizon.v1.GetRoadmapResponse
+	106, // 285: horizon.v1.HorizonService.GetPortfolio:output_type -> horizon.v1.GetPortfolioResponse
+	109, // 286: horizon.v1.HorizonService.GetResourceHistory:output_type -> horizon.v1.GetResourceHistoryResponse
+	111, // 287: horizon.v1.HorizonService.GetChangeSet:output_type -> horizon.v1.GetChangeSetResponse
+	113, // 288: horizon.v1.HorizonService.GetChangeHead:output_type -> horizon.v1.GetChangeHeadResponse
+	115, // 289: horizon.v1.HorizonService.ListChanges:output_type -> horizon.v1.ListChangesResponse
+	120, // 290: horizon.v1.HorizonService.ExportSnapshot:output_type -> horizon.v1.ExportSnapshotResponse
+	7,   // 291: horizon.v1.HorizonService.CreateArea:output_type -> horizon.v1.CreateAreaResponse
+	9,   // 292: horizon.v1.HorizonService.UpdateArea:output_type -> horizon.v1.UpdateAreaResponse
+	11,  // 293: horizon.v1.HorizonService.MoveArea:output_type -> horizon.v1.MoveAreaResponse
+	13,  // 294: horizon.v1.HorizonService.ReorderArea:output_type -> horizon.v1.ReorderAreaResponse
+	15,  // 295: horizon.v1.HorizonService.ArchiveArea:output_type -> horizon.v1.ArchiveAreaResponse
+	17,  // 296: horizon.v1.HorizonService.RestoreArea:output_type -> horizon.v1.RestoreAreaResponse
+	19,  // 297: horizon.v1.HorizonService.CreateRecord:output_type -> horizon.v1.CreateRecordResponse
+	21,  // 298: horizon.v1.HorizonService.UpdateRecord:output_type -> horizon.v1.UpdateRecordResponse
+	23,  // 299: horizon.v1.HorizonService.TransitionRecord:output_type -> horizon.v1.TransitionRecordResponse
+	25,  // 300: horizon.v1.HorizonService.ArchiveRecord:output_type -> horizon.v1.ArchiveRecordResponse
+	27,  // 301: horizon.v1.HorizonService.RestoreRecord:output_type -> horizon.v1.RestoreRecordResponse
+	29,  // 302: horizon.v1.HorizonService.SetRecordAreas:output_type -> horizon.v1.SetRecordAreasResponse
+	31,  // 303: horizon.v1.HorizonService.AdoptPossibility:output_type -> horizon.v1.AdoptPossibilityResponse
+	33,  // 304: horizon.v1.HorizonService.CreateReference:output_type -> horizon.v1.CreateReferenceResponse
+	35,  // 305: horizon.v1.HorizonService.UpdateReference:output_type -> horizon.v1.UpdateReferenceResponse
+	37,  // 306: horizon.v1.HorizonService.ArchiveReference:output_type -> horizon.v1.ArchiveReferenceResponse
+	39,  // 307: horizon.v1.HorizonService.RestoreReference:output_type -> horizon.v1.RestoreReferenceResponse
+	41,  // 308: horizon.v1.HorizonService.CreateRelation:output_type -> horizon.v1.CreateRelationResponse
+	43,  // 309: horizon.v1.HorizonService.UpdateRelation:output_type -> horizon.v1.UpdateRelationResponse
+	45,  // 310: horizon.v1.HorizonService.RemoveRelation:output_type -> horizon.v1.RemoveRelationResponse
+	47,  // 311: horizon.v1.HorizonService.AddContribution:output_type -> horizon.v1.AddContributionResponse
+	49,  // 312: horizon.v1.HorizonService.SupersedeContribution:output_type -> horizon.v1.SupersedeContributionResponse
+	51,  // 313: horizon.v1.HorizonService.RecordDecision:output_type -> horizon.v1.RecordDecisionResponse
+	53,  // 314: horizon.v1.HorizonService.SupersedeDecision:output_type -> horizon.v1.SupersedeDecisionResponse
+	55,  // 315: horizon.v1.HorizonService.RecordAssessment:output_type -> horizon.v1.RecordAssessmentResponse
+	57,  // 316: horizon.v1.HorizonService.SupersedeAssessment:output_type -> horizon.v1.SupersedeAssessmentResponse
+	59,  // 317: horizon.v1.HorizonService.SetPlanningPlacement:output_type -> horizon.v1.SetPlanningPlacementResponse
+	61,  // 318: horizon.v1.HorizonService.RemovePlanningPlacement:output_type -> horizon.v1.RemovePlanningPlacementResponse
+	122, // 319: horizon.v1.HorizonService.ApplyChangeSet:output_type -> horizon.v1.ApplyChangeSetResponse
+	124, // 320: horizon.v1.HorizonService.ValidateChangeSet:output_type -> horizon.v1.ValidateChangeSetResponse
+	271, // [271:321] is the sub-list for method output_type
+	221, // [221:271] is the sub-list for method input_type
+	221, // [221:221] is the sub-list for extension type_name
+	221, // [221:221] is the sub-list for extension extendee
+	0,   // [0:221] is the sub-list for field type_name
 }
 
 func init() { file_horizon_v1_service_proto_init() }
@@ -10263,6 +10278,7 @@ func file_horizon_v1_service_proto_init() {
 	file_horizon_v1_service_proto_msgTypes[84].OneofWrappers = []any{}
 	file_horizon_v1_service_proto_msgTypes[89].OneofWrappers = []any{}
 	file_horizon_v1_service_proto_msgTypes[102].OneofWrappers = []any{}
+	file_horizon_v1_service_proto_msgTypes[106].OneofWrappers = []any{}
 	file_horizon_v1_service_proto_msgTypes[111].OneofWrappers = []any{
 		(*ExportItem_Resource)(nil),
 		(*ExportItem_Changeset)(nil),

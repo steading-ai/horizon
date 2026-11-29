@@ -419,7 +419,8 @@ service HorizonService {
       }
     };
   }
-  // GetChangeHead returns the current change cursor.
+  // GetChangeHead returns the current change cursor, or the cursor as it
+  // stood at an earlier time.
   rpc GetChangeHead(GetChangeHeadRequest) returns (GetChangeHeadResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
     option (horizon.v1.surface) = {
@@ -1584,7 +1585,8 @@ enum ContextSection {
   CONTEXT_SECTION_OUTCOMES = 1;
   // CONTEXT_SECTION_STRATEGIES is selected strategies.
   CONTEXT_SECTION_STRATEGIES = 2;
-  // CONTEXT_SECTION_COMMITMENTS is active and paused commitments.
+  // CONTEXT_SECTION_COMMITMENTS is active and paused commitments, archived
+  // or not: archiving hides a commitment but does not stop the investment.
   CONTEXT_SECTION_COMMITMENTS = 3;
   // CONTEXT_SECTION_INQUIRIES is open and paused inquiries.
   CONTEXT_SECTION_INQUIRIES = 4;
@@ -2347,7 +2349,12 @@ message GetChangeSetResponse {
 }
 
 // GetChangeHeadRequest is the request of GetChangeHead.
-message GetChangeHeadRequest {}
+message GetChangeHeadRequest {
+  // as_of returns the cursor as it stood then: the sequence of the latest
+  // ChangeSet committed at or before it, 0 when none was. Absent means
+  // now. A later time than now is the current cursor.
+  optional google.protobuf.Timestamp as_of = 1;
+}
 
 // GetChangeHeadResponse is the response of GetChangeHead.
 message GetChangeHeadResponse {

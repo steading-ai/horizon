@@ -22,6 +22,7 @@ import { AreaDrawer } from "./AreaDrawer";
 import { DemoBanner, StaleBanner } from "./Banners";
 import { announcerId } from "./announce";
 import { LiveProvider } from "./live";
+import { useKeptPlace } from "./place";
 import { useAreas } from "./areas";
 import { useShellSearch } from "./search";
 
@@ -72,6 +73,7 @@ function ShellLayout() {
   const [railOpen, setRailOpen] = useState(() => remembered("horizon.rail", false));
   const [creating, setCreating] = useState<CreateKind | null>(null);
   const current = views.find((v) => (v.to === "/" ? location.pathname === "/" : location.pathname.startsWith(v.to))) ?? views[0];
+  const canvas = useKeptPlace(search.record);
 
   // Focus follows the drawer's toggle, so the keyboard is never left on a
   // control that has gone.
@@ -161,7 +163,7 @@ function ShellLayout() {
             New <span className="new-kind">{current.create}</span>
           </button>
         </header>
-        <div className="canvas">
+        <div className="canvas" ref={canvas}>
           <Outlet />
         </div>
       </main>

@@ -1,4 +1,5 @@
 import { useQuery } from "@connectrpc/connect-query";
+import { Link } from "@tanstack/react-router";
 
 import { ResourceType } from "../../gen/horizon/v1/resources_pb";
 import { HorizonService } from "../../gen/horizon/v1/service_pb";
@@ -13,4 +14,13 @@ export function RecordTitle({ id }: { id: string }) {
   const res = useRecord(id);
   const r = res.data?.resource?.resource;
   return <>{r?.case === "record" ? r.value.title : res.isError ? `a record that is not available (${id})` : "…"}</>;
+}
+
+/** RecordLink names a record by its title and opens it in the panel, leaving the view scrolled where it was. */
+export function RecordLink({ id }: { id: string }) {
+  return (
+    <Link to="." resetScroll={false} search={(prev) => ({ ...prev, record: id })}>
+      <RecordTitle id={id} />
+    </Link>
+  );
 }

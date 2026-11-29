@@ -122,7 +122,7 @@ export function CreateDialog({ initialKind, onClose }: { initialKind: CreateKind
       await queryClient.invalidateQueries();
       announce(`Created the ${kind} ${title}.`);
       dialog.current?.close();
-      if (made?.case === "record") void navigate({ to: ".", search: (prev) => ({ ...prev, record: made.value.id }) });
+      if (made?.case === "record") void navigate({ to: ".", resetScroll: false, search: (prev) => ({ ...prev, record: made.value.id }) });
     } catch (err) {
       const e = ConnectError.from(err);
       setError({ message: e.rawMessage, unconfirmed: unconfirmed(e) });

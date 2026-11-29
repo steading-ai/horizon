@@ -6,7 +6,7 @@ import { Loading, Problem } from "../components/RecordTable";
 import { ComparisonOperator, OutcomeMode, OutcomeScale, type Record as RecordMessage } from "../gen/horizon/v1/resources_pb";
 import { HorizonService } from "../gen/horizon/v1/service_pb";
 import { failureOf, type Failure } from "../lib/errors";
-import { enumName, isDemo, isoOf, kindOf, stateOf, when } from "../lib/format";
+import { enumName, isDemo, isoOf, kindOf, operatorText, stateOf, when } from "../lib/format";
 import { announce } from "../shell/announce";
 import { Editor, type Errors } from "./record/Editor";
 import { Memberships } from "./record/Memberships";
@@ -289,13 +289,6 @@ const labels: Record<Path, string> = {
   "commitment.review_condition": "Review condition",
 };
 
-const operatorWords: Partial<Record<ComparisonOperator, string>> = {
-  [ComparisonOperator.LT]: "less than",
-  [ComparisonOperator.LTE]: "at most",
-  [ComparisonOperator.EQ]: "exactly",
-  [ComparisonOperator.GTE]: "at least",
-  [ComparisonOperator.GT]: "more than",
-};
 
 /** Shown is a field's value in a draft, as a person reads it. */
 function Shown({ d, path }: { d: Draft; path: Path }) {
@@ -313,7 +306,7 @@ function Shown({ d, path }: { d: Draft; path: Path }) {
           {d.outcome.criteria.map((c, i) => (
             <li key={i}>
               {c.description}
-              {c.operator !== ComparisonOperator.UNSPECIFIED ? ` (${operatorWords[c.operator] ?? ""} ${c.value}${c.unit ? ` ${c.unit}` : ""})` : ""}
+              {c.operator !== ComparisonOperator.UNSPECIFIED ? ` (${operatorText(c.operator)} ${c.value}${c.unit ? ` ${c.unit}` : ""})` : ""}
             </li>
           ))}
         </ul>

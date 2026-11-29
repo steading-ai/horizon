@@ -10,6 +10,13 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
 -- name: HeadSeq :one
 SELECT head_seq()::bigint AS seq;
 
+-- name: HeadSeqAt :one
+-- HeadSeqAt is the sequence of the latest ChangeSet committed at or before
+-- a time. One writer commits at a time, so commit times rise with sequence.
+SELECT coalesce((
+    SELECT seq FROM changesets WHERE committed_at <= sqlc.arg(at)::timestamptz ORDER BY seq DESC LIMIT 1
+), 0)::bigint AS seq;
+
 -- name: GetChangeSet :one
 SELECT * FROM changesets WHERE id = $1;
 

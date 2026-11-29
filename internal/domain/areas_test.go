@@ -197,7 +197,7 @@ var _ = Describe("Reading a resource", Label(testsupport.DBLabel), func() {
 	It("finds it by URI, at a revision, and as of a snapshot, and refuses another instance's URI", func(ctx SpecContext) {
 		w := newWorld(ctx)
 		a := w.area(ctx, "First name")
-		snap, err := w.svc.GetChangeHead(ctx)
+		snap, err := w.svc.GetChangeHead(ctx, &horizonv1.GetChangeHeadRequest{})
 		Expect(err).NotTo(HaveOccurred())
 		w.must(ctx, updateArea(&horizonv1.UpdateAreaMutation{AreaId: a.GetId(), ExpectedRevision: 1, Patch: &horizonv1.AreaPatch{Name: "Second name"}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"name"}}}))
 

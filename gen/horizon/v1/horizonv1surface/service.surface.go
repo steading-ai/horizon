@@ -522,8 +522,8 @@ var HorizonServiceCommands = []surface.Command{
 	{
 		Path:        "changes head",
 		Use:         "head",
-		Short:       "GetChangeHead returns the current change cursor.",
-		Long:        "GetChangeHead returns the current change cursor.\n\nThe request is the procedure's GetChangeHeadRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
+		Short:       "GetChangeHead returns the current change cursor, or the cursor as it stood at an earlier time.",
+		Long:        "GetChangeHead returns the current change cursor, or the cursor as it stood at an earlier time.\n\nThe request is the procedure's GetChangeHeadRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file.",
 		Method:      horizonServiceMethods.ByName("GetChangeHead"),
 		NewRequest:  func() proto.Message { return new(v1.GetChangeHeadRequest) },
 		NewResponse: func() proto.Message { return new(v1.GetChangeHeadResponse) },
@@ -1620,7 +1620,7 @@ var HorizonServiceTools = []surface.Tool{
 	},
 	{
 		Name:        "get_change_head",
-		Description: "GetChangeHead returns the current change cursor.\n\nThis reads; it changes nothing.",
+		Description: "GetChangeHead returns the current change cursor, or the cursor as it stood at an earlier time.\n\nThis reads; it changes nothing.",
 		ReadOnly:    true,
 		Schema:      getChangeHeadSchema,
 		Method:      horizonServiceMethods.ByName("GetChangeHead"),

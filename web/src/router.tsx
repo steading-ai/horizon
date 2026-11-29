@@ -6,6 +6,7 @@ import { queryOf } from "./shell/search";
 import { Shell } from "./shell/Shell";
 import { Overview } from "./views/Overview";
 import { RecordPage } from "./views/RecordPage";
+import { ReturnContext, sinceOf, type ContextViewSearch } from "./views/ReturnContext";
 import { History } from "./views/History";
 import { KindView } from "./views/KindView";
 import { SearchView } from "./views/SearchView";
@@ -68,9 +69,19 @@ const search = createRoute({
   component: SearchView,
 });
 
+const context = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/context",
+  validateSearch: (raw: Record<string, unknown>): ContextViewSearch => {
+    const since = sinceOf(raw);
+    return since ? { since } : {};
+  },
+  component: ReturnContext,
+});
+
 const record = createRoute({ getParentRoute: () => rootRoute, path: "/records/$recordId", component: RecordPage });
 
-const routeTree = rootRoute.addChildren([overview, roadmap, exploration, inquiries, portfolio, history, search, record]);
+const routeTree = rootRoute.addChildren([overview, roadmap, exploration, inquiries, portfolio, history, search, context, record]);
 
 export function newRouter(queryClient: QueryClient) {
   return createRouter({ routeTree, context: { queryClient }, defaultPreload: false, scrollRestoration: true });

@@ -7,6 +7,7 @@ package store
 
 import (
 	"context"
+	"time"
 )
 
 const countChangeSetsBetween = `-- name: CountChangeSetsBetween :one
@@ -73,6 +74,21 @@ SELECT head_seq()::bigint AS seq
 
 func (q *Queries) HeadSeq(ctx context.Context) (int64, error) {
 	row := q.db.QueryRow(ctx, headSeq)
+	var seq int64
+	err := row.Scan(&seq)
+	return seq, err
+}
+
+const headSeqAt = `-- name: HeadSeqAt :one
+SELECT coalesce((
+    SELECT seq FROM changesets WHERE committed_at <= $1::timestamptz ORDER BY seq DESC LIMIT 1
+), 0)::bigint AS seq
+`
+
+// HeadSeqAt is the sequence of the latest ChangeSet committed at or before
+// a time. One writer commits at a time, so commit times rise with sequence.
+func (q *Queries) HeadSeqAt(ctx context.Context, at time.Time) (int64, error) {
+	row := q.db.QueryRow(ctx, headSeqAt, at)
 	var seq int64
 	err := row.Scan(&seq)
 	return seq, err

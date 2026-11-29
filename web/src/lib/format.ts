@@ -1,6 +1,6 @@
 import { timestampDate, type Timestamp } from "@bufbuild/protobuf/wkt";
 
-import { RecordKind, type Record as RecordMessage } from "../gen/horizon/v1/resources_pb";
+import { ComparisonOperator, RecordKind, type Criterion, type Record as RecordMessage } from "../gen/horizon/v1/resources_pb";
 import { stateNames } from "./states";
 
 const thisYear = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZoneName: "short" });
@@ -42,4 +42,23 @@ export function stateOf(r: RecordMessage): string {
 /** isDemo reports whether a resource is fictional demo content (ADR-009). */
 export function isDemo(keys: { namespace: string }[]): boolean {
   return keys.some((k) => k.namespace.startsWith("horizon.demo."));
+}
+
+const operatorWords: Partial<Record<ComparisonOperator, string>> = {
+  [ComparisonOperator.LT]: "less than",
+  [ComparisonOperator.LTE]: "at most",
+  [ComparisonOperator.EQ]: "exactly",
+  [ComparisonOperator.GTE]: "at least",
+  [ComparisonOperator.GT]: "more than",
+};
+
+/** operatorText is a comparison as words: GTE is "at least". */
+export function operatorText(op: ComparisonOperator): string {
+  return operatorWords[op] ?? "";
+}
+
+/** targetText is a criterion's numeric target as words, such as "at least 10 users"; empty without one. */
+export function targetText(c: Pick<Criterion, "target" | "unit">): string {
+  if (!c.target) return "";
+  return `${operatorText(c.target.operator)} ${c.target.decimalValue}${c.unit ? ` ${c.unit}` : ""}`;
 }

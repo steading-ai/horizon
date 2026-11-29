@@ -24,7 +24,7 @@ export function RecordTable({ records, caption }: { records: RecordMessage[]; ca
           return (
             <tr key={r.id} className={search.record === r.id ? "selected" : undefined}>
               <td className="title">
-                <Link to="." search={(prev) => ({ ...prev, record: r.id })}>
+                <Link to="." resetScroll={false} search={(prev) => ({ ...prev, record: r.id })}>
                   {r.title}
                 </Link>
                 {isDemo(r.externalKeys) ? <span className="demo-tag">demo</span> : null}

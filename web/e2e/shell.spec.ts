@@ -61,7 +61,7 @@ test.describe("The scope", () => {
 
     await page.getByLabel("with descendants").check();
     await expect(page).toHaveURL(/descendants=true/);
-    const row = page.getByRole("table", { name: "Records in this scope" }).getByRole("link").first();
+    const row = page.getByRole("table", { name: "Records changed most recently in this scope" }).getByRole("link").first();
     const title = await row.textContent();
     await row.click();
     await expect(page).toHaveURL(/record=[0-9A-Z]{26}/);
@@ -155,13 +155,13 @@ test.describe("Live data", () => {
     await horizon("area", "create", "--name", "Made by the CLI");
     await expect(treeItem(page, "Made by the CLI")).toBeVisible();
     await horizon("outcome", "create", "--title", "An outcome from the CLI", "--desired-condition", "It shows up");
-    await expect(page.getByRole("link", { name: "An outcome from the CLI" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "An outcome from the CLI" }).first()).toBeVisible();
   });
 
   test("a stopped server leaves what was shown marked stale, with a retry, and no pretended success", async ({ page }) => {
     await reset({ demo: true });
     await page.goto("/");
-    const recovery = page.getByRole("link", { name: "Rehearse a recovery path" });
+    const recovery = page.getByRole("link", { name: "Rehearse a recovery path" }).first();
     await expect(recovery).toBeVisible();
     await expect(page.getByRole("note")).toContainText("fictional demo content");
 
@@ -257,6 +257,6 @@ test.describe("A URL that names nothing", () => {
     await expect(tree(page).locator('[role="treeitem"][tabindex="0"]')).toHaveCount(1);
     await page.getByRole("button", { name: "Show everything instead" }).click();
     await expect(scopeName(page)).toHaveText("Global");
-    await expect(page.getByRole("link", { name: "Rehearse a recovery path" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Rehearse a recovery path" }).first()).toBeVisible();
   });
 });

@@ -1,17 +1,9 @@
 import { timestampDate } from "@bufbuild/protobuf/wkt";
-import { Link } from "@tanstack/react-router";
 
-import { ComparisonOperator, OutcomeMode, OutcomeScale, type Record as RecordMessage } from "../../gen/horizon/v1/resources_pb";
-import { enumName } from "../../lib/format";
-import { RecordTitle } from "./useRecord";
+import { OutcomeMode, OutcomeScale, type Record as RecordMessage } from "../../gen/horizon/v1/resources_pb";
+import { enumName, operatorText } from "../../lib/format";
+import { RecordLink } from "./useRecord";
 
-const operatorWords: Partial<Record<ComparisonOperator, string>> = {
-  [ComparisonOperator.LT]: "less than",
-  [ComparisonOperator.LTE]: "at most",
-  [ComparisonOperator.EQ]: "exactly",
-  [ComparisonOperator.GTE]: "at least",
-  [ComparisonOperator.GT]: "more than",
-};
 
 /** ViewFields shows a record's typed fields, as its kind defines them. */
 export function ViewFields({ record }: { record: RecordMessage }) {
@@ -53,7 +45,7 @@ export function ViewFields({ record }: { record: RecordMessage }) {
                 {c.target ? (
                   <span className="muted num">
                     {" "}
-                    ({operatorWords[c.target.operator]} {c.target.decimalValue}
+                    ({operatorText(c.target.operator)} {c.target.decimalValue}
                     {c.unit ? ` ${c.unit}` : ""})
                   </span>
                 ) : null}
@@ -127,11 +119,3 @@ export function ViewFields({ record }: { record: RecordMessage }) {
   );
 }
 
-/** RecordLink names a record by its title and opens it in the panel. */
-function RecordLink({ id }: { id: string }) {
-  return (
-    <Link to="." search={(prev) => ({ ...prev, record: id })}>
-      <RecordTitle id={id} />
-    </Link>
-  );
-}

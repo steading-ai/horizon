@@ -954,3 +954,154 @@ fieldset.bare {
 .list-row .grow:first-child {
   flex-basis: 100%;
 }
+
+/* The overview and the return context (docs/ux.md §4) */
+
+.view-head {
+  flex-wrap: wrap;
+}
+
+.section h3 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.direction {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.direction-row {
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.direction-row.selected {
+  background: var(--accent-weak);
+}
+
+.row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+}
+
+.row-title {
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.row-title:hover {
+  text-decoration: underline;
+}
+
+.row-head .demo-tag {
+  margin-left: 0;
+}
+
+.row-kind,
+.row-areas {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.row-areas {
+  margin-left: auto;
+}
+
+.row-summary {
+  margin-top: var(--space-1);
+  max-width: 72ch;
+  overflow-wrap: anywhere;
+}
+
+.row-fact {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  max-width: 80ch;
+}
+
+.fact-label {
+  color: var(--text-muted);
+}
+
+.row-fact.unallocated,
+.row-fact.unallocated .fact-label {
+  color: var(--warn);
+}
+
+.judgment {
+  font-weight: 500;
+}
+
+.judgment.met {
+  color: var(--ok);
+}
+
+.judgment.not-met {
+  color: var(--danger);
+}
+
+.decision-choice {
+  font-weight: 500;
+}
+
+.exploration > summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  cursor: pointer;
+  margin-bottom: var(--space-3);
+}
+
+.exploration > summary h2 {
+  display: inline;
+  margin: 0;
+}
+
+.since-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.since-form .input {
+  width: auto;
+}
+
+.context-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-5);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.context-facts dt {
+  color: var(--text-muted);
+}
+
+.context-facts dd {
+  margin: 0;
+}
+
+.count {
+  font-weight: 400;
+  font-size: var(--text-sm);
+}
+
+.synthesis {
+  margin: var(--space-2) 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--border-strong);
+  white-space: pre-wrap;
+  max-width: 72ch;
+}

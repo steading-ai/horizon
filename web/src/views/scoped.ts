@@ -37,12 +37,12 @@ export interface ScopedRecords {
  * useScopedRecords lists the records of some kinds in the URL's scope, a
  * page at a time, with the route to the next page.
  */
-export function useScopedRecords(kinds: KindName[] = []): ScopedRecords {
+export function useScopedRecords(kinds: KindName[] = [], size = pageSize): ScopedRecords {
   const search = useShellSearch();
   const scope = scopeOf(search);
   const q = useInfiniteQuery(
     HorizonService.method.listRecords,
-    { scope: toScopeMessage(scope), kinds: kinds.map((k) => kindNumbers[k]), pageSize, pageToken: "" },
+    { scope: toScopeMessage(scope), kinds: kinds.map((k) => kindNumbers[k]), pageSize: size, pageToken: "" },
     { pageParamKey: "pageToken", getNextPageParam: (last) => last.nextPageToken || undefined },
   );
   return {

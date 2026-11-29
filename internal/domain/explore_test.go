@@ -478,4 +478,23 @@ var _ = Describe("Explore review cases", Label(testsupport.DBLabel), func() {
 		Expect(res.GetSections()[0].GetItems()[0].GetResource().GetRecord().GetTitle()).To(Equal("Chosen way"))
 		Expect(res.GetSections()[1].GetItems()).To(BeEmpty(), "a proposed commitment is not an investment")
 	})
+
+	It("keep an archived active commitment, which still counts, but no other archived record", func(ctx SpecContext) {
+		w := newWorld(ctx)
+		goal := w.record(ctx, inState(outcome("Goal", "x"), "pursuing"))
+		c := w.activeCommitment(ctx, goal.GetId())
+		gone := w.record(ctx, inState(outcome("Shelved", "y"), "pursuing"))
+		for _, id := range []string{c.GetId(), gone.GetId()} {
+			w.must(ctx, &horizonv1.Mutation{Operation: &horizonv1.Mutation_ArchiveRecord{ArchiveRecord: &horizonv1.ArchiveRecordMutation{RecordId: id, ExpectedRevision: 1}}})
+		}
+		res, err := w.svc.GetContext(ctx, &horizonv1.GetContextRequest{Sections: []horizonv1.ContextSection{
+			horizonv1.ContextSection_CONTEXT_SECTION_OUTCOMES, horizonv1.ContextSection_CONTEXT_SECTION_COMMITMENTS}})
+		Expect(err).NotTo(HaveOccurred())
+		Expect(res.GetSections()[0].GetItems()).To(HaveLen(1))
+		Expect(res.GetSections()[0].GetItems()[0].GetResource().GetRecord().GetTitle()).To(Equal("Goal"))
+		Expect(res.GetSections()[1].GetItems()).To(HaveLen(1))
+		kept := res.GetSections()[1].GetItems()[0].GetResource().GetRecord()
+		Expect(kept.GetId()).To(Equal(c.GetId()))
+		Expect(kept.GetArchived()).To(BeTrue(), "shown as archived, not hidden")
+	})
 })
