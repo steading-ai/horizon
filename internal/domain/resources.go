@@ -59,7 +59,12 @@ func (s *Service) GetResource(ctx context.Context, req *horizonv1.GetResourceReq
 	if err != nil {
 		return nil, err
 	}
-	return &horizonv1.GetResourceResponse{Resource: res, Links: links, Snapshot: snapshotOf(seq)}, nil
+	out := &horizonv1.GetResourceResponse{Resource: res, Links: links, Snapshot: snapshotOf(seq)}
+	// Only the current revision can be transitioned.
+	if rec := res.GetRecord(); rec != nil && req.Revision == nil && req.Snapshot == nil {
+		out.NextStates = nextStates(rec)
+	}
+	return out, nil
 }
 
 // LookupExternalKey returns the resource holding an exact namespaced key.

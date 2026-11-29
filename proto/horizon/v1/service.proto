@@ -1716,6 +1716,13 @@ message GetResourceResponse {
   repeated Link links = 3;
   // snapshot is the committed state the read saw.
   Snapshot snapshot = 4;
+  // next_states are, for a record read current, the states TransitionRecord
+  // may move it to from its state: its kind's permitted transitions, never
+  // achieved for a maintain outcome. A guard that depends on other records,
+  // such as a commitment's authority basis, is judged when the transition
+  // is applied. Empty for any other resource, or a record read at a
+  // revision or snapshot.
+  repeated RecordState next_states = 5;
 }
 
 // LookupExternalKeyRequest is the request of LookupExternalKey.

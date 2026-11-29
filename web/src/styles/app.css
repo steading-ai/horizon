@@ -172,6 +172,7 @@ textarea {
 .field {
   display: grid;
   gap: var(--space-2);
+  align-content: start;
 }
 
 .field label {
@@ -770,4 +771,186 @@ dialog::backdrop {
   .rows tr.selected {
     background: var(--accent-weak);
   }
+}
+
+/* Record detail (docs/ux.md §2, §5) */
+
+.record-detail {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.record-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.record-detail .detail-title {
+  margin: 0;
+}
+
+.record-meta {
+  font-size: var(--text-sm);
+}
+
+.detail-toolbar,
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.facts .fact {
+  display: contents;
+}
+
+.detail-section {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-4);
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.detail-section h3 {
+  margin-bottom: var(--space-3);
+}
+
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.plain-list li + li {
+  margin-top: var(--space-1);
+}
+
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--radius);
+  background: var(--warn-weak);
+  font-size: var(--text-sm);
+}
+
+.edit-form,
+.editor {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.field-row > .field {
+  flex: 1 1 140px;
+}
+
+.field-hint {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.list-field {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.list-field legend {
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.list-field > .button {
+  justify-self: start;
+}
+
+.list-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.list-row .grow {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.list-row .narrow {
+  width: 90px;
+}
+
+.checklist {
+  display: grid;
+  gap: var(--space-2);
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.membership-editor {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.conflict {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--radius);
+  background: var(--warn-weak);
+}
+
+.compare th[scope="row"] {
+  text-align: left;
+  font-weight: 500;
+  white-space: nowrap;
+  padding-right: var(--space-4);
+}
+
+.compare td {
+  white-space: pre-wrap;
+}
+
+fieldset.bare {
+  display: contents;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.row-error {
+  flex: 1 1 100%;
+}
+
+.list-row .grow:first-child {
+  flex-basis: 100%;
 }

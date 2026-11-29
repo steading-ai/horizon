@@ -27,7 +27,12 @@ export interface CLIResult {
 
 /** horizon runs the CLI against the instance, as a person would. */
 export async function horizon(...args: string[]): Promise<CLIResult> {
-  const out = (await call("/cli", { args })) as CLIResult;
+  return horizonWith("", ...args);
+}
+
+/** horizonWith runs the CLI with stdin, for a request given as --file -. */
+export async function horizonWith(stdin: string, ...args: string[]): Promise<CLIResult> {
+  const out = (await call("/cli", { args, stdin })) as CLIResult;
   expect(out.status, `horizon ${args.join(" ")}: ${out.stderr}`).toBe(0);
   return out;
 }

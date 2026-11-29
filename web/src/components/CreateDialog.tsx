@@ -1,18 +1,18 @@
 import { Code, ConnectError } from "@connectrpc/connect";
-import { useMutation } from "@connectrpc/connect-query";
+import { useMutation, useQuery } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 
 import type { MessageInitShape } from "@bufbuild/protobuf";
 
-import type { RecordSchema } from "../gen/horizon/v1/resources_pb";
+import { RecordKind, type RecordSchema } from "../gen/horizon/v1/resources_pb";
 import { HorizonService } from "../gen/horizon/v1/service_pb";
 import { announce } from "../shell/announce";
 import { scopeOf, searchFor } from "../lib/scope";
 import { useShellSearch } from "../shell/search";
 
-export type CreateKind = "area" | "interest" | "inquiry" | "possibility" | "outcome" | "strategy";
+export type CreateKind = "area" | "interest" | "inquiry" | "possibility" | "outcome" | "strategy" | "commitment";
 
 const kinds: { kind: CreateKind; label: string; field?: { name: string; label: string } }[] = [
   { kind: "area", label: "Area" },
@@ -21,6 +21,7 @@ const kinds: { kind: CreateKind; label: string; field?: { name: string; label: s
   { kind: "strategy", label: "Strategy", field: { name: "approach", label: "Approach" } },
   { kind: "interest", label: "Interest" },
   { kind: "possibility", label: "Possibility" },
+  { kind: "commitment", label: "Commitment", field: { name: "scope", label: "Scope" } },
 ];
 
 /** newKey is an idempotency key for one intended action. */
@@ -108,9 +109,11 @@ export function CreateDialog({ initialKind, onClose }: { initialKind: CreateKind
             ? { case: "inquiry", value: { question: extra } }
             : kind === "strategy"
               ? { case: "strategy", value: { approach: extra } }
-              : kind === "interest"
-                ? { case: "interest", value: {} }
-                : { case: "possibility", value: {} };
+              : kind === "commitment"
+                ? { case: "commitment", value: { targetId: text("target"), scope: extra } }
+                : kind === "interest"
+                  ? { case: "interest", value: {} }
+                  : { case: "possibility", value: {} };
       const res = await createRecord.mutateAsync({
         idempotencyKey: key,
         mutation: { record: { title, areaIds: scope.kind === "area" ? [scope.areaId] : [], payload } },
@@ -168,6 +171,7 @@ export function CreateDialog({ initialKind, onClose }: { initialKind: CreateKind
           <label htmlFor={`${formId}-title-input`}>{kind === "area" ? "Name" : "Title"}</label>
           <input id={`${formId}-title-input`} name="title" className="input" required autoFocus onChange={edited} />
         </div>
+        {kind === "commitment" ? <TargetPicker id={`${formId}-target`} /> : null}
         {spec?.field ? (
           <div className="field">
             <label htmlFor={`${formId}-extra`}>{spec.field.label}</label>
@@ -200,5 +204,28 @@ export function CreateDialog({ initialKind, onClose }: { initialKind: CreateKind
         </div>
       </form>
     </dialog>
+  );
+}
+
+/** TargetPicker chooses what a new commitment invests in. */
+function TargetPicker({ id }: { id: string }) {
+  const records = useQuery(HorizonService.method.listRecords, {
+    kinds: [RecordKind.OUTCOME, RecordKind.STRATEGY, RecordKind.INQUIRY, RecordKind.POSSIBILITY, RecordKind.INTEREST],
+    pageSize: 200,
+  });
+  return (
+    <div className="field">
+      <label htmlFor={id}>Target</label>
+      <select id={id} name="target" className="input" required defaultValue="">
+        <option value="" disabled>
+          {records.isPending ? "Loading…" : "Choose what it invests in"}
+        </option>
+        {records.data?.records.map((r) => (
+          <option key={r.id} value={r.id}>
+            {r.title}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }

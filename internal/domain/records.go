@@ -101,6 +101,23 @@ var transitions = map[string]map[string][]string{
 	},
 }
 
+// nextStates are the states TransitionRecord may move a record to from its
+// current state: the kind's permitted transitions, but never achieved for a
+// maintain outcome. A guard that depends on other records, such as a
+// commitment's authority or a strategy's replacement, is judged when the
+// transition is applied, not here.
+func nextStates(rec *horizonv1.Record) []*horizonv1.RecordState {
+	kind := recordKindOf(rec)
+	var out []*horizonv1.RecordState
+	for _, to := range transitions[kind][stateOf(rec)] {
+		if kind == kindOutcome && to == "achieved" && rec.GetOutcome().GetMode() == horizonv1.OutcomeMode_OUTCOME_MODE_MAINTAIN {
+			continue
+		}
+		out = append(out, recordStateOf(kind, to))
+	}
+	return out
+}
+
 // defaultState is the state a record is created in when none is given.
 var defaultState = map[string]string{
 	kindInterest: "active", kindInquiry: "open", kindPossibility: "open",

@@ -30,7 +30,7 @@ const views = [
   { to: "/roadmap", label: "Roadmap", icon: RoadmapIcon, create: "outcome" },
   { to: "/exploration", label: "Exploration", icon: ExplorationIcon, create: "possibility" },
   { to: "/inquiries", label: "Inquiries", icon: InquiryIcon, create: "inquiry" },
-  { to: "/portfolio", label: "Portfolio", icon: PortfolioIcon, create: "outcome" },
+  { to: "/portfolio", label: "Portfolio", icon: PortfolioIcon, create: "commitment" },
   { to: "/history", label: "History", icon: HistoryIcon, create: "outcome" },
   { to: "/search", label: "Search", icon: SearchIcon, create: "outcome" },
 ] as const satisfies readonly { to: string; label: string; icon: unknown; create: CreateKind }[];

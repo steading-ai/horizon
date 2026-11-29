@@ -23,7 +23,7 @@ Names may change before the first release if their semantics and client coverage
 | Procedure | Inputs and result |
 |---|---|
 | `GetCapabilities` | API/build version, supported resource kinds, mutation types, documented request/output bounds, and whether the instance holds demo content. No model or inference settings. |
-| `GetResource` | Typed ID or stable internal URI, optional snapshot; full current or selected revision plus structural associations. |
+| `GetResource` | Typed ID or stable internal URI, optional snapshot; full current or selected revision plus structural associations. A record read current also returns the states `TransitionRecord` may move it to: its kind's permitted transitions, never achieved for a maintain outcome, with guards that depend on other records judged when the transition is applied. |
 | `LookupExternalKey` | Resource type, namespace, key; returns the exact stored match or not found. |
 | `ListAreas` | Parent/root filter, archive inclusion, pagination; stable hierarchy entries in server-assigned sibling order. |
 | `ListRecords` | Typed filters, scope, sorting, pagination, field selection; canonical records or summaries. |

@@ -1,15 +1,7 @@
 import { timestampDate, type Timestamp } from "@bufbuild/protobuf/wkt";
 
-import {
-  CommitmentState,
-  InquiryState,
-  InterestState,
-  OutcomeState,
-  PossibilityState,
-  RecordKind,
-  StrategyState,
-  type Record as RecordMessage,
-} from "../gen/horizon/v1/resources_pb";
+import { RecordKind, type Record as RecordMessage } from "../gen/horizon/v1/resources_pb";
+import { stateNames } from "./states";
 
 const thisYear = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZoneName: "short" });
 const otherYear = new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZoneName: "short" });
@@ -44,18 +36,8 @@ export function kindOf(r: RecordMessage): string {
 export function stateOf(r: RecordMessage): string {
   const p = r.payload;
   if (p.case === undefined) return "";
-  const value = p.value as { state: number; $typeName: string };
-  return stateNames[p.case]?.[value.state]?.toLowerCase().replaceAll("_", " ") ?? "";
+  return stateNames[p.case]?.[p.value.state]?.replaceAll("_", " ") ?? "";
 }
-
-const stateNames: Partial<Record<string, Record<number, string>>> = {
-  interest: InterestState,
-  inquiry: InquiryState,
-  possibility: PossibilityState,
-  outcome: OutcomeState,
-  strategy: StrategyState,
-  commitment: CommitmentState,
-};
 
 /** isDemo reports whether a resource is fictional demo content (ADR-009). */
 export function isDemo(keys: { namespace: string }[]): boolean {

@@ -13,6 +13,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -55,10 +56,12 @@ func (in *instance) env() []string {
 	)
 }
 
-// run runs the CLI against the instance and returns its status and output.
-func (in *instance) run(args ...string) (int, string, string) {
+// run runs the CLI against the instance, with stdin, and returns its status
+// and output.
+func (in *instance) run(stdin string, args ...string) (int, string, string) {
 	cmd := exec.Command(binary, args...)
 	cmd.Env = in.env()
+	cmd.Stdin = strings.NewReader(stdin)
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	err := cmd.Run()
@@ -73,7 +76,7 @@ func (in *instance) run(args ...string) (int, string, string) {
 }
 
 func (in *instance) must(args ...string) {
-	if status, _, stderr := in.run(args...); status != 0 {
+	if status, _, stderr := in.run("", args...); status != 0 {
 		panic(fmt.Sprintf("horizon %v exited %d: %s", args, status, stderr))
 	}
 }
@@ -150,11 +153,14 @@ func (in *instance) control(ctx context.Context) http.Handler {
 		return map[string]bool{"ok": true}, nil
 	})
 	handle("/cli", func(body []byte) (any, error) {
-		var req struct{ Args []string }
+		var req struct {
+			Args  []string
+			Stdin string
+		}
 		if err := json.Unmarshal(body, &req); err != nil {
 			return nil, err
 		}
-		status, stdout, stderr := in.run(req.Args...)
+		status, stdout, stderr := in.run(req.Stdin, req.Args...)
 		return map[string]any{"status": status, "stdout": stdout, "stderr": stderr}, nil
 	})
 	handle("/stop", func([]byte) (any, error) { in.stop(); return map[string]bool{"ok": true}, nil })
