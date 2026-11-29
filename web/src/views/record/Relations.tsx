@@ -1,6 +1,6 @@
-import { useMutation, useQuery } from "@connectrpc/connect-query";
+import { useInfiniteQuery, useMutation, useQuery } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 
 import { RelationKind, ResourceType, type Record as RecordMessage, type Relation } from "../../gen/horizon/v1/resources_pb";
 import { Direction, HorizonService } from "../../gen/horizon/v1/service_pb";
@@ -11,14 +11,24 @@ import { announce } from "../../shell/announce";
 import { Attribution, EndpointName, focusById, RecordPicker, useFormToggle } from "./support";
 import { useRecord } from "./useRecord";
 
-/** useRelations reads every relation of a record, retracted ones too, since their history stays visible. */
-export function useRelations(recordId: string) {
-  return useQuery(HorizonService.method.listRelations, {
-    endpoint: { type: ResourceType.RECORD, id: recordId },
-    direction: Direction.BOTH,
-    includeRemoved: true,
-    pageSize: 200,
-  });
+/**
+ * useRelations reads every relation of a record, retracted ones too, since
+ * their history stays visible: every page, so nothing is silently missing.
+ * data is undefined until the last page is in.
+ */
+export function useRelations(recordId: string): { data: { relations: Relation[]; nextPageToken: string } | undefined; isError: boolean; error: Error | null } {
+  const q = useInfiniteQuery(
+    HorizonService.method.listRelations,
+    { endpoint: { type: ResourceType.RECORD, id: recordId }, direction: Direction.BOTH, includeRemoved: true, pageSize: 200, pageToken: "" },
+    { pageParamKey: "pageToken", getNextPageParam: (last) => last.nextPageToken || undefined },
+  );
+  const { hasNextPage, isFetchingNextPage, fetchNextPage, isError } = q;
+  useEffect(() => {
+    if (hasNextPage && !isFetchingNextPage && !isError) void fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, isError, fetchNextPage]);
+  const pages = q.data?.pages;
+  const data = useMemo(() => (pages && !hasNextPage ? { relations: pages.flatMap((p) => p.relations), nextPageToken: "" } : undefined), [pages, hasNextPage]);
+  return { data, isError, error: q.error };
 }
 
 /** outgoing reports whether a relation starts at the record shown; a symmetric one reads the same either way. */
@@ -65,7 +75,8 @@ export function Relations({ record }: { record: RecordMessage }) {
         ) : null}
       </div>
       {addOpen ? <AddRelation record={record} onDone={hideAdd} /> : null}
-      {list.isPending ? <p className="muted">Loading…</p> : null}
+      {!list.data && !list.isError ? <p className="muted">Loading…</p> : null}
+      {list.error ? <p className="error-text">The relations could not be read: {list.error.message}</p> : null}
       {list.data && active.length === 0 ? <p className="muted">No relation to another record.</p> : null}
       {[...groups.values()].map((g) => (
         <div key={g.label} className="relation-group">

@@ -1410,3 +1410,54 @@ li[tabindex="-1"]:focus {
   border-left: 3px solid var(--accent);
   padding-left: var(--space-3);
 }
+
+/* Outcomes, assessments, and strategies (docs/ux.md §4) */
+
+.assessment {
+  padding: var(--space-2) 0;
+}
+
+.assessment.historical {
+  padding-left: var(--space-3);
+  border-left: 3px dashed var(--border-strong);
+}
+
+.observation-row {
+  display: grid;
+  grid-template-columns: 1fr 9rem 6rem;
+  gap: var(--space-2);
+  align-items: center;
+  margin-bottom: var(--space-2);
+}
+
+.observation-row .fact-label {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+dialog.wide {
+  width: min(56rem, calc(100vw - 2 * var(--space-4)));
+}
+
+.compare-scroll {
+  overflow-x: auto;
+}
+
+.rows.strategy-compare th[scope="row"] {
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.rows.strategy-compare td {
+  vertical-align: top;
+  min-width: 12rem;
+  max-width: 28rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.compare-scroll:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

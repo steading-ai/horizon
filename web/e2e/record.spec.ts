@@ -171,14 +171,15 @@ test.describe("State actions", () => {
     const id = created((await horizon("strategy", "create", "--title", "Do it by hand", "--approach", "Manually", "-o", "json")).stdout);
     await openRecord(page, id);
     const actions = panel(page).getByRole("group", { name: "State" });
-    await expect(actions.getByRole("button")).toHaveText(["Select strategy", "Mark strategy superseded", "Retire strategy", "Archive"]);
+    await expect(actions.getByRole("button")).toHaveText(["Select strategy", "Mark strategy superseded…", "Retire strategy", "Archive"]);
 
-    await actions.getByRole("button", { name: "Mark strategy superseded" }).click();
-    const dialog = page.getByRole("dialog", { name: "Mark strategy superseded" });
-    await expect(dialog).toContainText("Nothing related changes");
+    // Superseding needs a replacement, so it asks for one; a refusal keeps what was entered.
+    await actions.getByRole("button", { name: "Mark strategy superseded…" }).click();
+    const dialog = page.getByRole("dialog", { name: "Supersede Do it by hand" });
+    await expect(dialog).toContainText("No outcome's state and no commitment changes.");
     await dialog.getByLabel("Reason").fill("A better way exists");
-    await dialog.getByRole("button", { name: "Mark strategy superseded" }).click();
-    await expect(dialog.getByRole("alert")).toContainText("Not done:");
+    await dialog.getByRole("button", { name: "Supersede strategy" }).click();
+    await expect(dialog.getByRole("alert")).toContainText("The replacement needs a title and an approach.");
     await expect(dialog.getByLabel("Reason")).toHaveValue("A better way exists");
     await dialog.getByRole("button", { name: "Cancel" }).click();
 

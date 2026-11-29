@@ -105,6 +105,9 @@ function LatestAssessment({ outcome, assessment }: { outcome: RecordMessage; ass
         {enumName(AssessmentJudgment, assessment.judgment)}
       </span>
       , as of <time dateTime={isoOf(assessment.asOf)}>{day(assessment.asOf)}</time>
+      {assessment.outcomeRevision !== outcome.meta?.revision
+        ? `, about revision ${String(assessment.outcomeRevision)}; the outcome has changed since, so it may concern earlier criteria`
+        : ""}
       {observed.length > 0 ? `. ${observed.join(". ")}` : ""}
     </p>
   );

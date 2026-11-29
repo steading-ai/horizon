@@ -10,10 +10,13 @@ import { failureOf, type Failure } from "../lib/errors";
 import { enumName, isDemo, isoOf, kindOf, operatorText, stateOf, when } from "../lib/format";
 import { announce } from "../shell/announce";
 import { Editor, type Errors } from "./record/Editor";
+import { Assessments } from "./record/Assessments";
+import { ChangeDirection } from "./record/ChangeDirection";
 import { Contributions } from "./record/Contributions";
 import { Decisions } from "./record/Decisions";
 import { InquiryLead } from "./record/InquiryLead";
 import { Memberships } from "./record/Memberships";
+import { OutcomeStrategies } from "./record/OutcomeStrategies";
 import { conflicts, draftOf, fieldValue, patchOf, paths, rebase, validate, type Draft, type Path } from "./record/model";
 import { Provenance } from "./record/Provenance";
 import { References } from "./record/References";
@@ -45,6 +48,7 @@ export function RecordDetail({ id, headingLevel }: { id: string; headingLevel: 1
   const queryClient = useQueryClient();
   const update = useMutation(HorizonService.method.updateRecord);
   const [editing, setEditing] = useState<Editing | null>(null);
+  const [changing, setChanging] = useState(false);
   const editButton = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef(false);
   useEffect(() => {
@@ -173,12 +177,37 @@ export function RecordDetail({ id, headingLevel }: { id: string; headingLevel: 1
               Edit record
             </button>
             <StateActions record={rec} next={res.data.nextStates} />
+            {rec.payload.case === "outcome" && !rec.archived ? (
+              <button
+                type="button"
+                className="button"
+                onClick={() => {
+                  setChanging(true);
+                }}
+              >
+                Change direction…
+              </button>
+            ) : null}
           </div>
+          {changing ? (
+            <ChangeDirection
+              record={rec}
+              onClose={() => {
+                setChanging(false);
+              }}
+            />
+          ) : null}
           <ViewFields record={rec} />
           {rec.body ? <Markdown text={rec.body} className="body" /> : null}
           {rec.tags.length > 0 ? <p className="muted">Tags: {rec.tags.join(", ")}</p> : null}
         </>
       )}
+      {rec.payload.case === "outcome" ? (
+        <>
+          <Assessments record={rec} />
+          <OutcomeStrategies record={rec} />
+        </>
+      ) : null}
       {/* An inquiry leads with its question, then its latest synthesis and what was contributed (docs/ux.md §4). */}
       {rec.payload.case === "inquiry" ? (
         <>

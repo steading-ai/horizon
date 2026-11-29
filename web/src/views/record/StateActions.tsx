@@ -19,6 +19,7 @@ import { kindOf, stateOf } from "../../lib/format";
 import { stateNames } from "../../lib/states";
 import { announce } from "../../shell/announce";
 import { Select, TextArea, TextField } from "./fields";
+import { decisionMutation, DecisionFields, SupersedeStrategy, type DecisionNote } from "./SupersedeStrategy";
 
 /**
  * adoptedState is the adopted state of a possibility. Adopting one already
@@ -92,7 +93,7 @@ export function StateActions({ record, next }: { record: RecordMessage; next: Re
             }}
           >
             {actionLabel(kind, from, to)}
-            {to === "adopted" || (kind === "commitment" && from === "proposed" && to === "active") ? "…" : ""}
+            {to === "adopted" || (kind === "commitment" && from === "proposed" && to === "active") || (kind === "strategy" && to === "superseded") ? "…" : ""}
           </button>
         );
       })}
@@ -108,7 +109,14 @@ export function StateActions({ record, next }: { record: RecordMessage; next: Re
         </button>
       ) : null}
       <ArchiveAction record={record} />
-      {chosen ? (
+      {chosen && kind === "strategy" && stateName(chosen) === "superseded" ? (
+        <SupersedeStrategy
+          record={record}
+          onClose={() => {
+            setChosen(null);
+          }}
+        />
+      ) : chosen ? (
         <TransitionDialog
           record={record}
           to={chosen}
@@ -198,6 +206,10 @@ export function TransitionDialog({ record, to, onClose }: { record: RecordMessag
   const label = from === "adopted" && target === "adopted" ? "Add what it became" : actionLabel(kind, from, target);
   const activating = kind === "commitment" && from === "proposed" && target === "active";
   const adopting = target === "adopted";
+  // Selecting a strategy records an approach preference; the decision
+  // behind it can be recorded in the same ChangeSet.
+  const selecting = kind === "strategy" && target === "selected";
+  const [note, setNote] = useState<DecisionNote>({ choice: `Select ${record.title}`, rationale: "", maker: "" });
   const transition = useMutation(HorizonService.method.transitionRecord);
   const adopt = useMutation(HorizonService.method.adoptPossibility);
   const apply = useMutation(HorizonService.method.applyChangeSet);
@@ -252,6 +264,14 @@ export function TransitionDialog({ record, to, onClose }: { record: RecordMessag
           mutations: [
             { operation: { case: "createRecord", value: { alias: "became", record: newRecord(fresh, record.areaIds) } } },
             { operation: { case: "adoptPossibility", value: { possibilityId: record.id, expectedRevision, targetIds: [...targets, "became"], reason } } },
+          ],
+        });
+      } else if (selecting && decisionMutation(note, [record.id]).length > 0) {
+        await apply.mutateAsync({
+          idempotencyKey: key,
+          mutations: [
+            { operation: { case: "transitionRecord", value: { recordId: record.id, expectedRevision, to, reason } } },
+            ...decisionMutation(note, [record.id]),
           ],
         });
       } else if (adopting) {
@@ -390,6 +410,16 @@ export function TransitionDialog({ record, to, onClose }: { record: RecordMessag
           </fieldset>
         ) : null}
         <TextArea label="Reason" hint="Optional; kept with the change in history." value={reason} onChange={(v) => { setReason(v); edited(); }} />
+        {selecting ? (
+          <DecisionFields
+            note={note}
+            onChange={(n) => {
+              setNote(n);
+              edited();
+            }}
+            intro="Selecting records a preference for this approach; it allocates nothing and changes no outcome."
+          />
+        ) : null}
         {failure ? (
           <p className="error-text" role="alert">
             {failure.conflict
