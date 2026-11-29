@@ -6,6 +6,7 @@ import { queryOf } from "./shell/search";
 import { Shell } from "./shell/Shell";
 import { Overview } from "./views/Overview";
 import { RecordPage } from "./views/RecordPage";
+import { Roadmap } from "./views/Roadmap";
 import { ReturnContext, sinceOf, type ContextViewSearch } from "./views/ReturnContext";
 import { History } from "./views/History";
 import { KindView } from "./views/KindView";
@@ -23,13 +24,7 @@ const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({
 
 const overview = createRoute({ getParentRoute: () => rootRoute, path: "/", component: Overview });
 
-const roadmap = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/roadmap",
-  component: () => (
-    <KindView title="Roadmap" kinds={["outcome", "strategy"]} purpose="Outcomes and the strategies toward them in this scope." />
-  ),
-});
+const roadmap = createRoute({ getParentRoute: () => rootRoute, path: "/roadmap", component: Roadmap });
 
 const exploration = createRoute({
   getParentRoute: () => rootRoute,

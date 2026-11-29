@@ -1,16 +1,17 @@
-import { skipToken, useInfiniteQuery, useQuery } from "@connectrpc/connect-query";
+import { useQuery } from "@connectrpc/connect-query";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 
 import { CreateDialog, type CreateKind } from "../components/CreateDialog";
 import { Loading, Problem } from "../components/RecordTable";
 import { ArchiveFilter, ContextSection, HorizonService } from "../gen/horizon/v1/service_pb";
-import { arrange, type Direction, type Roadmap } from "../lib/direction";
+import { arrange, type Direction } from "../lib/direction";
 import { OutcomeState, StrategyState } from "../gen/horizon/v1/resources_pb";
 import { scopeOf, scopeParams, toScopeMessage, type Scope } from "../lib/scope";
 import { useShellSearch } from "../shell/search";
 import { CommitmentRow, DecisionRow, ExplorationRow, OutcomeRow, StrategyRow } from "./overview/Rows";
 import { RecordList } from "./RecordList";
+import { useWholeRoadmap } from "./roadmap/useRoadmap";
 import { useScopedRecords } from "./scoped";
 
 /** overviewSections are what the overview reads from one context snapshot. */
@@ -123,29 +124,6 @@ export function Overview() {
       {creating ? <CreateDialog initialKind={creating} onClose={() => { setCreating(null); }} /> : null}
     </section>
   );
-}
-
-/**
- * useWholeRoadmap reads a scope's roadmap to its last page, since its order,
- * pins, and advances links are only right whole. The unassigned scope has
- * no roadmap; the global one still orders and relates its records.
- */
-function useWholeRoadmap(scope: Scope, pageSize: number | undefined, enabled: boolean): { data: Roadmap | undefined; isError: boolean } {
-  const q = useInfiniteQuery(
-    HorizonService.method.getRoadmap,
-    pageSize === undefined || !enabled ? skipToken : { scope: toScopeMessage(scope.kind === "unassigned" ? { kind: "global" } : scope), pageSize, pageToken: "" },
-    { pageParamKey: "pageToken", getNextPageParam: (last) => last.nextPageToken || undefined },
-  );
-  const { hasNextPage, isFetchingNextPage, fetchNextPage, isError } = q;
-  useEffect(() => {
-    if (hasNextPage && !isFetchingNextPage && !isError) void fetchNextPage();
-  }, [hasNextPage, isFetchingNextPage, isError, fetchNextPage]);
-  const pages = q.data?.pages;
-  const data = useMemo(
-    () => (pages && !hasNextPage ? { entries: pages.flatMap((p) => p.entries), sequencing: pages.flatMap((p) => p.sequencing) } : undefined),
-    [pages, hasNextPage],
-  );
-  return { data, isError };
 }
 
 /** Omitted says how many items a section's budget left out, when it left any. */
