@@ -971,6 +971,9 @@ message ChangeEntry {
   ResourceRef resource = 3;
   // revision is the resulting revision.
   int64 revision = 4;
+  // reason is why the mutation that wrote the revision says it was made,
+  // such as a record transition's reason; empty when none was given.
+  string reason = 5;
 }
 
 // ChangeSet is one committed, atomic mutation: every revision it wrote,

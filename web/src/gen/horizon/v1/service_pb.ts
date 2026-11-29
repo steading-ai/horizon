@@ -2434,7 +2434,8 @@ export type ListRecordsRequest = Message<"horizon.v1.ListRecordsRequest"> & {
   kinds: RecordKind[];
 
   /**
-   * states restricts the list to these states.
+   * states restricts the list to records in one of these states. With
+   * kinds, each state's kind must be one of them.
    *
    * @generated from field: repeated horizon.v1.RecordState states = 3;
    */
@@ -4817,7 +4818,7 @@ export enum RecordSort {
   CREATED_ASC = 2,
 
   /**
-   * RECORD_SORT_TITLE_ASC is by title.
+   * RECORD_SORT_TITLE_ASC is by title, ignoring case.
    *
    * @generated from enum value: RECORD_SORT_TITLE_ASC = 3;
    */

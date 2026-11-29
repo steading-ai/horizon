@@ -106,8 +106,8 @@ func (q *Queries) InsertChangeSet(ctx context.Context, arg InsertChangeSetParams
 }
 
 const insertChangeSetEntry = `-- name: InsertChangeSetEntry :exec
-INSERT INTO changeset_entries (seq, ordinal, mutation_index, mutation, resource_type, resource_id, revision)
-VALUES ($1, $2, $3, $4, $5, $6, $7)
+INSERT INTO changeset_entries (seq, ordinal, mutation_index, mutation, resource_type, resource_id, revision, reason)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 `
 
 type InsertChangeSetEntryParams struct {
@@ -118,6 +118,7 @@ type InsertChangeSetEntryParams struct {
 	ResourceType  string `db:"resource_type"`
 	ResourceID    string `db:"resource_id"`
 	Revision      int64  `db:"revision"`
+	Reason        string `db:"reason"`
 }
 
 func (q *Queries) InsertChangeSetEntry(ctx context.Context, arg InsertChangeSetEntryParams) error {
@@ -129,12 +130,13 @@ func (q *Queries) InsertChangeSetEntry(ctx context.Context, arg InsertChangeSetE
 		arg.ResourceType,
 		arg.ResourceID,
 		arg.Revision,
+		arg.Reason,
 	)
 	return err
 }
 
 const listChangeSetEntries = `-- name: ListChangeSetEntries :many
-SELECT seq, ordinal, mutation_index, mutation, resource_type, resource_id, revision FROM changeset_entries WHERE seq = $1 ORDER BY ordinal
+SELECT seq, ordinal, mutation_index, mutation, resource_type, resource_id, revision, reason FROM changeset_entries WHERE seq = $1 ORDER BY ordinal
 `
 
 func (q *Queries) ListChangeSetEntries(ctx context.Context, seq int64) ([]ChangesetEntry, error) {
@@ -154,6 +156,7 @@ func (q *Queries) ListChangeSetEntries(ctx context.Context, seq int64) ([]Change
 			&i.ResourceType,
 			&i.ResourceID,
 			&i.Revision,
+			&i.Reason,
 		); err != nil {
 			return nil, err
 		}

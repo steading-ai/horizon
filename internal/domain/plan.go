@@ -91,10 +91,15 @@ type staged struct {
 	revision int64
 	created  bool
 	touched  bool
-	// indexes are the mutations that touched it, in order.
+	// indexes are the mutations that touched it, in order, and names
+	// their operations.
 	indexes []int32
+	names   []string
 	// operation is the name of the first mutation that touched it.
 	operation string
+	// reason is why a mutation that touched it says it was made, kept on
+	// the revision's ChangeSet entry.
+	reason string
 	// claims are the aspects mutations set, and to what, so two mutations
 	// of one ChangeSet cannot set one aspect differently.
 	claims map[string]string
@@ -435,7 +440,15 @@ func (p *plan) touch(s *staged) {
 	}
 	if i := int32(p.index); !slices.Contains(s.indexes, i) {
 		s.indexes = append(s.indexes, i)
+		s.names = append(s.names, p.opName)
 	}
+}
+
+// last is the latest mutation to touch s, for an error about its final
+// state: its index and operation name.
+func (s *staged) last() (int, string) {
+	n := len(s.indexes) - 1
+	return int(s.indexes[n]), s.names[n]
 }
 
 // expect checks a mutation's expected revision against the resource's
@@ -660,6 +673,7 @@ func (p *plan) commit(ctx context.Context, r ChangeRequest) (*horizonv1.Mutation
 			if err := p.tx.InsertChangeSetEntry(ctx, store.InsertChangeSetEntryParams{
 				Seq: p.seq, Ordinal: int64(ordinal), MutationIndex: int64(s.indexes[0]), Mutation: s.operation,
 				ResourceType: typeName(s.ref.GetType()), ResourceID: s.ref.GetId(), Revision: s.revision + 1,
+				Reason: s.reason,
 			}); err != nil {
 				return nil, err
 			}

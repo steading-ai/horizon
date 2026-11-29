@@ -307,3 +307,16 @@ var _ = Describe("A cycle closed in a ChangeSet that also moves an area leading 
 		Expect(detail(err).GetMutationIndex()).To(Equal(int32(2)), "C leads into the cycle and was touched last, at 3, but did not close it")
 	})
 })
+
+var _ = Describe("Creating an area and placing it in the same ChangeSet", Label(testsupport.DBLabel), func() {
+	It("is allowed when the creation left its position to the default", func(ctx SpecContext) {
+		w := newWorld(ctx)
+		a := w.area(ctx, "A")
+		res := w.must(ctx,
+			createArea(&horizonv1.CreateAreaMutation{Name: "New", Alias: "n"}),
+			reorderArea(&horizonv1.ReorderAreaMutation{AreaId: "n", Position: before(a.GetId())}),
+		)
+		Expect(res.GetChanged()).To(BeTrue())
+		Expect(w.names(ctx, rootsOnly())).To(Equal([]string{"New", "A"}))
+	})
+})

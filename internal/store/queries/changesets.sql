@@ -4,8 +4,8 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 RETURNING *;
 
 -- name: InsertChangeSetEntry :exec
-INSERT INTO changeset_entries (seq, ordinal, mutation_index, mutation, resource_type, resource_id, revision)
-VALUES ($1, $2, $3, $4, $5, $6, $7);
+INSERT INTO changeset_entries (seq, ordinal, mutation_index, mutation, resource_type, resource_id, revision, reason)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
 
 -- name: HeadSeq :one
 SELECT head_seq()::bigint AS seq;

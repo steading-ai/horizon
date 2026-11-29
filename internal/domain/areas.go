@@ -314,13 +314,20 @@ func createArea(ctx context.Context, p *plan, msg proto.Message) error {
 		return err
 	}
 	s := p.create(areaType, id, &horizonv1.Area{Id: id, Name: m.GetName(), Description: m.GetDescription(), ParentId: parent, Rank: rank}, m.GetExternalKeys())
-	parentValue := ""
-	if parent != nil {
-		parentValue = *parent
+	// A creation claims what its request supplies, so a later mutation of
+	// the same ChangeSet setting it differently conflicts; what it left to
+	// a default, a later mutation may still set.
+	claims := map[string]string{"name": m.GetName()}
+	if m.GetDescription() != "" {
+		claims["description"] = m.GetDescription()
 	}
-	// A creation sets every field, so a later mutation of the same
-	// ChangeSet setting one differently conflicts with it.
-	for aspect, value := range map[string]string{"name": m.GetName(), "description": m.GetDescription(), "parent": parentValue, "rank": rank} {
+	if parent != nil {
+		claims["parent"] = *parent
+	}
+	if m.GetPosition() != nil {
+		claims["rank"] = rank
+	}
+	for aspect, value := range claims {
 		if err := p.claim(s, aspect, value); err != nil {
 			return err
 		}
@@ -526,8 +533,8 @@ func noAreaCycles(_ context.Context, p *plan) error {
 				index, name := -1, ""
 				for _, r := range path[start:] {
 					if s := p.staged[resKey{areaType, r.GetId()}]; s != nil && len(s.indexes) > 0 {
-						if last := int(s.indexes[len(s.indexes)-1]); last > index {
-							index, name = last, s.operation
+						if last, op := s.last(); last > index {
+							index, name = last, op
 						}
 					}
 				}

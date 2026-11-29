@@ -75,6 +75,7 @@ type ChangesetEntry struct {
 	ResourceType  string `db:"resource_type"`
 	ResourceID    string `db:"resource_id"`
 	Revision      int64  `db:"revision"`
+	Reason        string `db:"reason"`
 }
 
 type CommitmentAllocation struct {

@@ -31,6 +31,159 @@ func (q *Queries) CloseRecordVersion(ctx context.Context, arg CloseRecordVersion
 	return result.RowsAffected(), nil
 }
 
+const decisionExists = `-- name: DecisionExists :one
+SELECT EXISTS (SELECT 1 FROM decisions WHERE id = $1)::boolean AS found
+`
+
+func (q *Queries) DecisionExists(ctx context.Context, id string) (bool, error) {
+	row := q.db.QueryRow(ctx, decisionExists, id)
+	var found bool
+	err := row.Scan(&found)
+	return found, err
+}
+
+const getCurrentRecordVersion = `-- name: GetCurrentRecordVersion :one
+SELECT record_id, revision, valid_from, valid_to, kind, title, body, state,
+       archived, tags, provenance, payload, outcome_mode, outcome_scale,
+       target_date, commitment_target_id, period_start, period_end
+FROM record_versions WHERE record_id = $1 AND valid_to IS NULL
+`
+
+type GetCurrentRecordVersionRow struct {
+	RecordID           string          `db:"record_id"`
+	Revision           int64           `db:"revision"`
+	ValidFrom          int64           `db:"valid_from"`
+	ValidTo            *int64          `db:"valid_to"`
+	Kind               string          `db:"kind"`
+	Title              string          `db:"title"`
+	Body               string          `db:"body"`
+	State              string          `db:"state"`
+	Archived           bool            `db:"archived"`
+	Tags               []string        `db:"tags"`
+	Provenance         json.RawMessage `db:"provenance"`
+	Payload            json.RawMessage `db:"payload"`
+	OutcomeMode        *string         `db:"outcome_mode"`
+	OutcomeScale       *string         `db:"outcome_scale"`
+	TargetDate         *time.Time      `db:"target_date"`
+	CommitmentTargetID *string         `db:"commitment_target_id"`
+	PeriodStart        *time.Time      `db:"period_start"`
+	PeriodEnd          *time.Time      `db:"period_end"`
+}
+
+func (q *Queries) GetCurrentRecordVersion(ctx context.Context, recordID string) (GetCurrentRecordVersionRow, error) {
+	row := q.db.QueryRow(ctx, getCurrentRecordVersion, recordID)
+	var i GetCurrentRecordVersionRow
+	err := row.Scan(
+		&i.RecordID,
+		&i.Revision,
+		&i.ValidFrom,
+		&i.ValidTo,
+		&i.Kind,
+		&i.Title,
+		&i.Body,
+		&i.State,
+		&i.Archived,
+		&i.Tags,
+		&i.Provenance,
+		&i.Payload,
+		&i.OutcomeMode,
+		&i.OutcomeScale,
+		&i.TargetDate,
+		&i.CommitmentTargetID,
+		&i.PeriodStart,
+		&i.PeriodEnd,
+	)
+	return i, err
+}
+
+const getRecord = `-- name: GetRecord :one
+SELECT id, kind, created_seq FROM records WHERE id = $1
+`
+
+func (q *Queries) GetRecord(ctx context.Context, id string) (Record, error) {
+	row := q.db.QueryRow(ctx, getRecord, id)
+	var i Record
+	err := row.Scan(&i.ID, &i.Kind, &i.CreatedSeq)
+	return i, err
+}
+
+const getRecordKindAt = `-- name: GetRecordKindAt :one
+SELECT r.kind FROM records AS r
+JOIN record_versions AS v ON v.record_id = r.id
+WHERE r.id = $1 AND is_valid_at(v.valid_from, v.valid_to, $2::bigint)
+`
+
+type GetRecordKindAtParams struct {
+	ID  string `db:"id"`
+	Seq int64  `db:"seq"`
+}
+
+func (q *Queries) GetRecordKindAt(ctx context.Context, arg GetRecordKindAtParams) (string, error) {
+	row := q.db.QueryRow(ctx, getRecordKindAt, arg.ID, arg.Seq)
+	var kind string
+	err := row.Scan(&kind)
+	return kind, err
+}
+
+const getRecordVersion = `-- name: GetRecordVersion :one
+SELECT record_id, revision, valid_from, valid_to, kind, title, body, state,
+       archived, tags, provenance, payload, outcome_mode, outcome_scale,
+       target_date, commitment_target_id, period_start, period_end
+FROM record_versions WHERE record_id = $1 AND revision = $2
+`
+
+type GetRecordVersionParams struct {
+	RecordID string `db:"record_id"`
+	Revision int64  `db:"revision"`
+}
+
+type GetRecordVersionRow struct {
+	RecordID           string          `db:"record_id"`
+	Revision           int64           `db:"revision"`
+	ValidFrom          int64           `db:"valid_from"`
+	ValidTo            *int64          `db:"valid_to"`
+	Kind               string          `db:"kind"`
+	Title              string          `db:"title"`
+	Body               string          `db:"body"`
+	State              string          `db:"state"`
+	Archived           bool            `db:"archived"`
+	Tags               []string        `db:"tags"`
+	Provenance         json.RawMessage `db:"provenance"`
+	Payload            json.RawMessage `db:"payload"`
+	OutcomeMode        *string         `db:"outcome_mode"`
+	OutcomeScale       *string         `db:"outcome_scale"`
+	TargetDate         *time.Time      `db:"target_date"`
+	CommitmentTargetID *string         `db:"commitment_target_id"`
+	PeriodStart        *time.Time      `db:"period_start"`
+	PeriodEnd          *time.Time      `db:"period_end"`
+}
+
+func (q *Queries) GetRecordVersion(ctx context.Context, arg GetRecordVersionParams) (GetRecordVersionRow, error) {
+	row := q.db.QueryRow(ctx, getRecordVersion, arg.RecordID, arg.Revision)
+	var i GetRecordVersionRow
+	err := row.Scan(
+		&i.RecordID,
+		&i.Revision,
+		&i.ValidFrom,
+		&i.ValidTo,
+		&i.Kind,
+		&i.Title,
+		&i.Body,
+		&i.State,
+		&i.Archived,
+		&i.Tags,
+		&i.Provenance,
+		&i.Payload,
+		&i.OutcomeMode,
+		&i.OutcomeScale,
+		&i.TargetDate,
+		&i.CommitmentTargetID,
+		&i.PeriodStart,
+		&i.PeriodEnd,
+	)
+	return i, err
+}
+
 const getRecordVersionAt = `-- name: GetRecordVersionAt :one
 SELECT record_id, revision, valid_from, valid_to, kind, title, body, state,
        archived, tags, provenance, payload, outcome_mode, outcome_scale,
@@ -91,6 +244,100 @@ func (q *Queries) GetRecordVersionAt(ctx context.Context, arg GetRecordVersionAt
 	return i, err
 }
 
+const getRecordVersionsAt = `-- name: GetRecordVersionsAt :many
+SELECT record_id, revision, valid_from, valid_to, kind, title, body, state,
+       archived, tags, provenance, payload, outcome_mode, outcome_scale,
+       target_date, commitment_target_id, period_start, period_end
+FROM record_versions
+WHERE record_id = ANY ($1::text[]) AND is_valid_at(valid_from, valid_to, $2::bigint)
+`
+
+type GetRecordVersionsAtParams struct {
+	Ids []string `db:"ids"`
+	Seq int64    `db:"seq"`
+}
+
+type GetRecordVersionsAtRow struct {
+	RecordID           string          `db:"record_id"`
+	Revision           int64           `db:"revision"`
+	ValidFrom          int64           `db:"valid_from"`
+	ValidTo            *int64          `db:"valid_to"`
+	Kind               string          `db:"kind"`
+	Title              string          `db:"title"`
+	Body               string          `db:"body"`
+	State              string          `db:"state"`
+	Archived           bool            `db:"archived"`
+	Tags               []string        `db:"tags"`
+	Provenance         json.RawMessage `db:"provenance"`
+	Payload            json.RawMessage `db:"payload"`
+	OutcomeMode        *string         `db:"outcome_mode"`
+	OutcomeScale       *string         `db:"outcome_scale"`
+	TargetDate         *time.Time      `db:"target_date"`
+	CommitmentTargetID *string         `db:"commitment_target_id"`
+	PeriodStart        *time.Time      `db:"period_start"`
+	PeriodEnd          *time.Time      `db:"period_end"`
+}
+
+func (q *Queries) GetRecordVersionsAt(ctx context.Context, arg GetRecordVersionsAtParams) ([]GetRecordVersionsAtRow, error) {
+	rows, err := q.db.Query(ctx, getRecordVersionsAt, arg.Ids, arg.Seq)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []GetRecordVersionsAtRow{}
+	for rows.Next() {
+		var i GetRecordVersionsAtRow
+		if err := rows.Scan(
+			&i.RecordID,
+			&i.Revision,
+			&i.ValidFrom,
+			&i.ValidTo,
+			&i.Kind,
+			&i.Title,
+			&i.Body,
+			&i.State,
+			&i.Archived,
+			&i.Tags,
+			&i.Provenance,
+			&i.Payload,
+			&i.OutcomeMode,
+			&i.OutcomeScale,
+			&i.TargetDate,
+			&i.CommitmentTargetID,
+			&i.PeriodStart,
+			&i.PeriodEnd,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const insertAdoptionTarget = `-- name: InsertAdoptionTarget :exec
+INSERT INTO record_adoption_targets (record_id, revision, ordinal, target_id) VALUES ($1, $2, $3, $4)
+`
+
+type InsertAdoptionTargetParams struct {
+	RecordID string `db:"record_id"`
+	Revision int64  `db:"revision"`
+	Ordinal  int64  `db:"ordinal"`
+	TargetID string `db:"target_id"`
+}
+
+func (q *Queries) InsertAdoptionTarget(ctx context.Context, arg InsertAdoptionTargetParams) error {
+	_, err := q.db.Exec(ctx, insertAdoptionTarget,
+		arg.RecordID,
+		arg.Revision,
+		arg.Ordinal,
+		arg.TargetID,
+	)
+	return err
+}
+
 const insertAllocation = `-- name: InsertAllocation :exec
 INSERT INTO allocations (id, commitment_id, created_seq) VALUES ($1, $2, $3)
 `
@@ -103,6 +350,27 @@ type InsertAllocationParams struct {
 
 func (q *Queries) InsertAllocation(ctx context.Context, arg InsertAllocationParams) error {
 	_, err := q.db.Exec(ctx, insertAllocation, arg.ID, arg.CommitmentID, arg.CreatedSeq)
+	return err
+}
+
+const insertAuthorityDecision = `-- name: InsertAuthorityDecision :exec
+INSERT INTO commitment_authority_decisions (record_id, revision, ordinal, decision_id) VALUES ($1, $2, $3, $4)
+`
+
+type InsertAuthorityDecisionParams struct {
+	RecordID   string `db:"record_id"`
+	Revision   int64  `db:"revision"`
+	Ordinal    int64  `db:"ordinal"`
+	DecisionID string `db:"decision_id"`
+}
+
+func (q *Queries) InsertAuthorityDecision(ctx context.Context, arg InsertAuthorityDecisionParams) error {
+	_, err := q.db.Exec(ctx, insertAuthorityDecision,
+		arg.RecordID,
+		arg.Revision,
+		arg.Ordinal,
+		arg.DecisionID,
+	)
 	return err
 }
 
@@ -138,6 +406,21 @@ func (q *Queries) InsertCommitmentAllocation(ctx context.Context, arg InsertComm
 		arg.PeriodStart,
 		arg.PeriodEnd,
 	)
+	return err
+}
+
+const insertMembership = `-- name: InsertMembership :exec
+INSERT INTO record_memberships (record_id, revision, area_id) VALUES ($1, $2, $3)
+`
+
+type InsertMembershipParams struct {
+	RecordID string `db:"record_id"`
+	Revision int64  `db:"revision"`
+	AreaID   string `db:"area_id"`
+}
+
+func (q *Queries) InsertMembership(ctx context.Context, arg InsertMembershipParams) error {
+	_, err := q.db.Exec(ctx, insertMembership, arg.RecordID, arg.Revision, arg.AreaID)
 	return err
 }
 
@@ -209,6 +492,64 @@ func (q *Queries) InsertRecordVersion(ctx context.Context, arg InsertRecordVersi
 	return err
 }
 
+const listAdoptionTargets = `-- name: ListAdoptionTargets :many
+SELECT target_id FROM record_adoption_targets WHERE record_id = $1 AND revision = $2 ORDER BY ordinal
+`
+
+type ListAdoptionTargetsParams struct {
+	RecordID string `db:"record_id"`
+	Revision int64  `db:"revision"`
+}
+
+func (q *Queries) ListAdoptionTargets(ctx context.Context, arg ListAdoptionTargetsParams) ([]string, error) {
+	rows, err := q.db.Query(ctx, listAdoptionTargets, arg.RecordID, arg.Revision)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var target_id string
+		if err := rows.Scan(&target_id); err != nil {
+			return nil, err
+		}
+		items = append(items, target_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listAuthorityDecisions = `-- name: ListAuthorityDecisions :many
+SELECT decision_id FROM commitment_authority_decisions WHERE record_id = $1 AND revision = $2 ORDER BY ordinal
+`
+
+type ListAuthorityDecisionsParams struct {
+	RecordID string `db:"record_id"`
+	Revision int64  `db:"revision"`
+}
+
+func (q *Queries) ListAuthorityDecisions(ctx context.Context, arg ListAuthorityDecisionsParams) ([]string, error) {
+	rows, err := q.db.Query(ctx, listAuthorityDecisions, arg.RecordID, arg.Revision)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var decision_id string
+		if err := rows.Scan(&decision_id); err != nil {
+			return nil, err
+		}
+		items = append(items, decision_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listCommitmentAllocations = `-- name: ListCommitmentAllocations :many
 SELECT record_id, revision, allocation_id, ordinal, resource, amount, unit, intent, period_start, period_end FROM commitment_allocations
 WHERE record_id = $1 AND revision = $2
@@ -241,6 +582,206 @@ func (q *Queries) ListCommitmentAllocations(ctx context.Context, arg ListCommitm
 			&i.PeriodStart,
 			&i.PeriodEnd,
 		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listMemberships = `-- name: ListMemberships :many
+SELECT area_id FROM record_memberships WHERE record_id = $1 AND revision = $2 ORDER BY area_id
+`
+
+type ListMembershipsParams struct {
+	RecordID string `db:"record_id"`
+	Revision int64  `db:"revision"`
+}
+
+func (q *Queries) ListMemberships(ctx context.Context, arg ListMembershipsParams) ([]string, error) {
+	rows, err := q.db.Query(ctx, listMemberships, arg.RecordID, arg.Revision)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var area_id string
+		if err := rows.Scan(&area_id); err != nil {
+			return nil, err
+		}
+		items = append(items, area_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listRecordKeys = `-- name: ListRecordKeys :many
+SELECT v.record_id, v.valid_from, r.created_seq, v.title
+FROM record_versions AS v
+JOIN records AS r ON r.id = v.record_id
+JOIN changesets AS c ON c.seq = v.valid_from
+WHERE is_valid_at(v.valid_from, v.valid_to, $1::bigint)
+  AND ($2::text[] IS NULL OR EXISTS (
+        SELECT 1 FROM record_memberships AS m
+        WHERE m.record_id = v.record_id AND m.revision = v.revision
+          AND m.area_id = ANY ($2::text[])))
+  AND (NOT $3::boolean OR NOT EXISTS (
+        SELECT 1 FROM record_memberships AS m
+        WHERE m.record_id = v.record_id AND m.revision = v.revision))
+  AND ($4::text[] IS NULL OR v.kind = ANY ($4::text[]))
+  AND ($5::text[] IS NULL OR v.kind || ':' || v.state = ANY ($5::text[]))
+  AND ($6::boolean IS NULL OR v.archived = $6::boolean)
+  AND ($7::text[] IS NULL OR v.tags @> $7::text[])
+  AND ($8::timestamptz IS NULL OR c.committed_at >= $8::timestamptz)
+  AND ($9::timestamptz IS NULL OR c.committed_at < $9::timestamptz)
+  AND ($10::text IS NULL OR v.record_id = $10::text)
+  AND ($11::text IS NULL OR CASE $12::text
+        WHEN 'created' THEN (r.created_seq, v.record_id) > ($13::bigint, $11::text)
+        WHEN 'title' THEN (lower(v.title) COLLATE "C", v.title COLLATE "C", v.record_id)
+                        > (lower($14::text) COLLATE "C", $14::text COLLATE "C", $11::text)
+        ELSE (v.valid_from, v.record_id) < ($13::bigint, $11::text)
+      END)
+ORDER BY
+  CASE WHEN $12::text = 'updated' THEN v.valid_from END DESC,
+  CASE WHEN $12::text = 'updated' THEN v.record_id END DESC,
+  CASE WHEN $12::text = 'created' THEN r.created_seq END,
+  CASE WHEN $12::text = 'title' THEN lower(v.title) COLLATE "C" END,
+  CASE WHEN $12::text = 'title' THEN v.title COLLATE "C" END,
+  v.record_id
+LIMIT $15::bigint
+`
+
+type ListRecordKeysParams struct {
+	Seq           int64      `db:"seq"`
+	AreaIds       []string   `db:"area_ids"`
+	Unassigned    bool       `db:"unassigned"`
+	Kinds         []string   `db:"kinds"`
+	States        []string   `db:"states"`
+	Archived      *bool      `db:"archived"`
+	Tags          []string   `db:"tags"`
+	UpdatedAfter  *time.Time `db:"updated_after"`
+	UpdatedBefore *time.Time `db:"updated_before"`
+	RecordID      *string    `db:"record_id"`
+	AfterID       *string    `db:"after_id"`
+	Sort          string     `db:"sort"`
+	AfterSeq      *int64     `db:"after_seq"`
+	AfterTitle    *string    `db:"after_title"`
+	PageLimit     int64      `db:"page_limit"`
+}
+
+type ListRecordKeysRow struct {
+	RecordID   string `db:"record_id"`
+	ValidFrom  int64  `db:"valid_from"`
+	CreatedSeq int64  `db:"created_seq"`
+	Title      string `db:"title"`
+}
+
+// The records a list selects as of a snapshot, in one of three orders,
+// each ending in the record ID, continuing after a keyset position. Titles
+// sort ignoring case, then by their exact bytes. Every filter left null
+// selects everything.
+func (q *Queries) ListRecordKeys(ctx context.Context, arg ListRecordKeysParams) ([]ListRecordKeysRow, error) {
+	rows, err := q.db.Query(ctx, listRecordKeys,
+		arg.Seq,
+		arg.AreaIds,
+		arg.Unassigned,
+		arg.Kinds,
+		arg.States,
+		arg.Archived,
+		arg.Tags,
+		arg.UpdatedAfter,
+		arg.UpdatedBefore,
+		arg.RecordID,
+		arg.AfterID,
+		arg.Sort,
+		arg.AfterSeq,
+		arg.AfterTitle,
+		arg.PageLimit,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListRecordKeysRow{}
+	for rows.Next() {
+		var i ListRecordKeysRow
+		if err := rows.Scan(
+			&i.RecordID,
+			&i.ValidFrom,
+			&i.CreatedSeq,
+			&i.Title,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listRecordPayloads = `-- name: ListRecordPayloads :many
+SELECT revision, payload FROM record_versions WHERE record_id = $1 ORDER BY revision
+`
+
+type ListRecordPayloadsRow struct {
+	Revision int64           `db:"revision"`
+	Payload  json.RawMessage `db:"payload"`
+}
+
+func (q *Queries) ListRecordPayloads(ctx context.Context, recordID string) ([]ListRecordPayloadsRow, error) {
+	rows, err := q.db.Query(ctx, listRecordPayloads, recordID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListRecordPayloadsRow{}
+	for rows.Next() {
+		var i ListRecordPayloadsRow
+		if err := rows.Scan(&i.Revision, &i.Payload); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listRecordRevisions = `-- name: ListRecordRevisions :many
+SELECT revision, valid_from FROM record_versions
+WHERE record_id = $1 AND valid_from <= $2::bigint
+ORDER BY revision DESC
+`
+
+type ListRecordRevisionsParams struct {
+	RecordID string `db:"record_id"`
+	Seq      int64  `db:"seq"`
+}
+
+type ListRecordRevisionsRow struct {
+	Revision  int64 `db:"revision"`
+	ValidFrom int64 `db:"valid_from"`
+}
+
+func (q *Queries) ListRecordRevisions(ctx context.Context, arg ListRecordRevisionsParams) ([]ListRecordRevisionsRow, error) {
+	rows, err := q.db.Query(ctx, listRecordRevisions, arg.RecordID, arg.Seq)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListRecordRevisionsRow{}
+	for rows.Next() {
+		var i ListRecordRevisionsRow
+		if err := rows.Scan(&i.Revision, &i.ValidFrom); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

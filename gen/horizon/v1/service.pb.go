@@ -165,7 +165,7 @@ const (
 	RecordSort_RECORD_SORT_UPDATED_DESC RecordSort = 1
 	// RECORD_SORT_CREATED_ASC is oldest first.
 	RecordSort_RECORD_SORT_CREATED_ASC RecordSort = 2
-	// RECORD_SORT_TITLE_ASC is by title.
+	// RECORD_SORT_TITLE_ASC is by title, ignoring case.
 	RecordSort_RECORD_SORT_TITLE_ASC RecordSort = 3
 )
 
@@ -4813,7 +4813,8 @@ type ListRecordsRequest struct {
 	Scope *Scope `protobuf:"bytes,1,opt,name=scope,proto3" json:"scope,omitempty"`
 	// kinds restricts the list to these kinds.
 	Kinds []RecordKind `protobuf:"varint,2,rep,packed,name=kinds,proto3,enum=horizon.v1.RecordKind" json:"kinds,omitempty"`
-	// states restricts the list to these states.
+	// states restricts the list to records in one of these states. With
+	// kinds, each state's kind must be one of them.
 	States []*RecordState `protobuf:"bytes,3,rep,name=states,proto3" json:"states,omitempty"`
 	// archive says whether archived records are listed.
 	Archive ArchiveFilter `protobuf:"varint,4,opt,name=archive,proto3,enum=horizon.v1.ArchiveFilter" json:"archive,omitempty"`

@@ -161,6 +161,7 @@ func (r *reader) changeSet(ctx context.Context, seq int64) (*horizonv1.ChangeSet
 		out.Entries = append(out.Entries, &horizonv1.ChangeEntry{
 			MutationIndex: int32(e.MutationIndex), Mutation: e.Mutation,
 			Resource: ref(horizonv1.ResourceType(t.Number()), e.ResourceID), Revision: e.Revision,
+			Reason: e.Reason,
 		})
 	}
 	return out, nil

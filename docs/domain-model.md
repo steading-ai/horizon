@@ -111,7 +111,7 @@ The authenticated writer, decision-maker, and owner are distinct roles. No Outco
 
 ## 5. Lifecycle rules
 
-Each transition is explicit and recorded. The following table defines permitted first-version transitions; `reopen` and `reconsider` are explicit transition intents, not automatic consequences of new evidence. Creation can supply an initial valid state, subject to the same state invariants. A reason is supported without imposing a mandatory review ceremony.
+Each transition is explicit and recorded. The following table defines permitted first-version transitions; `reopen` and `reconsider` are explicit transition intents, not automatic consequences of new evidence. Creation can supply an initial valid state, subject to the same state invariants. A reason is supported without imposing a mandatory review ceremony; it is kept on the ChangeSet entry of the revision the transition wrote, so a transition to the current state, which writes no revision, keeps none.
 
 | Kind | States | Permitted transitions and guards |
 |---|---|---|

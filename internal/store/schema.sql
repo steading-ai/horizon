@@ -540,7 +540,8 @@ CREATE TABLE public.changeset_entries (
     mutation text NOT NULL,
     resource_type text NOT NULL,
     resource_id text NOT NULL,
-    revision bigint NOT NULL
+    revision bigint NOT NULL,
+    reason text DEFAULT ''::text NOT NULL
 );
 
 

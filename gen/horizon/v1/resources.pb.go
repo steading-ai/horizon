@@ -4473,7 +4473,10 @@ type ChangeEntry struct {
 	// resource is the resource written.
 	Resource *ResourceRef `protobuf:"bytes,3,opt,name=resource,proto3" json:"resource,omitempty"`
 	// revision is the resulting revision.
-	Revision      int64 `protobuf:"varint,4,opt,name=revision,proto3" json:"revision,omitempty"`
+	Revision int64 `protobuf:"varint,4,opt,name=revision,proto3" json:"revision,omitempty"`
+	// reason is why the mutation that wrote the revision says it was made,
+	// such as a record transition's reason; empty when none was given.
+	Reason        string `protobuf:"bytes,5,opt,name=reason,proto3" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4534,6 +4537,13 @@ func (x *ChangeEntry) GetRevision() int64 {
 		return x.Revision
 	}
 	return 0
+}
+
+func (x *ChangeEntry) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
 }
 
 // ChangeSet is one committed, atomic mutation: every revision it wrote,
@@ -5330,12 +5340,13 @@ const file_horizon_v1_resources_proto_rawDesc = "" +
 	"\aremoved\x18\b \x01(\bR\aremoved\x12<\n" +
 	"\rexternal_keys\x18\t \x03(\v2\x17.horizon.v1.ExternalKeyR\fexternalKeysB\n" +
 	"\n" +
-	"\b_horizon\"\xa1\x01\n" +
+	"\b_horizon\"\xb9\x01\n" +
 	"\vChangeEntry\x12%\n" +
 	"\x0emutation_index\x18\x01 \x01(\x05R\rmutationIndex\x12\x1a\n" +
 	"\bmutation\x18\x02 \x01(\tR\bmutation\x123\n" +
 	"\bresource\x18\x03 \x01(\v2\x17.horizon.v1.ResourceRefR\bresource\x12\x1a\n" +
-	"\brevision\x18\x04 \x01(\x03R\brevision\"\xa6\x03\n" +
+	"\brevision\x18\x04 \x01(\x03R\brevision\x12\x16\n" +
+	"\x06reason\x18\x05 \x01(\tR\x06reason\"\xa6\x03\n" +
 	"\tChangeSet\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
 	"\bsequence\x18\x02 \x01(\x03R\bsequence\x12=\n" +
