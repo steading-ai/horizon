@@ -188,6 +188,36 @@ var _ = Describe("Configuration precedence", func() {
 		Expect(err).To(MatchError(ContainSubstring("not a duration with a unit")))
 	})
 
+	It("lets a client fall back to the system service's socket only when nothing names one and the caller runs none of its own", func() {
+		dir := isolate()
+		own := filepath.Join(dir, "run", "horizon", "horizon.sock")
+		system := filepath.Join(dir, "system", "horizon.sock")
+
+		By("given neither socket exists, it is the caller's own, which an error then names")
+		Expect(config.ClientSocketPathFor(own, system)).To(Equal(own))
+
+		By("given only the system service's exists, it is that")
+		Expect(os.MkdirAll(filepath.Dir(system), 0o755)).To(Succeed())
+		Expect(os.WriteFile(system, nil, 0o600)).To(Succeed())
+		Expect(config.ClientSocketPathFor(own, system)).To(Equal(system))
+
+		By("given the caller's own exists too, it is the caller's own")
+		Expect(os.MkdirAll(filepath.Dir(own), 0o755)).To(Succeed())
+		Expect(os.WriteFile(own, nil, 0o600)).To(Succeed())
+		Expect(config.ClientSocketPathFor(own, system)).To(Equal(own))
+
+		By("a socket named by a setting is never replaced, while serve's default says it is one")
+		s, err := config.Load(flags())
+		Expect(err).NotTo(HaveOccurred())
+		Expect(s.Socket).To(Equal(own))
+		Expect(s.SocketDefaulted).To(BeTrue())
+		GinkgoT().Setenv(config.Socket.Env, "/named.sock")
+		s, err = config.Load(flags())
+		Expect(err).NotTo(HaveOccurred())
+		Expect(s.Socket).To(Equal("/named.sock"))
+		Expect(s.SocketDefaulted).To(BeFalse())
+	})
+
 	It("refuses an output format it does not know", func() {
 		isolate()
 		GinkgoT().Setenv(config.Output.Env, "yaml")

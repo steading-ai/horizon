@@ -82,6 +82,9 @@ var _ = Describe("The loopback HTTP listener", func() {
 		By("and a same-origin request, or one with no Origin, gets through")
 		Expect(request(h, host, "http://"+host).Code).To(Equal(http.StatusNoContent))
 		Expect(request(h, host, "").Code).To(Equal(http.StatusNoContent))
+
+		By("and an https origin at its own address is not its origin, since it serves no TLS")
+		Expect(request(h, host, "https://"+host).Code).To(Equal(http.StatusForbidden))
 	})
 
 	It("admits no CORS origin: no other site is let through to act as the server's uid", func() {
@@ -135,7 +138,7 @@ var _ = Describe("The loopback HTTP listener", func() {
 var _ = Describe("The tailnet listener's guard", func() {
 	It("lets a configured CORS origin through, with CORS headers and a preflight answer, and refuses others", func() {
 		reached := 0
-		h := transport.Guard(func() []string { return []string{"horizon.example.ts.net"} }, []string{"https://ui.example"},
+		h := transport.TailnetGuard("horizon.example.ts.net", []string{"https://ui.example"},
 			http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { reached++; w.WriteHeader(http.StatusNoContent) }))
 		res := request(h, "horizon.example.ts.net", "https://ui.example")
 		Expect(res.Code).To(Equal(http.StatusNoContent))
@@ -153,6 +156,37 @@ var _ = Describe("The tailnet listener's guard", func() {
 
 		Expect(request(h, "horizon.example.ts.net", "https://other.example").Code).To(Equal(http.StatusForbidden))
 		Expect(request(h, "horizon.example.ts.net", "HTTPS://UI.EXAMPLE").Code).To(Equal(http.StatusForbidden))
+	})
+
+	DescribeTable("answers only the name its certificate is for, over TLS, and its own https origin", func(host, origin string, status int) {
+		h := transport.TailnetGuard("horizon.example.ts.net", nil, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) }))
+		Expect(request(h, host, origin).Code).To(Equal(status))
+	},
+		Entry("a client with no Origin", "horizon.example.ts.net", "", http.StatusNoContent),
+		Entry("the browser at its name", "horizon.example.ts.net", "https://horizon.example.ts.net", http.StatusNoContent),
+		Entry("the explicit TLS port", "horizon.example.ts.net:443", "https://horizon.example.ts.net:443", http.StatusNoContent),
+		Entry("the explicit TLS port in Host only", "horizon.example.ts.net:443", "https://horizon.example.ts.net", http.StatusNoContent),
+		Entry("the short name, which the certificate is not for", "horizon", "", http.StatusMisdirectedRequest),
+		Entry("the plain HTTP port", "horizon.example.ts.net:80", "", http.StatusMisdirectedRequest),
+		Entry("another port", "horizon.example.ts.net:8443", "", http.StatusMisdirectedRequest),
+		Entry("a plain HTTP origin", "horizon.example.ts.net", "http://horizon.example.ts.net", http.StatusForbidden),
+		Entry("another origin", "horizon.example.ts.net", "https://elsewhere.example", http.StatusForbidden),
+		Entry("a null origin", "horizon.example.ts.net", "null", http.StatusForbidden),
+	)
+
+	It("redirects plain HTTP to the same path at its name over TLS, whatever Host the request names", func() {
+		h := transport.TailnetRedirectFor("horizon.example.ts.net")
+		for _, host := range []string{"horizon", "horizon.example.ts.net", "elsewhere.example"} {
+			res := request(h, host, "")
+			Expect(res.Code).To(Equal(http.StatusPermanentRedirect), host)
+			Expect(res.Header().Get("Location")).To(Equal("https://horizon.example.ts.net/horizon.v1.HorizonService/CreateArea"), host)
+		}
+
+		By("and refusing a request for no path, which has nowhere to go")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest(http.MethodOptions, "*", nil))
+		Expect(w.Code).To(Equal(http.StatusBadRequest))
+		Expect(w.Header().Get("Location")).To(BeEmpty())
 	})
 
 	It("refuses at start a CORS origin that could never match", func() {

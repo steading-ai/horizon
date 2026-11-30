@@ -7,7 +7,9 @@
 #HORIZON_DATABASE_URL=postgres://horizon:password@127.0.0.1:5432/horizon
 
 # Serving the tailnet as well as the socket, as a node named by
-# HORIZON_TAILNET_HOSTNAME, at http://<hostname>.<tailnet>.ts.net/.
+# HORIZON_TAILNET_HOSTNAME, at https://<hostname>.<tailnet>.ts.net/, which
+# needs MagicDNS and HTTPS certificates turned on in the tailnet's DNS
+# settings. Plain HTTP there redirects to it.
 # TS_AUTHKEY enrols the node on its first start and may be an auth key or
 # an OAuth client secret; an OAuth secret enrols only a tagged node, so
 # HORIZON_TAILNET_TAGS names the ACL tags it advertises, comma-separated,

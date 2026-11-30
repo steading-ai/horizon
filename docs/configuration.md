@@ -15,7 +15,7 @@ The config file is JSON, with the keys in the table below. horizon reads the fil
 
 ```json
 {
-  "address": "http://horizon.example.ts.net",
+  "address": "https://horizon.example.ts.net",
   "log_level": "debug"
 }
 ```
@@ -25,7 +25,7 @@ The config file is JSON, with the keys in the table below. horizon reads the fil
 | Key | Flag | Environment | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `address` | `--address` | `HORIZON_ADDRESS` | empty | Base URL of the service over the tailnet or a loopback listener. Empty means the unix socket. |
-| `socket` | `--socket` | `HORIZON_SOCKET` | `$XDG_RUNTIME_DIR/horizon/horizon.sock`, else `/run/horizon/horizon.sock` | The service's unix socket: where `serve` listens and where a client dials when `address` is empty. |
+| `socket` | `--socket` | `HORIZON_SOCKET` | for `serve`, `$XDG_RUNTIME_DIR/horizon/horizon.sock`, else `/run/horizon/horizon.sock`; for a client, the first of those two that exists | The service's unix socket: where `serve` listens and where a client dials when `address` is empty. |
 | `output` | `-o`, `--output` | `HORIZON_OUTPUT` | text on a terminal, json otherwise | `json` for one JSON object per line, `text` for output laid out for a person. |
 | `database_url` | `--database-url` | `HORIZON_DATABASE_URL` | empty | PostgreSQL connection URL of the instance's database, for `serve`, `admin`, and the schema check of `doctor`. |
 | `http_address` | `--http-address` | `HORIZON_HTTP_ADDRESS` | empty | Loopback `host:port` for the web UI and the browser's API calls. Empty serves no HTTP listener. |
@@ -45,7 +45,7 @@ The config file is JSON, with the keys in the table below. horizon reads the fil
 
 `http_address` adds a loopback HTTP listener for the web UI and the browser. It binds loopback addresses only. It answers only requests whose `Host` is one of its loopback names (`127.0.0.1`, `::1`, `localhost`, or the address it was given) on its port. It refuses a request whose `Origin` is present and is not the served origin, and a cross-site request a browser sent without one. It admits no CORS origin, since any site it let through would act as the server's uid when the listener is trusted. Every response forbids framing, so no other site can frame the UI. Its callers are identified only when `http_trusted` is set, and then every request acts as the principal mapped to the server's own uid. Any process on the machine can reach a loopback port, so on a shared machine use the tailnet instead.
 
-`tailnet_hostname` joins the tailnet as its own node. Callers there are identified by their node's stable ID through WhoIs, which an operator maps with `horizon admin bootstrap --tailnet-node ID`. `Host` must name the node, and `Origin` must be the node's own or one of `cors_origins`.
+`tailnet_hostname` joins the tailnet as its own node, which serves over TLS on port 443 at the name the tailnet's certificate is for, such as `horizon.example.ts.net`, and redirects plain HTTP on port 80 there. The tailnet must have MagicDNS and HTTPS certificates turned on. Callers there are identified by their node's stable ID through WhoIs, which an operator maps with `horizon admin bootstrap --tailnet-node ID`. `Host` must be that name, with or without `:443`, and `Origin` must be its `https` origin or one of `cors_origins`.
 
 `serve` refuses settings that contradict each other: `http_trusted` without `http_address`, `cors_origins` or `tailnet_tags` without `tailnet_hostname`, and an OAuth client secret in `TS_AUTHKEY` with no `tailnet_tags`. A tag is `tag:` and a name of letters, digits, and hyphens that starts with a letter.
 

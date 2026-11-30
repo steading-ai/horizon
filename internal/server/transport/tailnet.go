@@ -2,6 +2,7 @@ package transport
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"io"
@@ -36,22 +37,29 @@ type TailnetConfig struct {
 	// ControlURL is the coordination server, Tailscale's own when empty,
 	// which is the only one serve uses; specs run their own.
 	ControlURL string
-	// Port is the tailnet port to listen on, 80 by default.
-	Port uint16
 	// CORSOrigins are browser origins let through besides the node's own.
 	CORSOrigins []string
 	// Logger receives tsnet's log.
 	Logger *slog.Logger
 }
 
-// Tailnet joins the tailnet as its own node and listens there. A caller is
-// identified by WhoIs, and Host and Origin must name the node.
+// HTTPSPort is where the node serves, over TLS with the tailnet's
+// certificate for its name.
+const HTTPSPort = 443
+
+// HTTPPort is where the node redirects a plain request to HTTPSPort.
+const HTTPPort = 80
+
+// Tailnet joins the tailnet as its own node and serves there over TLS, at
+// the name the tailnet's certificate is for. A caller is identified by
+// WhoIs, and Host and Origin must name the node at that name.
 type Tailnet struct {
-	cfg   TailnetConfig
-	log   *slog.Logger
-	ts    *tsnet.Server
-	lc    *local.Client
-	hosts []string
+	cfg TailnetConfig
+	log *slog.Logger
+	ts  *tsnet.Server
+	lc  *local.Client
+	// dns is the node's name in its certificate, once it is up.
+	dns string
 	// self is the node's own address and stable ID, once it is up.
 	self   netip.Addr
 	selfID string
@@ -69,9 +77,6 @@ func NewTailnet(cfg TailnetConfig) (*Tailnet, error) {
 	}
 	if strings.HasPrefix(cfg.AuthKey, oauthSecretPrefix) && len(cfg.Tags) == 0 {
 		return nil, errors.New("transport: TS_AUTHKEY is an OAuth client secret, which enrols only a tagged node; name the node's tags with --tailnet-tag or HORIZON_TAILNET_TAGS")
-	}
-	if cfg.Port == 0 {
-		cfg.Port = 80
 	}
 	if cfg.Logger == nil {
 		cfg.Logger = slog.Default()
@@ -111,7 +116,11 @@ func isAlpha(b byte) bool { return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= '
 // Name implements server.Transport.
 func (t *Tailnet) Name() string { return "tailnet" }
 
-// Listen implements server.Transport: it joins the tailnet, then listens.
+// Listen implements server.Transport: it joins the tailnet, then listens
+// on HTTPSPort over TLS. A tailnet that gives the node no certificate, with
+// MagicDNS or HTTPS certificates turned off, is refused here, since no
+// caller could then reach the node by a name its certificate is for.
+// tsnet fetches the certificate itself on the first handshake, not here.
 func (t *Tailnet) Listen() (net.Listener, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), DefaultUpTimeout)
 	defer cancel()
@@ -124,13 +133,17 @@ func (t *Tailnet) Listen() (net.Listener, error) {
 		return nil, errors.Join(fmt.Errorf("transport: tailnet local client: %w", err), t.ts.Close())
 	}
 	t.lc = lc
-	l, err := t.ts.Listen("tcp", fmt.Sprintf(":%d", t.cfg.Port))
-	if err != nil {
-		return nil, errors.Join(fmt.Errorf("transport: listen on tailnet port %d: %w", t.cfg.Port, err), t.ts.Close())
+	var self string
+	if status.Self != nil {
+		self = strings.TrimSuffix(status.Self.DNSName, ".")
 	}
-	names := []string{t.cfg.Hostname}
-	if status.Self != nil && status.Self.DNSName != "" {
-		names = append(names, strings.TrimSuffix(status.Self.DNSName, "."))
+	t.dns = certificateName(self, status.CertDomains)
+	if status.CurrentTailnet == nil || !status.CurrentTailnet.MagicDNSEnabled || t.dns == "" {
+		return nil, errors.Join(errors.New("transport: the tailnet gives this node no HTTPS certificate; turn on MagicDNS and HTTPS certificates in the tailnet's DNS settings (https://tailscale.com/kb/1153/enabling-https)"), t.ts.Close())
+	}
+	l, err := t.ts.ListenTLS("tcp", fmt.Sprintf(":%d", HTTPSPort))
+	if err != nil {
+		return nil, errors.Join(fmt.Errorf("transport: listen on tailnet port %d: %w", HTTPSPort, err), t.ts.Close())
 	}
 	if len(status.TailscaleIPs) > 0 {
 		t.self = status.TailscaleIPs[0]
@@ -138,21 +151,41 @@ func (t *Tailnet) Listen() (net.Listener, error) {
 	if status.Self != nil {
 		t.selfID = string(status.Self.ID)
 	}
-	t.hosts = hostsFor(names, t.cfg.Port)
-	t.log.Info("joined tailnet", "hostname", t.cfg.Hostname, "names", names, "port", t.cfg.Port)
+	t.log.Info("joined tailnet", "hostname", t.cfg.Hostname, "url", t.URL())
 	return l, nil
 }
 
-// hostsFor is the Host values a request to one of names on port may carry.
-func hostsFor(names []string, port uint16) []string {
-	var hosts []string
-	for _, name := range names {
-		if port == 80 {
-			hosts = append(hosts, name)
+// certificateName is the name the tailnet issues the node's certificate
+// for: its own MagicDNS name when that is one of domains, and otherwise
+// the first of them.
+func certificateName(self string, domains []string) string {
+	for _, d := range domains {
+		if strings.EqualFold(d, self) {
+			return d
 		}
-		hosts = append(hosts, net.JoinHostPort(name, strconv.Itoa(int(port))))
 	}
-	return hosts
+	if len(domains) > 0 {
+		return domains[0]
+	}
+	return ""
+}
+
+// hosts are the Host values a request to the node may carry: its name,
+// with or without HTTPSPort.
+func (t *Tailnet) hosts() []string {
+	if t.dns == "" {
+		return nil
+	}
+	return []string{t.dns, net.JoinHostPort(t.dns, strconv.Itoa(HTTPSPort))}
+}
+
+// origins are the node's own origins, as a browser at its name sends them.
+func (t *Tailnet) origins() []string {
+	var origins []string
+	for _, h := range t.hosts() {
+		origins = append(origins, "https://"+h)
+	}
+	return origins
 }
 
 // ConnContext implements server.Transport.
@@ -162,7 +195,7 @@ func (t *Tailnet) ConnContext(ctx context.Context, conn net.Conn) context.Contex
 
 // Guard implements server.Transport.
 func (t *Tailnet) Guard(next http.Handler) http.Handler {
-	return guard(func() []string { return t.hosts }, t.cfg.CORSOrigins, next)
+	return guard(t.hosts, func(string) []string { return t.origins() }, t.cfg.CORSOrigins, next)
 }
 
 // Close implements server.Transport.
@@ -193,22 +226,36 @@ func (t *Tailnet) Resolver() interceptor.TailscaleResolver {
 	return interceptor.TailscaleResolver{WhoIs: t}
 }
 
+// Certificate fetches the node's certificate, issuing it if the tailnet
+// has none for the node yet, which can take a while the first time.
+func (t *Tailnet) Certificate(ctx context.Context) error {
+	if t.lc == nil || t.dns == "" {
+		return errors.New("transport: tailnet is not up")
+	}
+	if _, _, err := t.lc.CertPair(ctx, t.dns); err != nil {
+		return fmt.Errorf("transport: certificate for %s: %w", t.dns, err)
+	}
+	return nil
+}
+
 // Probe is what a caller on the tailnet would see: the node dials its own
-// address on the tailnet, asks the health check as a browser would, by the
-// node's name, and resolves the connection's peer through WhoIs, which must
-// name the node itself. It passes only when a caller could reach the
-// service there and be identified.
+// address on the tailnet, verifies the certificate it is served for its
+// name, asks the health check as a browser would, by that name, and
+// resolves the connection's peer through WhoIs, which must name the node
+// itself. It passes only when a caller could reach the service there over
+// TLS and be identified.
 func (t *Tailnet) Probe(ctx context.Context, path string) error {
 	if !t.self.IsValid() || t.lc == nil {
 		return errors.New("transport: tailnet is not up")
 	}
 	client := &http.Client{Transport: &http.Transport{
 		DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
-			return t.ts.Dial(ctx, network, netip.AddrPortFrom(t.self, t.cfg.Port).String())
+			return t.ts.Dial(ctx, network, netip.AddrPortFrom(t.self, HTTPSPort).String())
 		},
+		TLSClientConfig:   &tls.Config{ServerName: t.dns, MinVersion: tls.VersionTLS12},
 		DisableKeepAlives: true,
 	}}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+t.hosts[0]+path, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, t.URL()+path, nil)
 	if err != nil {
 		return err
 	}
@@ -247,16 +294,54 @@ func (t *Tailnet) Healthy(ctx context.Context) error {
 	return nil
 }
 
-// Names are the names the node answers to on the tailnet, once it is up.
-func (t *Tailnet) Names() []string {
-	var names []string
-	for _, h := range t.hosts {
-		if !strings.Contains(h, ":") {
-			names = append(names, h)
-		}
+// URL is the node's base URL on the tailnet, once it is up.
+func (t *Tailnet) URL() string {
+	if t.dns == "" {
+		return ""
 	}
-	if len(names) == 0 {
-		return t.hosts
-	}
-	return names
+	return "https://" + t.dns
 }
+
+// Redirect is the node's plain HTTP listener on HTTPPort, which sends
+// every request to the same path at URL. List it after t, which must be up
+// first.
+func (t *Tailnet) Redirect() *TailnetRedirect { return &TailnetRedirect{parent: t} }
+
+// TailnetRedirect answers plain HTTP on the node with a redirect to its
+// TLS listener, and serves nothing else there.
+type TailnetRedirect struct{ parent *Tailnet }
+
+// Name implements server.Transport.
+func (r *TailnetRedirect) Name() string { return "tailnet redirect" }
+
+// Listen implements server.Transport on the node its parent joined.
+func (r *TailnetRedirect) Listen() (net.Listener, error) {
+	if r.parent.dns == "" {
+		return nil, errors.New("transport: the tailnet redirect needs the tailnet listener up first")
+	}
+	l, err := r.parent.ts.Listen("tcp", fmt.Sprintf(":%d", HTTPPort))
+	if err != nil {
+		return nil, fmt.Errorf("transport: listen on tailnet port %d: %w", HTTPPort, err)
+	}
+	return l, nil
+}
+
+// ConnContext implements server.Transport: no request here is served, so
+// none needs its caller.
+func (r *TailnetRedirect) ConnContext(ctx context.Context, _ net.Conn) context.Context { return ctx }
+
+// Guard implements server.Transport by never passing a request on: each is
+// answered with a permanent redirect to the node's own URL, whatever Host
+// it carried, so the redirect cannot be pointed anywhere else.
+func (r *TailnetRedirect) Guard(http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		if !strings.HasPrefix(req.URL.RequestURI(), "/") {
+			http.Error(w, "horizon: plain HTTP is redirected to "+r.parent.URL(), http.StatusBadRequest)
+			return
+		}
+		http.Redirect(w, req, r.parent.URL()+req.URL.RequestURI(), http.StatusPermanentRedirect)
+	})
+}
+
+// Close implements server.Transport; the node is its parent's to close.
+func (r *TailnetRedirect) Close() error { return nil }

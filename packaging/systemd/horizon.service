@@ -18,8 +18,8 @@
 #
 # Readiness is sd_notify: the unit is active only once the socket is bound,
 # the tailnet node is up and listening, the database answers with a current
-# schema, and a caller on the tailnet would reach the service and be
-# identified. Until then `systemctl status` says what it waits for. While it
+# schema, the node has its certificate, and a caller on the tailnet would
+# reach the service over TLS and be identified. Until then `systemctl status` says what it waits for. While it
 # runs it pings the watchdog as long as the server answers its health check
 # on the socket and the tailnet backend is up; a database that stops
 # answering shows in the status instead, since a restart would not bring it
@@ -50,8 +50,9 @@ Environment=HORIZON_TAILNET_STATE_DIR=/var/lib/horizon/tailnet
 # to the new binary and any other start changes nothing.
 ExecStartPre=/usr/bin/horizon admin migrate
 ExecStart=/usr/bin/horizon serve
-# Joining the tailnet takes up to a minute; the rest is the database.
-TimeoutStartSec=120
+# Joining the tailnet takes up to a minute, and issuing the node's first
+# certificate up to a few; the rest is the database.
+TimeoutStartSec=300
 WatchdogSec=30
 # horizon serve drains in-flight requests for up to its shutdown timeout
 # (30s by default) before exiting; give it that and a margin, and raise this

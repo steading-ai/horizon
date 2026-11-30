@@ -43,7 +43,7 @@ var (
 		Usage: "base URL of the service over the tailnet or a loopback listener; when empty the client uses the unix socket",
 		value: stringFlag("")}
 	Socket = Key{Name: "socket", Flag: "socket", Env: "HORIZON_SOCKET",
-		Usage: "path of the service's unix socket (default $XDG_RUNTIME_DIR/horizon/horizon.sock, else /run/horizon/horizon.sock)",
+		Usage: "path of the service's unix socket (default $XDG_RUNTIME_DIR/horizon/horizon.sock, else /run/horizon/horizon.sock; a client takes the first of those that exists)",
 		value: stringFlag("")}
 	Output = Key{Name: "output", Flag: "output", Shorthand: "o", Env: "HORIZON_OUTPUT",
 		Usage: "output format, json or text (default text on a terminal, json otherwise)",
@@ -124,9 +124,12 @@ func AddConfigFlag(f *pflag.FlagSet) {
 // Settings is the effective value of every key.
 type Settings struct {
 	// File is the config file read, or empty when none was.
-	File            string
-	Address         string
+	File    string
+	Address string
+	// Socket is the unix socket named by a setting, or serve's default
+	// when none names one, which SocketDefaulted then says.
 	Socket          string
+	SocketDefaulted bool
 	Output          string
 	DatabaseURL     string
 	HTTPAddress     string
@@ -199,6 +202,7 @@ func Load(f *pflag.FlagSet) (Settings, error) {
 	}
 	if s.Socket == "" {
 		s.Socket = DefaultSocketPath()
+		s.SocketDefaulted = true
 	}
 	if s.TailnetStateDir == "" {
 		s.TailnetStateDir = filepath.Join(stateHome(), "horizon", "tailnet")
@@ -288,6 +292,24 @@ func DefaultSocketPath() string {
 		return filepath.Join(dir, "horizon", "horizon.sock")
 	}
 	return SystemSocketPath
+}
+
+// ClientSocketPath is the socket a client dials when nothing names one:
+// the caller's own service's, under $XDG_RUNTIME_DIR, when it exists, and
+// otherwise the system service's when that exists. With neither, it is
+// [DefaultSocketPath], which an error then names.
+func ClientSocketPath() string {
+	return clientSocketPath(DefaultSocketPath(), SystemSocketPath)
+}
+
+func clientSocketPath(own, system string) string {
+	if _, err := os.Stat(own); err == nil {
+		return own
+	}
+	if _, err := os.Stat(system); err == nil {
+		return system
+	}
+	return own
 }
 
 func stateHome() string {

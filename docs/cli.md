@@ -107,7 +107,7 @@ horizon version
 | Flag | Meaning |
 | --- | --- |
 | `--address URL` | The service's base URL over the tailnet or a loopback listener. Empty uses the unix socket. |
-| `--socket PATH` | The service's unix socket. |
+| `--socket PATH` | The service's unix socket. Empty uses the caller's own service's under `$XDG_RUNTIME_DIR` when it exists, else the system service's at `/run/horizon/horizon.sock`. |
 | `--config PATH` | The JSON config file. |
 | `-o`, `--output json\|text` | The output format. Text on a terminal and JSON otherwise, unless given. |
 

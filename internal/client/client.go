@@ -110,8 +110,8 @@ func roundTripper(s config.Settings) (base, target string, rt http.RoundTripper,
 		return base, base, http.DefaultTransport.(*http.Transport).Clone(), nil
 	}
 	socket := s.Socket
-	if socket == "" {
-		socket = config.DefaultSocketPath()
+	if socket == "" || s.SocketDefaulted {
+		socket = config.ClientSocketPath()
 	}
 	dial := func(ctx context.Context, _, _ string) (net.Conn, error) {
 		var d net.Dialer

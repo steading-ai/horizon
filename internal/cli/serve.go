@@ -112,7 +112,7 @@ func serve(ctx context.Context, s config.Settings, logOut interface{ Write([]byt
 			return usageError{err}
 		}
 		tailnet = tn
-		transports = append(transports, tn)
+		transports = append(transports, tn, tn.Redirect())
 		resolvers = append(resolvers, tn.Resolver())
 	}
 
@@ -166,6 +166,19 @@ func serve(ctx context.Context, s config.Settings, logOut interface{ Write([]byt
 // probePoll is how often a server whose tailnet probe failed tries again.
 const probePoll = 2 * time.Second
 
+// probeGrace is how long a failing tailnet probe goes unreported: a node
+// that has just joined can take a few seconds before it reaches itself.
+const probeGrace = 10 * time.Second
+
+// certificateTimeout bounds one attempt to fetch the node's certificate,
+// which the first time is issued while the service waits.
+const certificateTimeout = 3 * time.Minute
+
+// certificateBackoff is the longest wait between attempts to fetch the
+// node's certificate, which double from probePoll after each failure, so a
+// certificate authority that refuses is not asked again at once.
+const certificateBackoff = time.Minute
+
 // readiness tracks whether the database answers and its schema is current.
 type readiness struct {
 	url    string
@@ -188,9 +201,9 @@ func newReadiness(url string, log *slog.Logger, notify *sdnotify.Notifier) *read
 
 // announce tells systemd the service is ready once every caller can use
 // it: the socket and every listener are bound, which Listen did, the
-// database answers with a current schema, and a caller on the tailnet would
-// reach the service and be identified. Until then its status says what it
-// waits for.
+// database answers with a current schema, the tailnet node has its
+// certificate, and a caller on the tailnet would reach the service over
+// TLS and be identified. Until then its status says what it waits for.
 func announce(ctx context.Context, r *readiness, tailnet *transport.Tailnet, notify *sdnotify.Notifier, serving *atomic.Pointer[string], log *slog.Logger) {
 	select {
 	case <-ctx.Done():
@@ -199,30 +212,78 @@ func announce(ctx context.Context, r *readiness, tailnet *transport.Tailnet, not
 	}
 	status := fmt.Sprintf("serving; schema %d", r.schema)
 	if tailnet != nil {
-		var last string
-		for {
-			pctx, cancel := context.WithTimeout(ctx, 30*time.Second)
-			err := tailnet.Probe(pctx, server.HealthPath)
-			cancel()
-			if err == nil {
-				break
-			}
-			if err.Error() != last {
-				log.Warn("not ready", "reason", err.Error())
-				_ = notify.Notify(sdnotify.Status("waiting for the tailnet: " + err.Error()))
-				last = err.Error()
-			}
-			select {
-			case <-ctx.Done():
-				return
-			case <-time.After(probePoll):
-			}
+		if !awaitCertificate(ctx, tailnet, notify, log) || !awaitProbe(ctx, func(ctx context.Context) error { return tailnet.Probe(ctx, server.HealthPath) }, probeGrace, probePoll, notify, log) {
+			return
 		}
-		status += "; tailnet " + strings.Join(tailnet.Names(), ", ")
+		status += "; " + tailnet.URL()
 	}
 	serving.Store(&status)
 	log.Info("serving", "status", status)
 	_ = notify.Notify(sdnotify.Ready, sdnotify.Status(status))
+}
+
+// awaitCertificate fetches the tailnet node's certificate until it has
+// one, saying so in the status, and reports false if ctx ends first.
+func awaitCertificate(ctx context.Context, tailnet *transport.Tailnet, notify *sdnotify.Notifier, log *slog.Logger) bool {
+	waiting := "waiting for a tailnet certificate for " + strings.TrimPrefix(tailnet.URL(), "https://")
+	log.Info(waiting)
+	_ = notify.Notify(sdnotify.Status(waiting))
+	var last string
+	wait := probePoll
+	for {
+		cctx, cancel := context.WithTimeout(ctx, certificateTimeout)
+		err := tailnet.Certificate(cctx)
+		cancel()
+		if err == nil {
+			return true
+		}
+		if ctx.Err() != nil {
+			return false
+		}
+		if err.Error() != last {
+			log.Warn("not ready", "reason", err.Error())
+			_ = notify.Notify(sdnotify.Status(waiting + ": " + err.Error()))
+			last = err.Error()
+		}
+		select {
+		case <-ctx.Done():
+			return false
+		case <-time.After(wait):
+		}
+		wait = min(2*wait, certificateBackoff)
+	}
+}
+
+// awaitProbe runs probe, every poll, until a caller on the tailnet would
+// reach the service and be identified, and reports false if ctx ends
+// first. Failures within grace of the first are logged at debug only.
+func awaitProbe(ctx context.Context, probe func(context.Context) error, grace, poll time.Duration, notify *sdnotify.Notifier, log *slog.Logger) bool {
+	_ = notify.Notify(sdnotify.Status("checking the service over the tailnet"))
+	quiet := time.Now().Add(grace)
+	var last string
+	for {
+		pctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+		err := probe(pctx)
+		cancel()
+		if err == nil {
+			return true
+		}
+		switch {
+		case ctx.Err() != nil:
+			return false
+		case time.Now().Before(quiet):
+			log.Debug("tailnet probe failed; trying again", "reason", err.Error())
+		case err.Error() != last:
+			log.Warn("not ready", "reason", err.Error())
+			_ = notify.Notify(sdnotify.Status("waiting for the tailnet: " + err.Error()))
+			last = err.Error()
+		}
+		select {
+		case <-ctx.Done():
+			return false
+		case <-time.After(poll):
+		}
+	}
 }
 
 // watchdog tells systemd the service is alive as often as the unit's

@@ -9,7 +9,7 @@ Each of these was run on Linux, with podman, at the commit that adds this report
 | Command | Result |
 | --- | --- |
 | `make lint` | Passed: hk's checks, golangci-lint with the package boundaries, ESLint with type-checked rules, TypeScript, and the Markdown, link, and documented-command checks. |
-| `make test` | Passed. Vitest: 66 tests in 13 files. Ginkgo: 515 specs in 24 suites, among them domain 182, development environment (the repository's hygiene) 52, CLI 29, horizon binary 29, surface generator 26, store 25, codec 23, contract 22, configuration 22, transport 17, server 12, interceptor 12, surface runtime 11, MCP tools 10, acceptance 6, demo fixtures 6, and systemd notification 3. |
+| `make test` | Passed. Vitest: 66 tests in 13 files. Ginkgo: 531 specs in 24 suites, among them domain 182, development environment (the repository's hygiene) 52, CLI 31, transport 30, horizon binary 29, surface generator 26, store 25, codec 23, configuration 23, contract 22, server 12, interceptor 12, surface runtime 11, MCP tools 10, acceptance 6, demo fixtures 6, and systemd notification 3. |
 | `make test-unit` | Passed: the specs that need no database, with Docker pointed nowhere. |
 | `make test-acceptance` | Passed: 6 of 6 scenarios against the built binary, through the CLI and MCP. |
 | `make test-web` | Passed: 92 Playwright tests against a real server, 1 skipped (the screenshots spec, which runs only for `make screenshots`). |
@@ -74,7 +74,7 @@ Further checks were run once, earlier, as their work orders required, and are no
 These were not run, and are not claimed:
 
 - **macOS.** Every check ran on Linux. The operator guide covers macOS's missing `XDG_RUNTIME_DIR`, but no macOS host was available.
-- **A real tailnet.** Joining one needs a coordination server and an auth key. The tailnet listener's guard and identity resolution are specced in `internal/server/transport` and `internal/server`, and the remote path end to end runs over a faked tailnet and the binary's own loopback listener.
+- **A real tailnet.** Joining one needs a coordination server and an auth key, and its certificates a public CA. `internal/server/transport` joins a coordination server of its own, serving over TLS with a certificate from a CA of the spec's own, and specs the probe, the guard, the redirect, and a tailnet that gives no certificate; identity resolution is specced in `internal/server`, and the remote path end to end runs over a faked tailnet and the binary's own loopback listener.
 - **Installing the Claude Code plugin.** Installing it would change the machine's own agent configuration, so it was validated with `claude plugin validate` instead.
 - **A two-tool agent run with a live skift**, and a trial by an agent of the person's own choosing: the transcript trial's agents were of the same model family as the builder, and had no skift.
 

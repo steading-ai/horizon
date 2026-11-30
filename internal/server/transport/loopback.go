@@ -103,7 +103,7 @@ func (l *Loopback) ConnContext(ctx context.Context, conn net.Conn) context.Conte
 
 // Guard implements server.Transport.
 func (l *Loopback) Guard(next http.Handler) http.Handler {
-	return guard(func() []string { return l.hosts }, nil, next)
+	return guard(func() []string { return l.hosts }, func(host string) []string { return []string{"http://" + host} }, nil, next)
 }
 
 // Close implements server.Transport; the listener is closed by the server.
@@ -133,12 +133,12 @@ func validPort(port string) bool {
 }
 
 // guard refuses a request whose Host is not one the listener serves; one
-// whose Origin is present and neither the served origin nor a configured
-// CORS origin; and a cross-site request a browser sent without an Origin,
+// whose Origin is present and neither one of the origins a browser would
+// send to the listener at that Host nor a configured CORS origin; and a cross-site request a browser sent without an Origin,
 // such as an embedded image's GET. A configured origin's requests are
 // answered with CORS headers, preflight included. Every response forbids
 // framing and content sniffing, so no other site can frame the UI.
-func guard(hosts func() []string, cors []string, next http.Handler) http.Handler {
+func guard(hosts func() []string, origins func(host string) []string, cors []string, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		h.Set("X-Frame-Options", "DENY")
@@ -156,7 +156,7 @@ func guard(hosts func() []string, cors []string, next http.Handler) http.Handler
 			http.Error(w, "horizon: cross-site request refused", http.StatusForbidden)
 			return
 		case origin == "":
-		case origin == "http://"+r.Host || origin == "https://"+r.Host:
+		case slices.Contains(origins(r.Host), origin):
 		case slices.Contains(cors, origin):
 			h.Set("Access-Control-Allow-Origin", origin)
 			h.Add("Vary", "Origin")

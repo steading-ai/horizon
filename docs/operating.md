@@ -95,23 +95,25 @@ horizon serve --tailnet-hostname horizon
 
 Map each device that may call it with `horizon admin bootstrap --tailnet-node` and that device's stable node ID, with `--principal` when the device is yours and your uid is already mapped. A device nobody mapped is refused, never served anonymously.
 
-The key may be an OAuth client secret (`tskey-client-…`) rather than an auth key. An OAuth secret enrols only a node that advertises ACL tags, so name them, and allow your devices to reach those tags on port 80 in the tailnet's policy:
+The key may be an OAuth client secret (`tskey-client-…`) rather than an auth key. An OAuth secret enrols only a node that advertises ACL tags, so name them:
 
 ```sh
 export TS_AUTHKEY="tskey-client-…"
 horizon serve --tailnet-hostname horizon --tailnet-tag tag:service
 ```
 
-`serve` refuses an OAuth secret with no tags, rather than leave the tailnet to refuse it. The node serves the web UI and the API on one origin, at `http://horizon.example.ts.net/` for a tailnet whose domain is `example.ts.net`.
+`serve` refuses an OAuth secret with no tags, rather than leave the tailnet to refuse it.
+
+The node serves the web UI and the API on one origin over TLS, at `https://horizon.example.ts.net/` for a tailnet whose domain is `example.ts.net`, with a certificate the tailnet issues for that name. Turn on MagicDNS and HTTPS certificates in the tailnet's DNS settings first: `serve` refuses a tailnet that gives the node no certificate, and says so. The first start fetches the certificate before the service counts as ready, which can take a minute. Plain HTTP to the node, on port 80, is redirected to the same path there and serves nothing else. Allow your devices port 443 on the node's tags, and port 80 too if a browser should follow the redirect.
 
 ## Use the CLI
 
-On the same machine the CLI finds the socket by itself. From another device, point it at the tailnet name:
+On the same machine the CLI finds the socket by itself: its own user's service's, under `$XDG_RUNTIME_DIR`, when that is running, and otherwise the system service's at `/run/horizon/horizon.sock`, unless `--socket`, `HORIZON_SOCKET`, or `socket` names one. From another device, point it at the tailnet name:
 
 ```sh
 horizon capabilities
 horizon area list
-horizon capabilities --address http://horizon.example.ts.net
+horizon capabilities --address https://horizon.example.ts.net
 ```
 
 `--address`, `HORIZON_ADDRESS`, or `address` in `$XDG_CONFIG_HOME/horizon/config.json` set where it goes. Every command prints readable text on a terminal and the response as JSON otherwise, or as `-o text` or `-o json` says, and exits 0, 1 for a refusal with the error as JSON on stderr, or 2 for a usage mistake ([CLI](cli.md)).
@@ -193,7 +195,7 @@ make package PACKAGE_ARCHES=amd64 DESTDIR=/path/to/channel
 That leaves `horizon-<version>-1.x86_64.rpm` there (`aarch64` for arm64), where a build after a release carries rpm's post-release marker, such as `0.1.0^dev.3.g1a2b3c4`, which sorts after `0.1.0` and before `0.1.1`. It installs:
 
 - `/usr/bin/horizon`, and the unit `horizon.service`, which runs `horizon admin migrate` and then `horizon serve` as the system user `horizon`.
-- The socket at `/run/horizon/horizon.sock`, in a directory of group `horizon`: add a caller to that group, which takes effect at its next login, and map its uid with `horizon admin bootstrap`. A caller in a login session has `XDG_RUNTIME_DIR` set, so its CLI looks for its own socket unless told this one, with `HORIZON_SOCKET=/run/horizon/horizon.sock` or `--socket`.
+- The socket at `/run/horizon/horizon.sock`, in a directory of group `horizon`: add a caller to that group, which takes effect at its next login, and map its uid with `horizon admin bootstrap`. Its CLI dials this socket by itself unless the caller runs a service of its own.
 - `/var/lib/horizon`, the unit's state: the tailnet node's keys in `tailnet/`, and `backups/` for the snapshots you take before an upgrade.
 - `/etc/horizon/env`, the settings file, written on the first install, mode 0600 and owned by root, since the database URL carries a password. The package never touches it again; `/usr/share/doc/horizon/env.example` is a commented template.
 
@@ -203,7 +205,7 @@ A first install enables and starts nothing. Create the database and a role that 
 systemctl enable --now horizon.service
 ```
 
-The unit is active only once the socket is bound, the tailnet node is up and listening, the database answers with a current schema, and a request to the node over the tailnet reaches the service and its caller is identified; `systemctl status horizon` says what it is waiting for until then. While it runs it pings systemd's watchdog as long as the server answers its health check on the socket and the tailnet backend is up, so a server that stopped serving, or a node that left the tailnet, is restarted. A database that stops answering is reported in its status and in the journal instead, since a restart would not bring the database back. A database that is down when the unit starts fails its migration, and systemd starts it again every five seconds until the database answers; a unit for the database on the same host can be ordered before it with a drop-in.
+The unit is active only once the socket is bound, the tailnet node is up and listening, the database answers with a current schema, the node has its certificate, and a request to the node over the tailnet reaches the service over TLS and its caller is identified; `systemctl status horizon` says what it is waiting for until then. While it runs it pings systemd's watchdog as long as the server answers its health check on the socket and the tailnet backend is up, so a server that stopped serving, or a node that left the tailnet, is restarted. The certificate is not among those checks: the node serves the one it has while it is valid, and renews it in the background once a caller connects near its expiry, so a renewal that fails stops nothing. A database that stops answering is reported in its status and in the journal instead, since a restart would not bring the database back. A database that is down when the unit starts fails its migration, and systemd starts it again every five seconds until the database answers; a unit for the database on the same host can be ordered before it with a drop-in.
 
 The unit gives `horizon serve` 45 seconds to stop, enough for its default 30-second `HORIZON_SHUTDOWN_TIMEOUT`; raise the unit's `TimeoutStopSec=` with a drop-in before raising that.
 

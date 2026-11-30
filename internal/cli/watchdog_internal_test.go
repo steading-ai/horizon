@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"log/slog"
@@ -8,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync/atomic"
 	"time"
 
@@ -17,31 +19,32 @@ import (
 	"github.com/steading-ai/horizon/internal/sdnotify"
 )
 
-var _ = Describe("The watchdog", func() {
-	// notifications listens where a notifier sends, and returns what has
-	// arrived so far each time it is called.
-	notifications := func() (*sdnotify.Notifier, func() []string) {
-		dir, err := os.MkdirTemp("", "hzw")
-		Expect(err).NotTo(HaveOccurred())
-		DeferCleanup(os.RemoveAll, dir)
-		path := filepath.Join(dir, "notify.sock")
-		conn, err := net.ListenUnixgram("unixgram", &net.UnixAddr{Name: path, Net: "unixgram"})
-		Expect(err).NotTo(HaveOccurred())
-		DeferCleanup(conn.Close)
-		GinkgoT().Setenv("NOTIFY_SOCKET", path)
-		var got []string
-		return sdnotify.FromEnvironment(), func() []string {
-			buf := make([]byte, 512)
-			for {
-				_ = conn.SetReadDeadline(time.Now().Add(20 * time.Millisecond))
-				n, err := conn.Read(buf)
-				if err != nil {
-					return got
-				}
-				got = append(got, string(buf[:n]))
+// notifications listens where a notifier sends, and returns what has
+// arrived so far each time it is called.
+func notifications() (*sdnotify.Notifier, func() []string) {
+	dir, err := os.MkdirTemp("", "hzw")
+	Expect(err).NotTo(HaveOccurred())
+	DeferCleanup(os.RemoveAll, dir)
+	path := filepath.Join(dir, "notify.sock")
+	conn, err := net.ListenUnixgram("unixgram", &net.UnixAddr{Name: path, Net: "unixgram"})
+	Expect(err).NotTo(HaveOccurred())
+	DeferCleanup(conn.Close)
+	GinkgoT().Setenv("NOTIFY_SOCKET", path)
+	var got []string
+	return sdnotify.FromEnvironment(), func() []string {
+		buf := make([]byte, 512)
+		for {
+			_ = conn.SetReadDeadline(time.Now().Add(20 * time.Millisecond))
+			n, err := conn.Read(buf)
+			if err != nil {
+				return got
 			}
+			got = append(got, string(buf[:n]))
 		}
 	}
+}
+
+var _ = Describe("The watchdog", func() {
 
 	It("pings only while every check passes, says why it stopped, and says what it is doing again once they pass", func(ctx SpecContext) {
 		notify, read := notifications()
@@ -84,5 +87,41 @@ var _ = Describe("The watchdog", func() {
 		Expect(answers(path)(ctx)).To(Succeed(), "a server waiting for its database still answers")
 		Expect(srv.Close()).To(Succeed())
 		Expect(answers(path)(ctx)).To(MatchError(ContainSubstring("does not answer on its socket")))
+	})
+})
+
+var _ = Describe("Waiting for the tailnet probe", func() {
+	// failing is a probe that fails its first n runs, or every run when n
+	// is negative.
+	failing := func(n int) func(context.Context) error {
+		var runs atomic.Int32
+		return func(context.Context) error {
+			if n < 0 || int(runs.Add(1)) <= n {
+				return errors.New("transport: reach the service over the tailnet: connection refused")
+			}
+			return nil
+		}
+	}
+
+	It("reports nothing for a probe that passes within its grace, as a node that has just joined does", func(ctx SpecContext) {
+		notify, read := notifications()
+		var logged bytes.Buffer
+		log := slog.New(slog.NewJSONHandler(&logged, &slog.HandlerOptions{Level: slog.LevelInfo}))
+		Expect(awaitProbe(ctx, failing(3), time.Minute, 10*time.Millisecond, notify, log)).To(BeTrue())
+		Expect(read()).To(Equal([]string{"STATUS=checking the service over the tailnet"}))
+		Expect(logged.String()).To(BeEmpty())
+	})
+
+	It("says what it waits for once the grace is over, once per reason", func(ctx SpecContext) {
+		notify, read := notifications()
+		var logged bytes.Buffer
+		log := slog.New(slog.NewJSONHandler(&logged, &slog.HandlerOptions{Level: slog.LevelInfo}))
+		pctx, cancel := context.WithCancel(ctx)
+		done := make(chan bool)
+		go func() { done <- awaitProbe(pctx, failing(-1), 50*time.Millisecond, 10*time.Millisecond, notify, log) }()
+		Eventually(read).Should(ContainElement("STATUS=waiting for the tailnet: transport: reach the service over the tailnet: connection refused"))
+		cancel()
+		Eventually(done).Should(Receive(BeFalse()))
+		Expect(strings.Count(logged.String(), `"msg":"not ready"`)).To(Equal(1))
 	})
 })
