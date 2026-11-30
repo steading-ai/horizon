@@ -12,7 +12,7 @@ horizon keeps a person's exploration and direction: interests, inquiries, possib
 
 ## Tools are found, not named
 
-horizon's MCP tools are generated from its contract, one per procedure, and their names may change between versions. This skill names none. Find the tool for a step in the tool list by what its description says it does, and read its schema before calling it: inputs are the request message, with the contract's own field descriptions and short enum names. The CLI reaches every procedure too, with stable commands: `horizon <command> --schema` prints a request's JSON Schema, `--file` takes the request whole, and `-o json` returns the response as JSON.
+horizon's MCP tools are generated from its contract, one per procedure, and their names may change between versions. This skill names none. Find the tool for a step in the tool list by what its description says it does, and read its schema before calling it: a write tool takes its mutation's fields beside the request's own, an update assigns the fields its patch gives unless you name a mask, and descriptions and enum names are the contract's own. The CLI reaches every procedure too, with stable commands: `horizon <command> --schema` prints a request's JSON Schema, `--file` takes the request whole, and `-o json` returns the response as JSON.
 
 ## Orient within bounds
 

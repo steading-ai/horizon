@@ -28,8 +28,8 @@ var _ = Describe("AC16 Operate through every supported client", Label(testsuppor
 		laptop.json(`{"mutation": {"reference": {"uri": "skift:garden#4", "label": "The bed-building task"}}}`, "reference", "create", "-f", "-")
 		host.json(`{"mutation": {"relation": {"kind": "informs", "source": {"type": "record", "id": "`+inquiry+`"}, "target": {"type": "record", "id": "`+goal+`"}}}}`, "relation", "create", "-f", "-")
 		host.json(`{"mutation": {"record_id": "`+inquiry+`", "contribution": {"kind": "finding", "body": "The south beds get six hours."}}}`, "contribution", "add", "-f", "-")
-		assessed := ok(ctx, remoteAgent, "record_assessment", map[string]any{"mutation": map[string]any{"outcome_id": goal,
-			"assessment": map[string]any{"as_of": "2026-06-01T00:00:00Z", "judgment": "partly_met", "observations": []any{map[string]any{"criterion_id": "c1", "text": "Four weeks so far"}}}}})
+		assessed := ok(ctx, remoteAgent, "record_assessment", map[string]any{"outcome_id": goal,
+			"assessment": map[string]any{"as_of": "2026-06-01T00:00:00Z", "judgment": "partly_met", "observations": []any{map[string]any{"criterion_id": "c1", "text": "Four weeks so far"}}}})
 		Expect(dig(assessed, "result", "resources", 0, "resource", "assessment", "judgment")).To(Equal("partly_met"))
 		decision := created(laptop.json(`{"mutation": {"decision": {"choice": "Invest a season in the beds", "affected_record_ids": ["`+goal+`"], "decision_maker": {"name": "A gardener"}}}}`, "decision", "record", "-f", "-"), "decision")
 		commitment := created(host.json(`{"mutation": {"record": {"title": "A season of bed-building", "commitment": {"target_id": "`+goal+`", "scope": "Three beds"}}}}`, "record", "create", "-f", "-"), "record")
@@ -65,12 +65,12 @@ var _ = Describe("AC16 Operate through every supported client", Label(testsuppor
 		stale := `{"mutation": {"record_id": "` + goal + `", "expected_revision": 1, "patch": {"title": "Overwritten"}, "update_mask": ["title"]}}`
 		viaHost := host.fail(stale, "record", "update", "-f", "-")
 		viaLaptop := laptop.fail(stale, "record", "update", "-f", "-")
-		viaMCP, isErr := tool(ctx, remoteAgent, "update_record", map[string]any{"mutation": map[string]any{"record_id": goal, "expected_revision": 1, "patch": map[string]any{"title": "Overwritten"}, "update_mask": []any{"title"}}})
+		viaMCP, isErr := tool(ctx, remoteAgent, "update_record", map[string]any{"record_id": goal, "expected_revision": 1, "patch": map[string]any{"title": "Overwritten"}})
 		Expect(isErr).To(BeTrue())
 		for _, e := range []map[string]any{viaLaptop, viaMCP} {
 			Expect(e["code"]).To(Equal(viaHost["code"]))
 			Expect(dig(e, "details", 0, "reason")).To(Equal(dig(viaHost, "details", 0, "reason")))
-			Expect(dig(e, "details", 0, "current_revision")).To(Equal(dig(viaHost, "details", 0, "current_revision")))
+			Expect(sameMessage(dig(e, "details", 0), dig(viaHost, "details", 0), &horizonv1.ErrorDetail{})).To(BeTrue(), "the same detail through every client")
 		}
 		Expect(viaHost["code"]).To(Equal("aborted"))
 		Expect(dig(viaHost, "details", 0, "reason")).To(Equal("revision_conflict"))
@@ -80,7 +80,7 @@ var _ = Describe("AC16 Operate through every supported client", Label(testsuppor
 		By("refusing activation without a basis, whichever client asks")
 		bare := created(laptop.json(`{"mutation": {"record": {"title": "Unfounded", "commitment": {"target_id": "`+goal+`", "scope": "Some"}}}}`, "record", "create", "-f", "-"), "record")
 		Expect(dig(laptop.fail("", "commitment", "activate", bare, "--expected-revision", "1"), "details", 0, "reason")).To(Equal("missing_authority_basis"))
-		refused, isErr := tool(ctx, remoteAgent, "transition_record", map[string]any{"mutation": map[string]any{"record_id": bare, "expected_revision": 1, "to": map[string]any{"commitment": "active"}}})
+		refused, isErr := tool(ctx, remoteAgent, "transition_record", map[string]any{"record_id": bare, "expected_revision": 1, "to": map[string]any{"commitment": "active"}})
 		Expect(isErr).To(BeTrue())
 		Expect(dig(refused, "details", 0, "reason")).To(Equal("missing_authority_basis"))
 
@@ -111,7 +111,7 @@ var _ = Describe("AC16 Operate through every supported client", Label(testsuppor
 		made := created(loopback.json("", "interest", "create", "--title", "Compost"), "record")
 		Expect(dig(host.json("", "record", "get", made), "resource", "record", "title")).To(Equal("Compost"))
 		loopAgent := d.mcpAgent(ctx, "loopback-agent", "http://"+addr)
-		viaLoopMCP, isErr := tool(ctx, loopAgent, "update_record", map[string]any{"mutation": map[string]any{"record_id": goal, "expected_revision": 1, "patch": map[string]any{"title": "Overwritten"}, "update_mask": []any{"title"}}})
+		viaLoopMCP, isErr := tool(ctx, loopAgent, "update_record", map[string]any{"record_id": goal, "expected_revision": 1, "patch": map[string]any{"title": "Overwritten"}})
 		Expect(isErr).To(BeTrue())
 		Expect(dig(viaLoopMCP, "details", 0, "reason")).To(Equal("revision_conflict"))
 

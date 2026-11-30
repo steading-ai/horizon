@@ -1,0 +1,148 @@
+{
+  "properties": {
+    "archived_excluded": {
+      "type": "boolean"
+    },
+    "hits": {
+      "items": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "commitment",
+              "inquiry",
+              "interest",
+              "outcome",
+              "possibility",
+              "strategy"
+            ],
+            "type": "string"
+          },
+          "matches": {
+            "items": {
+              "properties": {
+                "excerpt": {
+                  "type": "string"
+                },
+                "field": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "rank": {
+            "type": "number"
+          },
+          "resource": {
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "allocation",
+                  "area",
+                  "assessment",
+                  "changeset",
+                  "contribution",
+                  "decision",
+                  "placement",
+                  "record",
+                  "reference",
+                  "relation"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "state": {
+            "properties": {
+              "commitment": {
+                "enum": [
+                  "active",
+                  "fulfilled",
+                  "paused",
+                  "proposed",
+                  "withdrawn"
+                ],
+                "type": "string"
+              },
+              "inquiry": {
+                "enum": [
+                  "answered",
+                  "closed",
+                  "open",
+                  "paused"
+                ],
+                "type": "string"
+              },
+              "interest": {
+                "enum": [
+                  "active",
+                  "dormant",
+                  "retired"
+                ],
+                "type": "string"
+              },
+              "outcome": {
+                "enum": [
+                  "achieved",
+                  "paused",
+                  "proposed",
+                  "pursuing",
+                  "retired"
+                ],
+                "type": "string"
+              },
+              "possibility": {
+                "enum": [
+                  "adopted",
+                  "open",
+                  "rejected",
+                  "set_aside"
+                ],
+                "type": "string"
+              },
+              "strategy": {
+                "enum": [
+                  "proposed",
+                  "retired",
+                  "selected",
+                  "superseded"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "next_page_token": {
+      "type": "string"
+    },
+    "snapshot": {
+      "properties": {
+        "observed_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "watermark": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  "type": "object"
+}

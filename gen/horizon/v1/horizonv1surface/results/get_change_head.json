@@ -1,0 +1,15 @@
+{
+  "properties": {
+    "cursor": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "observed_at": {
+      "format": "date-time",
+      "type": "string"
+    }
+  },
+  "type": "object"
+}

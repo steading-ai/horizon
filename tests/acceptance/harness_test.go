@@ -20,9 +20,11 @@ import (
 	. "github.com/onsi/gomega"
 	"github.com/onsi/gomega/gbytes"
 	"github.com/onsi/gomega/gexec"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/steading-ai/horizon/gen/horizon/v1/horizonv1connect"
 	"github.com/steading-ai/horizon/internal/admin"
+	"github.com/steading-ai/horizon/internal/codec"
 	"github.com/steading-ai/horizon/internal/domain"
 	"github.com/steading-ai/horizon/internal/server"
 	"github.com/steading-ai/horizon/internal/server/interceptor"
@@ -238,11 +240,29 @@ func tool(ctx context.Context, s *mcp.ClientSession, name string, args map[strin
 	GinkgoHelper()
 	res, err := s.CallTool(ctx, &mcp.CallToolParams{Name: name, Arguments: args})
 	Expect(err).NotTo(HaveOccurred())
-	raw, err := json.Marshal(res.StructuredContent)
-	Expect(err).NotTo(HaveOccurred())
+	// A result's text is its structured content as JSON, and an error's
+	// JSON is its text alone.
+	Expect(res.Content).NotTo(BeEmpty())
+	text, isText := res.Content[0].(*mcp.TextContent)
+	Expect(isText).To(BeTrue())
 	var out map[string]any
-	Expect(json.Unmarshal(raw, &out)).To(Succeed())
+	Expect(json.Unmarshal([]byte(text.Text), &out)).To(Succeed())
 	return out, res.IsError
+}
+
+// sameMessage reports whether two JSON renderings, one from the CLI and one
+// from MCP, say the same message: each client spells integers its own way,
+// so they are compared as the message they decode to.
+func sameMessage(a, b any, empty proto.Message) bool {
+	GinkgoHelper()
+	decode := func(v any) proto.Message {
+		raw, err := json.Marshal(v)
+		Expect(err).NotTo(HaveOccurred())
+		m := empty.ProtoReflect().New().Interface()
+		Expect(codec.Unmarshal(raw, m)).To(Succeed())
+		return m
+	}
+	return proto.Equal(decode(a), decode(b))
 }
 
 // ok calls a tool that must succeed.

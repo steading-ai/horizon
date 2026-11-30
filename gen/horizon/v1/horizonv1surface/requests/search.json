@@ -1,0 +1,182 @@
+{
+  "$defs": {
+    "Unit": {
+      "additionalProperties": false,
+      "description": "Marks a choice that carries no value, such as the global scope or the end of a list.",
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The request of Search.",
+  "properties": {
+    "archive": {
+      "description": "Says whether archived resources match.",
+      "enum": [
+        "exclude",
+        "include",
+        "only"
+      ],
+      "type": "string"
+    },
+    "excerpt_chars": {
+      "description": "Bounds each excerpt.",
+      "type": "integer"
+    },
+    "kinds": {
+      "description": "Keeps record matches of these kinds, and so searches records only; other types alongside it are refused.",
+      "items": {
+        "enum": [
+          "commitment",
+          "inquiry",
+          "interest",
+          "outcome",
+          "possibility",
+          "strategy"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "page_size": {
+      "description": "The most hits to return.",
+      "type": "integer"
+    },
+    "page_token": {
+      "description": "Continues a previous search.",
+      "type": "string"
+    },
+    "query": {
+      "description": "The full-text query. Required.",
+      "type": "string"
+    },
+    "scope": {
+      "additionalProperties": false,
+      "description": "Keeps matches in or about records in the scope.",
+      "maxProperties": 1,
+      "properties": {
+        "area": {
+          "additionalProperties": false,
+          "description": "Selects an area's records.",
+          "properties": {
+            "area_id": {
+              "description": "The area.",
+              "type": "string"
+            },
+            "include_descendants": {
+              "description": "Also selects records in the area's descendants, each once.",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        "global": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects every record."
+        },
+        "unassigned": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects records with no area."
+        }
+      },
+      "type": "object"
+    },
+    "states": {
+      "description": "Keeps record matches in these states, and so searches records only, as kinds does.",
+      "items": {
+        "additionalProperties": false,
+        "description": "One lifecycle state of a record, typed by kind. Give exactly one of its fields.",
+        "maxProperties": 1,
+        "minProperties": 1,
+        "properties": {
+          "commitment": {
+            "description": "A commitment state.",
+            "enum": [
+              "active",
+              "fulfilled",
+              "paused",
+              "proposed",
+              "withdrawn"
+            ],
+            "type": "string"
+          },
+          "inquiry": {
+            "description": "An inquiry state.",
+            "enum": [
+              "answered",
+              "closed",
+              "open",
+              "paused"
+            ],
+            "type": "string"
+          },
+          "interest": {
+            "description": "An interest state.",
+            "enum": [
+              "active",
+              "dormant",
+              "retired"
+            ],
+            "type": "string"
+          },
+          "outcome": {
+            "description": "An outcome state.",
+            "enum": [
+              "achieved",
+              "paused",
+              "proposed",
+              "pursuing",
+              "retired"
+            ],
+            "type": "string"
+          },
+          "possibility": {
+            "description": "A possibility state.",
+            "enum": [
+              "adopted",
+              "open",
+              "rejected",
+              "set_aside"
+            ],
+            "type": "string"
+          },
+          "strategy": {
+            "description": "A strategy state.",
+            "enum": [
+              "proposed",
+              "retired",
+              "selected",
+              "superseded"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "types": {
+      "description": "Keeps matches of these resource types; records, contributions, references, decisions, and assessments are searched when empty.",
+      "items": {
+        "enum": [
+          "allocation",
+          "area",
+          "assessment",
+          "changeset",
+          "contribution",
+          "decision",
+          "placement",
+          "record",
+          "reference",
+          "relation"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "query"
+  ],
+  "type": "object"
+}

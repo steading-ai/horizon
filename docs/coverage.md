@@ -9,7 +9,7 @@ Each of these was run on Linux, with podman, at the commit that adds this report
 | Command | Result |
 | --- | --- |
 | `make lint` | Passed: hk's checks, golangci-lint with the package boundaries, ESLint with type-checked rules, TypeScript, and the Markdown, link, and documented-command checks. |
-| `make test` | Passed. Vitest: 66 tests in 13 files. Ginkgo: 488 specs in 23 suites, among them domain 182, development environment (the repository's hygiene) 52, CLI 27, horizon binary 26, store 25, surface generator 23, codec 22, configuration 21, contract 20, transport 13, server 12, interceptor 12, MCP tools 8, acceptance 6, and demo fixtures 6. |
+| `make test` | Passed. Vitest: 66 tests in 13 files. Ginkgo: 502 specs in 23 suites, among them domain 182, development environment (the repository's hygiene) 52, CLI 27, horizon binary 26, surface generator 26, store 25, codec 23, contract 22, configuration 21, transport 13, server 12, interceptor 12, surface runtime 11, MCP tools 10, acceptance 6, and demo fixtures 6. |
 | `make test-unit` | Passed: the specs that need no database, with Docker pointed nowhere. |
 | `make test-acceptance` | Passed: 6 of 6 scenarios against the built binary, through the CLI and MCP. |
 | `make test-web` | Passed: 92 Playwright tests against a real server, 1 skipped (the screenshots spec, which runs only for `make screenshots`). |
@@ -94,6 +94,7 @@ These were not run, and are not claimed:
 The design in `docs/` was authoritative; where building showed it wrong or incomplete, the document changed with the code, and the commit says why.
 
 - **Clients derived from the contract** ([ADR-010](adrs/010-clients-derived-from-the-contract.md)): the CLI and MCP surface are generated at build time by a buf plugin from the contract's own options and comments, and committed, instead of being written by hand or reflected at run time.
+- **Each client speaks the contract its own way** ([ADR-011](adrs/011-each-client-speaks-the-contract-its-own-way.md)): MCP tools take a mutation's fields beside the request's, derive an update's mask from its patch, state required oneofs as constraints, name a ChangeSet operation's tool rather than restating it, and return one line of JSON with typed output schemas, halving the tool list's tokens ([the evaluation](trials/generated-interface-ergonomics.md)); the CLI keeps the request and response messages exactly.
 - **SQL the generator cannot represent** stays in the store as embedded files or string constants ([ADR-007](adrs/007-following-the-wiki-where-skift-differs.md)); a rule several queries share is an SQL function in a migration, as the scoped change log is.
 - **Validity at a sequence** is one SQL function, `is_valid_at`, that every versioned read uses ([ADR-001](adrs/001-versioned-tables-for-snapshot-reads.md)).
 - **Wire formats**: proto field names, short enum names, decimals as strings, and field masks relative to the patch ([ADR-004](adrs/004-wire-formats-and-error-details.md)); each mask now describes its paths in the schema.

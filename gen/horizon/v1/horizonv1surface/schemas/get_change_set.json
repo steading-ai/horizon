@@ -1,9 +1,9 @@
 {
   "additionalProperties": false,
-  "description": "GetChangeSetRequest is the request of GetChangeSet.",
+  "description": "The request of GetChangeSet.",
   "properties": {
     "id": {
-      "description": "id is the ChangeSet's ULID.",
+      "description": "The ChangeSet's ULID.",
       "type": "string"
     }
   },

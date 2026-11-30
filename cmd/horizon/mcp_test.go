@@ -3,6 +3,7 @@ package main_test
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os/exec"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -16,9 +17,11 @@ import (
 // observed is what a scenario left: state and the error, without the IDs
 // and times that differ between instances.
 type observed struct {
-	names       []string
-	title       string
-	revision    any
+	names []string
+	title string
+	// revision is as text, since the CLI writes it as proto JSON's string
+	// and MCP as a number.
+	revision    string
 	errorCode   string
 	errorReason string
 }
@@ -49,24 +52,24 @@ var _ = Describe("The same scenario through the CLI and through horizon mcp", La
 			a.names = append(a.names, dig(x, "area", "name").(string))
 		}
 		got := jsonOut(cli.run("record", "get", rec, "-o", "json"))
-		a.title, a.revision = dig(got, "resource", "record", "title").(string), dig(got, "resource", "record", "meta", "revision")
+		a.title, a.revision = dig(got, "resource", "record", "title").(string), fmt.Sprint(dig(got, "resource", "record", "meta", "revision"))
 
 		By("through horizon mcp over its socket")
 		session := mcpSession(ctx, viaMCP, "--socket", viaMCP.socket)
 		var b observed
-		areaRes := toolCall(ctx, session, "create_area", map[string]any{"mutation": map[string]any{"name": "Home"}})
+		areaRes := toolCall(ctx, session, "create_area", map[string]any{"name": "Home"})
 		area2 := dig(areaRes, "result", "resources", 0, "resource", "area", "id").(string)
-		recRes := toolCall(ctx, session, "create_record", map[string]any{"mutation": map[string]any{"record": map[string]any{"title": "Kiln", "area_ids": []string{area2}, "interest": map[string]any{}}}})
+		recRes := toolCall(ctx, session, "create_record", map[string]any{"record": map[string]any{"title": "Kiln", "area_ids": []string{area2}, "interest": map[string]any{}}})
 		rec2 := dig(recRes, "result", "resources", 0, "resource", "record", "id").(string)
-		toolCall(ctx, session, "update_record", map[string]any{"mutation": map[string]any{"record_id": rec2, "expected_revision": 1, "patch": map[string]any{"title": "Pottery kiln"}, "update_mask": []string{"title"}}})
-		staleRes := toolCall(ctx, session, "update_record", map[string]any{"mutation": map[string]any{"record_id": rec2, "expected_revision": 1, "patch": map[string]any{"title": "Wood kiln"}, "update_mask": []string{"title"}}})
+		toolCall(ctx, session, "update_record", map[string]any{"record_id": rec2, "expected_revision": 1, "patch": map[string]any{"title": "Pottery kiln"}})
+		staleRes := toolCall(ctx, session, "update_record", map[string]any{"record_id": rec2, "expected_revision": 1, "patch": map[string]any{"title": "Wood kiln"}})
 		b.errorCode, _ = staleRes["code"].(string)
 		b.errorReason, _ = dig(staleRes, "details", 0, "reason").(string)
 		for _, x := range toolCall(ctx, session, "list_areas", map[string]any{})["areas"].([]any) {
 			b.names = append(b.names, dig(x, "area", "name").(string))
 		}
 		got2 := toolCall(ctx, session, "get_resource", map[string]any{"ref": map[string]any{"type": "record", "id": rec2}})
-		b.title, b.revision = dig(got2, "resource", "record", "title").(string), dig(got2, "resource", "record", "meta", "revision")
+		b.title, b.revision = dig(got2, "resource", "record", "title").(string), fmt.Sprint(dig(got2, "resource", "record", "meta", "revision"))
 
 		Expect(b).To(Equal(a))
 		Expect(a.errorReason).To(Equal("revision_conflict"))
@@ -95,14 +98,16 @@ func mcpSession(ctx context.Context, in instance, args ...string) *mcp.ClientSes
 	return session
 }
 
-// toolCall calls a tool and returns its structured content, error or not.
+// toolCall calls a tool and returns the JSON its text carries, which is a
+// result's structured content or an error's whole account.
 func toolCall(ctx context.Context, s *mcp.ClientSession, tool string, args map[string]any) map[string]any {
 	GinkgoHelper()
 	res, err := s.CallTool(ctx, &mcp.CallToolParams{Name: tool, Arguments: args})
 	Expect(err).NotTo(HaveOccurred())
-	raw, err := json.Marshal(res.StructuredContent)
-	Expect(err).NotTo(HaveOccurred())
+	Expect(res.Content).NotTo(BeEmpty())
+	text, ok := res.Content[0].(*mcp.TextContent)
+	Expect(ok).To(BeTrue())
 	var out map[string]any
-	Expect(json.Unmarshal(raw, &out)).To(Succeed())
+	Expect(json.Unmarshal([]byte(text.Text), &out)).To(Succeed())
 	return out
 }

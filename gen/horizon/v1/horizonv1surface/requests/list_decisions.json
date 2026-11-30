@@ -1,0 +1,66 @@
+{
+  "$defs": {
+    "Unit": {
+      "additionalProperties": false,
+      "description": "Marks a choice that carries no value, such as the global scope or the end of a list.",
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The request of ListDecisions.",
+  "properties": {
+    "affected_record_id": {
+      "description": "Keeps decisions affecting this record.",
+      "type": "string"
+    },
+    "decision_maker_name": {
+      "description": "Keeps decisions attributed to an actor of this name.",
+      "type": "string"
+    },
+    "include_superseded": {
+      "description": "Also lists decisions that were replaced.",
+      "type": "boolean"
+    },
+    "page_size": {
+      "description": "The most decisions to return.",
+      "type": "integer"
+    },
+    "page_token": {
+      "description": "Continues a previous list.",
+      "type": "string"
+    },
+    "scope": {
+      "additionalProperties": false,
+      "description": "Keeps decisions affecting a record in the scope.",
+      "maxProperties": 1,
+      "properties": {
+        "area": {
+          "additionalProperties": false,
+          "description": "Selects an area's records.",
+          "properties": {
+            "area_id": {
+              "description": "The area.",
+              "type": "string"
+            },
+            "include_descendants": {
+              "description": "Also selects records in the area's descendants, each once.",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        "global": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects every record."
+        },
+        "unassigned": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects records with no area."
+        }
+      },
+      "type": "object"
+    }
+  },
+  "type": "object"
+}

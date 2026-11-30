@@ -1,9 +1,9 @@
 {
   "additionalProperties": false,
-  "description": "GetChangeHeadRequest is the request of GetChangeHead.",
+  "description": "The request of GetChangeHead.",
   "properties": {
     "as_of": {
-      "description": "as_of returns the cursor as it stood then: the sequence of the latest ChangeSet committed at or before it, 0 when none was. Absent means now. A later time than now is the current cursor.",
+      "description": "Returns the cursor as it stood then: the sequence of the latest ChangeSet committed at or before it, 0 when none was. Absent means now. A later time than now is the current cursor.",
       "format": "date-time",
       "type": "string"
     }

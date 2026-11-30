@@ -1,0 +1,196 @@
+{
+  "$defs": {
+    "ResourceRef": {
+      "additionalProperties": false,
+      "description": "A typed reference to one resource by its ID.",
+      "properties": {
+        "id": {
+          "description": "The resource's ULID or, inside a ChangeSet, a declared alias.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The resource's type.",
+          "enum": [
+            "allocation",
+            "area",
+            "assessment",
+            "changeset",
+            "contribution",
+            "decision",
+            "placement",
+            "record",
+            "reference",
+            "relation"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SourceAssociation": {
+      "additionalProperties": false,
+      "description": "Cites a Reference as the basis for some content, with the part of it that was used.",
+      "properties": {
+        "locator": {
+          "description": "Identifies the relevant part of the source, such as a line range or a timestamp within a conversation.",
+          "type": "string"
+        },
+        "reference_id": {
+          "description": "The cited Reference's ID, or an alias inside a ChangeSet.",
+          "type": "string"
+        },
+        "source_time": {
+          "description": "When the cited material was said, written, or observed, as distinct from when it was recorded here.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The request of CreateRelation.",
+  "properties": {
+    "idempotency_key": {
+      "description": "Identifies this intended action. Required; reuse it to retry.",
+      "type": "string"
+    },
+    "mutation": {
+      "additionalProperties": false,
+      "description": "The operation. Required.",
+      "properties": {
+        "alias": {
+          "description": "An optional request-local name for the new relation.",
+          "type": "string"
+        },
+        "relation": {
+          "additionalProperties": false,
+          "description": "The new relation: kind, source, target, rationale, provenance, and external keys. Required.",
+          "properties": {
+            "external_keys": {
+              "description": "The relation's namespaced keys.",
+              "items": {
+                "additionalProperties": false,
+                "description": "A namespaced key an importer or agent attaches to find a resource it created before.",
+                "properties": {
+                  "key": {
+                    "description": "Unique within the namespace and resource type.",
+                    "type": "string"
+                  },
+                  "namespace": {
+                    "description": "Groups keys from one source, such as horizon.demo.v1.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "description": "The relation's meaning.",
+              "enum": [
+                "advances",
+                "challenges",
+                "informs",
+                "inspires",
+                "precedes",
+                "relates_to",
+                "supersedes",
+                "supports"
+              ],
+              "type": "string"
+            },
+            "provenance": {
+              "additionalProperties": false,
+              "description": "The caller's assertion about the relation's origin, which distinguishes an inferred link from a stated one.",
+              "properties": {
+                "attributed_to": {
+                  "additionalProperties": false,
+                  "description": "Whose thought or decision the content represents, when known.",
+                  "properties": {
+                    "kind": {
+                      "description": "A person, an agent, or unknown.",
+                      "enum": [
+                        "agent",
+                        "person",
+                        "unknown"
+                      ],
+                      "type": "string"
+                    },
+                    "name": {
+                      "description": "How the actor is named, such as a person's name or an agent's label.",
+                      "type": "string"
+                    },
+                    "uri": {
+                      "description": "Optionally identifies the actor elsewhere.",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "explanation": {
+                  "description": "Says how the content was derived.",
+                  "type": "string"
+                },
+                "origin": {
+                  "description": "A direct statement, an agent interpretation, an import, or unspecified for unknown.",
+                  "enum": [
+                    "agent_interpretation",
+                    "direct_statement",
+                    "import"
+                  ],
+                  "type": "string"
+                },
+                "sources": {
+                  "description": "The references the content was taken from.",
+                  "items": {
+                    "$ref": "#/$defs/SourceAssociation"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            },
+            "rationale": {
+              "description": "Says why the relation holds.",
+              "type": "string"
+            },
+            "removed": {
+              "description": "Marks a retracted relation, kept for history. Output only; set by RemoveRelation.",
+              "type": "boolean"
+            },
+            "source": {
+              "$ref": "#/$defs/ResourceRef",
+              "description": "The relation's source endpoint. For relates_to, the server stores the canonical unordered pair."
+            },
+            "target": {
+              "$ref": "#/$defs/ResourceRef",
+              "description": "The relation's target endpoint."
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "relation"
+      ],
+      "type": "object"
+    },
+    "rationale": {
+      "description": "Optionally says why, and is recorded on the ChangeSet.",
+      "type": "string"
+    },
+    "sources": {
+      "description": "Optionally cite the change's basis, recorded on the ChangeSet.",
+      "items": {
+        "$ref": "#/$defs/SourceAssociation"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "idempotency_key",
+    "mutation"
+  ],
+  "type": "object"
+}

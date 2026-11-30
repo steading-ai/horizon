@@ -1,0 +1,15 @@
+{
+  "additionalProperties": false,
+  "description": "The request of ExportSnapshot.",
+  "properties": {
+    "page_size": {
+      "description": "The most items in a page.",
+      "type": "integer"
+    },
+    "page_token": {
+      "description": "Continues an export; absent to begin one.",
+      "type": "string"
+    }
+  },
+  "type": "object"
+}

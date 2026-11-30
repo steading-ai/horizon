@@ -2,10 +2,11 @@
 // (docs/adrs/010-clients-derived-from-the-contract.md). protoc-gen-horizon-surface
 // writes the surface itself, in gen/horizon/v1/horizonv1surface: every
 // command's path, flags, positional arguments, and fixed values, every
-// tool's name, description, annotations, and input schema, and the
-// procedure each calls. This package holds what the generated tables need
-// at run time: setting a request field from a flag's text, and minting an
-// idempotency key the caller left out.
+// tool's name, description, annotations, and argument and result schemas,
+// and the procedure each calls. This package holds what the generated
+// tables need at run time: setting a request field from a flag's text,
+// turning a tool's arguments into its request, and minting an idempotency
+// key the caller left out.
 package surface
 
 import (
@@ -59,10 +60,13 @@ type Fixed struct {
 // Procedure is what a command or tool calls.
 type Procedure struct {
 	// KeyField names the request's idempotency key field, for a mutation.
-	KeyField    string
-	Method      protoreflect.MethodDescriptor
-	NewRequest  func() proto.Message
-	NewResponse func() proto.Message
+	KeyField string
+	Method   protoreflect.MethodDescriptor
+	// RequestSchema is the JSON Schema of the request message as Connect
+	// and --file take it.
+	RequestSchema []byte
+	NewRequest    func() proto.Message
+	NewResponse   func() proto.Message
 }
 
 // Command is one CLI command line calling a procedure.
@@ -82,13 +86,27 @@ type Command struct {
 
 // Tool is one procedure as an MCP tool.
 type Tool struct {
-	Name        string
+	Name string
+	// Title is the name as words, for a client to show.
+	Title       string
 	Description string
 	// ReadOnly is true exactly when the procedure has no side effects.
 	ReadOnly bool
-	// Schema is the tool's input schema as JSON.
-	Schema []byte
+	// Inline names the request field whose message's fields the tool's
+	// arguments carry beside the request's own, when it has one.
+	Inline string
+	// Schema is the JSON Schema of the tool's arguments, and ResultSchema
+	// that of what it returns.
+	Schema, ResultSchema []byte
 	Procedure
+}
+
+// Mask is a field mask a tool derives when a call leaves it out: the
+// field Field of message Message, whose paths address its field Of.
+type Mask struct {
+	Message protoreflect.FullName
+	Field   string
+	Of      string
 }
 
 // Define adds the flag to a flag set.

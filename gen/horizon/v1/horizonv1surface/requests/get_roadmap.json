@@ -1,0 +1,78 @@
+{
+  "$defs": {
+    "Unit": {
+      "additionalProperties": false,
+      "description": "Marks a choice that carries no value, such as the global scope or the end of a list.",
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The request of GetRoadmap.",
+  "properties": {
+    "archive": {
+      "description": "Says whether archived subjects appear.",
+      "enum": [
+        "exclude",
+        "include",
+        "only"
+      ],
+      "type": "string"
+    },
+    "kinds": {
+      "description": "Restricts the roadmap to outcomes or strategies; both when empty.",
+      "items": {
+        "enum": [
+          "commitment",
+          "inquiry",
+          "interest",
+          "outcome",
+          "possibility",
+          "strategy"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "page_size": {
+      "description": "The most entries to return.",
+      "type": "integer"
+    },
+    "page_token": {
+      "description": "Continues a previous roadmap read.",
+      "type": "string"
+    },
+    "scope": {
+      "additionalProperties": false,
+      "description": "The roadmap: global, or an area with or without descendants. An unassigned scope has no roadmap.",
+      "maxProperties": 1,
+      "properties": {
+        "area": {
+          "additionalProperties": false,
+          "description": "Selects an area's records.",
+          "properties": {
+            "area_id": {
+              "description": "The area.",
+              "type": "string"
+            },
+            "include_descendants": {
+              "description": "Also selects records in the area's descendants, each once.",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        "global": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects every record."
+        },
+        "unassigned": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects records with no area."
+        }
+      },
+      "type": "object"
+    }
+  },
+  "type": "object"
+}

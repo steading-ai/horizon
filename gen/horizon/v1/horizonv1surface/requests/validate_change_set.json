@@ -1,0 +1,2017 @@
+{
+  "$defs": {
+    "Actor": {
+      "additionalProperties": false,
+      "description": "An asserted actor: whom a statement, decision, or ownership is attributed to.",
+      "properties": {
+        "kind": {
+          "description": "A person, an agent, or unknown.",
+          "enum": [
+            "agent",
+            "person",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "description": "How the actor is named, such as a person's name or an agent's label.",
+          "type": "string"
+        },
+        "uri": {
+          "description": "Optionally identifies the actor elsewhere.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Allocation": {
+      "additionalProperties": false,
+      "description": "A declared investment amount or limit, a child of exactly one commitment.",
+      "properties": {
+        "amount": {
+          "description": "A finite, nonnegative decimal string. Absent means unspecified, which is different from \"0\" and never means unlimited.",
+          "type": "string"
+        },
+        "external_keys": {
+          "description": "The allocation's namespaced keys. Like every external key, they stay attached once given: an update that omits them keeps them.",
+          "items": {
+            "$ref": "#/$defs/ExternalKey"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "The allocation's ULID, assigned when it is created and stable when its amount is revised. Give it in a commitment update to revise the allocation in place; omit it to add a new one.",
+          "type": "string"
+        },
+        "intent": {
+          "description": "Says whether the amount is a target or a limit.",
+          "enum": [
+            "limit",
+            "target"
+          ],
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/Period",
+          "description": "Overrides the commitment's period for this allocation."
+        },
+        "resource": {
+          "description": "Names what is invested, such as agent-compute.",
+          "type": "string"
+        },
+        "unit": {
+          "description": "The unit of amount, such as tokens, USD, or hours. Unlike units are never added together.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "AssessmentDraft": {
+      "additionalProperties": false,
+      "description": "The content of a new or replacement assessment.",
+      "properties": {
+        "as_of": {
+          "description": "The time the judgment describes. Required.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "external_keys": {
+          "description": "Namespaced keys for the new assessment.",
+          "items": {
+            "$ref": "#/$defs/ExternalKey"
+          },
+          "type": "array"
+        },
+        "judgment": {
+          "description": "The caller's explicit judgment. Required.",
+          "enum": [
+            "met",
+            "not_met",
+            "partly_met",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "observations": {
+          "description": "The evidence.",
+          "items": {
+            "additionalProperties": false,
+            "description": "One piece of evidence within an assessment.",
+            "properties": {
+              "criterion_id": {
+                "description": "The criterion observed, resolved against the assessed outcome revision.",
+                "type": "string"
+              },
+              "decimal_value": {
+                "description": "A measured value, if any.",
+                "type": "string"
+              },
+              "text": {
+                "description": "Describes the observation.",
+                "type": "string"
+              },
+              "unit": {
+                "description": "The unit of decimal_value.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "outcome_revision": {
+          "description": "The outcome revision assessed; the current one when absent. A historical revision is legitimate evidence, not a conflict.",
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance",
+          "description": "The attribution and the evidence references."
+        }
+      },
+      "required": [
+        "as_of",
+        "judgment"
+      ],
+      "type": "object"
+    },
+    "Assumption": {
+      "additionalProperties": false,
+      "description": "One assumption a strategy rests on.",
+      "properties": {
+        "id": {
+          "description": "Unique within the strategy's revision: a slug, or a server-assigned ID when omitted.",
+          "type": "string"
+        },
+        "statement": {
+          "description": "The assumption.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "AuthorityBasis": {
+      "additionalProperties": false,
+      "description": "The attributable basis for an active investment.",
+      "properties": {
+        "decision_ids": {
+          "description": "Recorded Decisions the authority rests on. At least one reference or decision is required.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "explanation": {
+          "description": "Says what the authority is.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "A direct decision or an existing delegation.",
+          "enum": [
+            "direct_decision",
+            "existing_delegation"
+          ],
+          "type": "string"
+        },
+        "reference_ids": {
+          "description": "Source References for the authority.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ContributionDraft": {
+      "additionalProperties": false,
+      "description": "The content of a new or replacement contribution.",
+      "properties": {
+        "body": {
+          "description": "The contribution's content. Required.",
+          "type": "string"
+        },
+        "external_keys": {
+          "description": "Namespaced keys for the new contribution.",
+          "items": {
+            "$ref": "#/$defs/ExternalKey"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "description": "What the contribution adds. Required.",
+          "enum": [
+            "finding",
+            "observation",
+            "question",
+            "reflection",
+            "synthesis"
+          ],
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance",
+          "description": "The attribution and sources."
+        },
+        "tags": {
+          "description": "Caller-defined labels such as mode:explore.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "body"
+      ],
+      "type": "object"
+    },
+    "Criterion": {
+      "additionalProperties": false,
+      "description": "One success criterion of an outcome.",
+      "properties": {
+        "description": {
+          "description": "Says what the criterion measures or requires.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Unique within the outcome's revision and never reused for a different measure: a slug, or a server-assigned ID when omitted.",
+          "type": "string"
+        },
+        "target": {
+          "additionalProperties": false,
+          "description": "The numeric target, if the criterion is quantitative.",
+          "properties": {
+            "decimal_value": {
+              "description": "The target as a decimal string.",
+              "type": "string"
+            },
+            "operator": {
+              "description": "Relates a measured value to decimal_value.",
+              "enum": [
+                "eq",
+                "gt",
+                "gte",
+                "lt",
+                "lte"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "unit": {
+          "description": "The unit of the measured value, such as users or hours.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "DecisionDraft": {
+      "additionalProperties": false,
+      "description": "The content of a new or replacement decision.",
+      "properties": {
+        "affected_record_ids": {
+          "description": "The records the decision affects; at least one.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "choice": {
+          "description": "What was chosen. Required.",
+          "type": "string"
+        },
+        "decided_at": {
+          "description": "When the decision was made, if known.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "decision_maker": {
+          "$ref": "#/$defs/Actor",
+          "description": "The actor the decision is attributed to."
+        },
+        "external_keys": {
+          "description": "Namespaced keys for the new decision.",
+          "items": {
+            "$ref": "#/$defs/ExternalKey"
+          },
+          "type": "array"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance",
+          "description": "The origin and the source basis."
+        },
+        "rationale": {
+          "description": "Why.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "choice"
+      ],
+      "type": "object"
+    },
+    "ExternalKey": {
+      "additionalProperties": false,
+      "description": "A namespaced key an importer or agent attaches to find a resource it created before.",
+      "properties": {
+        "key": {
+          "description": "Unique within the namespace and resource type.",
+          "type": "string"
+        },
+        "namespace": {
+          "description": "Groups keys from one source, such as horizon.demo.v1.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "OpenQuestion": {
+      "additionalProperties": false,
+      "description": "A subsidiary question within an inquiry.",
+      "properties": {
+        "id": {
+          "description": "Unique within the inquiry's revision: a slug of lowercase letters, digits, dots, hyphens, and underscores, or a server-assigned ID when omitted.",
+          "type": "string"
+        },
+        "question": {
+          "description": "The question's text.",
+          "type": "string"
+        },
+        "resolved": {
+          "description": "Records a judgment that the question has been answered.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "Period": {
+      "additionalProperties": false,
+      "description": "An interval of instants: start inclusive, end exclusive.",
+      "properties": {
+        "end": {
+          "description": "The first instant after the period, if bounded; later than start.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "start": {
+          "description": "The first instant of the period, if bounded.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "description": "A caller's assertion about where content came from and whom it is attributed to.",
+      "properties": {
+        "attributed_to": {
+          "$ref": "#/$defs/Actor",
+          "description": "Whose thought or decision the content represents, when known."
+        },
+        "explanation": {
+          "description": "Says how the content was derived.",
+          "type": "string"
+        },
+        "origin": {
+          "description": "A direct statement, an agent interpretation, an import, or unspecified for unknown.",
+          "enum": [
+            "agent_interpretation",
+            "direct_statement",
+            "import"
+          ],
+          "type": "string"
+        },
+        "sources": {
+          "description": "The references the content was taken from.",
+          "items": {
+            "$ref": "#/$defs/SourceAssociation"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ResourceRef": {
+      "additionalProperties": false,
+      "description": "A typed reference to one resource by its ID.",
+      "properties": {
+        "id": {
+          "description": "The resource's ULID or, inside a ChangeSet, a declared alias.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The resource's type.",
+          "enum": [
+            "allocation",
+            "area",
+            "assessment",
+            "changeset",
+            "contribution",
+            "decision",
+            "placement",
+            "record",
+            "reference",
+            "relation"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SiblingPosition": {
+      "additionalProperties": false,
+      "description": "Where a resource goes among its siblings. Give at most one of its fields.",
+      "maxProperties": 1,
+      "properties": {
+        "after_id": {
+          "description": "Places the resource immediately after this sibling.",
+          "type": "string"
+        },
+        "before_id": {
+          "description": "Places the resource immediately before this sibling.",
+          "type": "string"
+        },
+        "end": {
+          "$ref": "#/$defs/Unit",
+          "description": "Places the resource after every sibling."
+        }
+      },
+      "type": "object"
+    },
+    "SourceAssociation": {
+      "additionalProperties": false,
+      "description": "Cites a Reference as the basis for some content, with the part of it that was used.",
+      "properties": {
+        "locator": {
+          "description": "Identifies the relevant part of the source, such as a line range or a timestamp within a conversation.",
+          "type": "string"
+        },
+        "reference_id": {
+          "description": "The cited Reference's ID, or an alias inside a ChangeSet.",
+          "type": "string"
+        },
+        "source_time": {
+          "description": "When the cited material was said, written, or observed, as distinct from when it was recorded here.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Unit": {
+      "additionalProperties": false,
+      "description": "Marks a choice that carries no value, such as the global scope or the end of a list.",
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The request of ValidateChangeSet.",
+  "properties": {
+    "mutations": {
+      "description": "The operations, in order; at most 100.",
+      "items": {
+        "additionalProperties": false,
+        "description": "One operation of a ChangeSet: exactly one of the standalone mutations. Give exactly one of its fields.",
+        "maxProperties": 1,
+        "minProperties": 1,
+        "properties": {
+          "add_contribution": {
+            "additionalProperties": false,
+            "description": "Appends a contribution.",
+            "properties": {
+              "alias": {
+                "description": "An optional request-local name for the new contribution.",
+                "type": "string"
+              },
+              "contribution": {
+                "$ref": "#/$defs/ContributionDraft",
+                "description": "The content. Required."
+              },
+              "expected_record_revision": {
+                "description": "expected_record_revision, when given, requires the record to be at this revision.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "record_id": {
+                "description": "The primary record. Required.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "record_id",
+              "contribution"
+            ],
+            "type": "object"
+          },
+          "adopt_possibility": {
+            "additionalProperties": false,
+            "description": "Adopts a possibility.",
+            "properties": {
+              "expected_revision": {
+                "description": "The possibility's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "possibility_id": {
+                "description": "The possibility to adopt. Required.",
+                "type": "string"
+              },
+              "reason": {
+                "description": "Optionally says why.",
+                "type": "string"
+              },
+              "target_ids": {
+                "description": "The records the possibility becomes; at least one. They are added to any earlier adoption targets, which are kept.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "possibility_id"
+            ],
+            "type": "object"
+          },
+          "archive_area": {
+            "additionalProperties": false,
+            "description": "Archives an area.",
+            "properties": {
+              "area_id": {
+                "description": "The area to archive. Required.",
+                "type": "string"
+              },
+              "expected_revision": {
+                "description": "The area's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              }
+            },
+            "required": [
+              "area_id"
+            ],
+            "type": "object"
+          },
+          "archive_record": {
+            "additionalProperties": false,
+            "description": "Archives a record.",
+            "properties": {
+              "expected_revision": {
+                "description": "The record's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "record_id": {
+                "description": "The record to archive. Required.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "record_id"
+            ],
+            "type": "object"
+          },
+          "archive_reference": {
+            "additionalProperties": false,
+            "description": "Archives a source.",
+            "properties": {
+              "expected_revision": {
+                "description": "The reference's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "reference_id": {
+                "description": "The reference to archive. Required.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "reference_id"
+            ],
+            "type": "object"
+          },
+          "create_area": {
+            "additionalProperties": false,
+            "description": "Creates an area.",
+            "properties": {
+              "alias": {
+                "description": "An optional request-local name for the new area.",
+                "type": "string"
+              },
+              "description": {
+                "description": "Explains the area.",
+                "type": "string"
+              },
+              "external_keys": {
+                "description": "Namespaced keys for the new area.",
+                "items": {
+                  "$ref": "#/$defs/ExternalKey"
+                },
+                "type": "array"
+              },
+              "name": {
+                "description": "The area's name. Required.",
+                "type": "string"
+              },
+              "parent_id": {
+                "description": "The parent area; absent for a root area.",
+                "type": "string"
+              },
+              "position": {
+                "$ref": "#/$defs/SiblingPosition",
+                "description": "Where the area goes among its siblings; the end by default."
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "create_record": {
+            "additionalProperties": false,
+            "description": "Creates a record.",
+            "properties": {
+              "alias": {
+                "description": "An optional request-local name for the new record.",
+                "type": "string"
+              },
+              "record": {
+                "additionalProperties": false,
+                "description": "The new record. Required. Output-only fields are ignored; area_ids, tags, provenance, and external_keys may be set.",
+                "properties": {
+                  "archived": {
+                    "description": "Hides the record from default navigation. It is orthogonal to the lifecycle state: an archived active commitment is still active.",
+                    "type": "boolean"
+                  },
+                  "area_ids": {
+                    "description": "The areas the record belongs to; possibly none. Set through SetRecordAreas.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "body": {
+                    "description": "The current account, in Markdown.",
+                    "type": "string"
+                  },
+                  "commitment": {
+                    "additionalProperties": false,
+                    "description": "The payload of a commitment.",
+                    "properties": {
+                      "allocations": {
+                        "description": "The declared amounts and limits.",
+                        "items": {
+                          "$ref": "#/$defs/Allocation"
+                        },
+                        "type": "array"
+                      },
+                      "authority_basis": {
+                        "$ref": "#/$defs/AuthorityBasis",
+                        "description": "The basis for the investment; required while active or paused."
+                      },
+                      "decision_maker": {
+                        "$ref": "#/$defs/Actor",
+                        "description": "The actor who decided the investment; required while active or paused."
+                      },
+                      "owner": {
+                        "$ref": "#/$defs/Actor",
+                        "description": "The actor responsible for the investment, if named."
+                      },
+                      "period": {
+                        "$ref": "#/$defs/Period",
+                        "description": "The period the investment applies to, if any."
+                      },
+                      "review_condition": {
+                        "description": "Says when the investment should be reconsidered.",
+                        "type": "string"
+                      },
+                      "scope": {
+                        "description": "Says what the investment covers. Required.",
+                        "type": "string"
+                      },
+                      "state": {
+                        "description": "The lifecycle state.",
+                        "enum": [
+                          "active",
+                          "fulfilled",
+                          "paused",
+                          "proposed",
+                          "withdrawn"
+                        ],
+                        "type": "string"
+                      },
+                      "target_id": {
+                        "description": "The one inquiry, possibility, outcome, or strategy invested in. Required.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "target_id",
+                      "scope"
+                    ],
+                    "type": "object"
+                  },
+                  "external_keys": {
+                    "description": "The record's namespaced keys.",
+                    "items": {
+                      "$ref": "#/$defs/ExternalKey"
+                    },
+                    "type": "array"
+                  },
+                  "inquiry": {
+                    "additionalProperties": false,
+                    "description": "The payload of an inquiry.",
+                    "properties": {
+                      "open_questions": {
+                        "description": "Subsidiary questions with stable local IDs.",
+                        "items": {
+                          "$ref": "#/$defs/OpenQuestion"
+                        },
+                        "type": "array"
+                      },
+                      "question": {
+                        "description": "The main question. Required.",
+                        "type": "string"
+                      },
+                      "state": {
+                        "description": "Where the main question stands.",
+                        "enum": [
+                          "answered",
+                          "closed",
+                          "open",
+                          "paused"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "question"
+                    ],
+                    "type": "object"
+                  },
+                  "interest": {
+                    "additionalProperties": false,
+                    "description": "The payload of an interest.",
+                    "properties": {
+                      "focus": {
+                        "description": "Adds detail to the title and body.",
+                        "type": "string"
+                      },
+                      "state": {
+                        "description": "The recorded relationship to the interest.",
+                        "enum": [
+                          "active",
+                          "dormant",
+                          "retired"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "outcome": {
+                    "additionalProperties": false,
+                    "description": "The payload of an outcome.",
+                    "properties": {
+                      "criteria": {
+                        "description": "The success criteria, which need not be complete.",
+                        "items": {
+                          "$ref": "#/$defs/Criterion"
+                        },
+                        "type": "array"
+                      },
+                      "desired_condition": {
+                        "description": "What should become, or remain, true. Required.",
+                        "type": "string"
+                      },
+                      "mode": {
+                        "description": "Achieve or maintain; achieve by default.",
+                        "enum": [
+                          "achieve",
+                          "maintain"
+                        ],
+                        "type": "string"
+                      },
+                      "review_condition": {
+                        "description": "Says when the outcome should be reconsidered.",
+                        "type": "string"
+                      },
+                      "scale": {
+                        "description": "An optional presentation label.",
+                        "enum": [
+                          "ambition",
+                          "goal",
+                          "objective"
+                        ],
+                        "type": "string"
+                      },
+                      "state": {
+                        "description": "The recorded state.",
+                        "enum": [
+                          "achieved",
+                          "paused",
+                          "proposed",
+                          "pursuing",
+                          "retired"
+                        ],
+                        "type": "string"
+                      },
+                      "target_date": {
+                        "description": "A calendar date, YYYY-MM-DD, that implies no scheduler action.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "desired_condition"
+                    ],
+                    "type": "object"
+                  },
+                  "possibility": {
+                    "additionalProperties": false,
+                    "description": "The payload of a possibility.",
+                    "properties": {
+                      "adoption_target_ids": {
+                        "description": "The inquiries, outcomes, or strategies the possibility was adopted as. Given on creation, which then may create the possibility as adopted, or added by AdoptPossibility; kept when the possibility is reconsidered.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "state": {
+                        "description": "What has become of the possibility.",
+                        "enum": [
+                          "adopted",
+                          "open",
+                          "rejected",
+                          "set_aside"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "provenance": {
+                    "$ref": "#/$defs/Provenance",
+                    "description": "The caller's assertion about the content's origin."
+                  },
+                  "strategy": {
+                    "additionalProperties": false,
+                    "description": "The payload of a strategy.",
+                    "properties": {
+                      "approach": {
+                        "description": "Describes the approach. Required.",
+                        "type": "string"
+                      },
+                      "assumptions": {
+                        "description": "What the approach rests on.",
+                        "items": {
+                          "$ref": "#/$defs/Assumption"
+                        },
+                        "type": "array"
+                      },
+                      "review_conditions": {
+                        "description": "Say when the approach should be reconsidered.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "state": {
+                        "description": "The recorded preference.",
+                        "enum": [
+                          "proposed",
+                          "retired",
+                          "selected",
+                          "superseded"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "approach"
+                    ],
+                    "type": "object"
+                  },
+                  "tags": {
+                    "description": "Caller-defined labels.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "title": {
+                    "description": "The human-readable name. Required and nonempty.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "record"
+            ],
+            "type": "object"
+          },
+          "create_reference": {
+            "additionalProperties": false,
+            "description": "Records a source.",
+            "properties": {
+              "alias": {
+                "description": "An optional request-local name for the new reference.",
+                "type": "string"
+              },
+              "reference": {
+                "additionalProperties": false,
+                "description": "The new reference. Output-only fields are ignored. Required.",
+                "properties": {
+                  "archived": {
+                    "description": "Hides the reference from default lists.",
+                    "type": "boolean"
+                  },
+                  "excerpt": {
+                    "description": "A bounded quotation from the source.",
+                    "type": "string"
+                  },
+                  "external_keys": {
+                    "description": "The reference's namespaced keys.",
+                    "items": {
+                      "$ref": "#/$defs/ExternalKey"
+                    },
+                    "type": "array"
+                  },
+                  "label": {
+                    "description": "A human-readable name for the source.",
+                    "type": "string"
+                  },
+                  "locator": {
+                    "description": "Identifies a part of the target. Immutable, like uri.",
+                    "type": "string"
+                  },
+                  "pinned_version": {
+                    "description": "Pins the source, such as a repository revision or a content digest.",
+                    "type": "string"
+                  },
+                  "provenance": {
+                    "$ref": "#/$defs/Provenance",
+                    "description": "The caller's assertion about the reference's origin."
+                  },
+                  "source_time": {
+                    "description": "When the source was said, written, or observed.",
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "type_hint": {
+                    "description": "Suggests what the source is, such as conversation or skift-node.",
+                    "type": "string"
+                  },
+                  "uri": {
+                    "description": "The opaque external URI. Immutable: correct it by creating a new reference.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "reference"
+            ],
+            "type": "object"
+          },
+          "create_relation": {
+            "additionalProperties": false,
+            "description": "Connects two resources.",
+            "properties": {
+              "alias": {
+                "description": "An optional request-local name for the new relation.",
+                "type": "string"
+              },
+              "relation": {
+                "additionalProperties": false,
+                "description": "The new relation: kind, source, target, rationale, provenance, and external keys. Required.",
+                "properties": {
+                  "external_keys": {
+                    "description": "The relation's namespaced keys.",
+                    "items": {
+                      "$ref": "#/$defs/ExternalKey"
+                    },
+                    "type": "array"
+                  },
+                  "kind": {
+                    "description": "The relation's meaning.",
+                    "enum": [
+                      "advances",
+                      "challenges",
+                      "informs",
+                      "inspires",
+                      "precedes",
+                      "relates_to",
+                      "supersedes",
+                      "supports"
+                    ],
+                    "type": "string"
+                  },
+                  "provenance": {
+                    "$ref": "#/$defs/Provenance",
+                    "description": "The caller's assertion about the relation's origin, which distinguishes an inferred link from a stated one."
+                  },
+                  "rationale": {
+                    "description": "Says why the relation holds.",
+                    "type": "string"
+                  },
+                  "removed": {
+                    "description": "Marks a retracted relation, kept for history. Output only; set by RemoveRelation.",
+                    "type": "boolean"
+                  },
+                  "source": {
+                    "$ref": "#/$defs/ResourceRef",
+                    "description": "The relation's source endpoint. For relates_to, the server stores the canonical unordered pair."
+                  },
+                  "target": {
+                    "$ref": "#/$defs/ResourceRef",
+                    "description": "The relation's target endpoint."
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "relation"
+            ],
+            "type": "object"
+          },
+          "move_area": {
+            "additionalProperties": false,
+            "description": "Reparents an area.",
+            "oneOf": [
+              {
+                "required": [
+                  "parent_id"
+                ]
+              },
+              {
+                "required": [
+                  "root"
+                ]
+              }
+            ],
+            "properties": {
+              "area_id": {
+                "description": "The area to move. Required.",
+                "type": "string"
+              },
+              "expected_revision": {
+                "description": "The area's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "parent_id": {
+                "description": "Makes the area a child of this area.",
+                "type": "string"
+              },
+              "position": {
+                "$ref": "#/$defs/SiblingPosition",
+                "description": "Where the area goes among its new siblings; the end by default."
+              },
+              "root": {
+                "$ref": "#/$defs/Unit",
+                "description": "Makes the area a root area."
+              }
+            },
+            "required": [
+              "area_id"
+            ],
+            "type": "object"
+          },
+          "record_assessment": {
+            "additionalProperties": false,
+            "description": "Records an assessment.",
+            "properties": {
+              "alias": {
+                "description": "An optional request-local name for the new assessment.",
+                "type": "string"
+              },
+              "assessment": {
+                "$ref": "#/$defs/AssessmentDraft",
+                "description": "The content. Required."
+              },
+              "outcome_id": {
+                "description": "The outcome assessed. Required.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "outcome_id",
+              "assessment"
+            ],
+            "type": "object"
+          },
+          "record_decision": {
+            "additionalProperties": false,
+            "description": "Records a decision.",
+            "properties": {
+              "alias": {
+                "description": "An optional request-local name for the new decision.",
+                "type": "string"
+              },
+              "decision": {
+                "$ref": "#/$defs/DecisionDraft",
+                "description": "The content. Required."
+              }
+            },
+            "required": [
+              "decision"
+            ],
+            "type": "object"
+          },
+          "remove_planning_placement": {
+            "additionalProperties": false,
+            "description": "Removes a placement.",
+            "properties": {
+              "expected_revision": {
+                "description": "The placement's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "placement_id": {
+                "description": "The placement to remove. Required.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "placement_id"
+            ],
+            "type": "object"
+          },
+          "remove_relation": {
+            "additionalProperties": false,
+            "description": "Retracts a relation.",
+            "properties": {
+              "expected_revision": {
+                "description": "The relation's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "reason": {
+                "description": "Optionally says why.",
+                "type": "string"
+              },
+              "relation_id": {
+                "description": "The relation to retract. Required.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "relation_id"
+            ],
+            "type": "object"
+          },
+          "reorder_area": {
+            "additionalProperties": false,
+            "description": "Reorders an area among its siblings.",
+            "properties": {
+              "area_id": {
+                "description": "The area to reorder. Required.",
+                "type": "string"
+              },
+              "expected_revision": {
+                "description": "The area's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "position": {
+                "$ref": "#/$defs/SiblingPosition",
+                "description": "Where the area goes. Required."
+              }
+            },
+            "required": [
+              "area_id",
+              "position"
+            ],
+            "type": "object"
+          },
+          "restore_area": {
+            "additionalProperties": false,
+            "description": "Restores an area.",
+            "properties": {
+              "area_id": {
+                "description": "The area to restore. Required.",
+                "type": "string"
+              },
+              "expected_revision": {
+                "description": "The area's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              }
+            },
+            "required": [
+              "area_id"
+            ],
+            "type": "object"
+          },
+          "restore_record": {
+            "additionalProperties": false,
+            "description": "Restores a record.",
+            "properties": {
+              "expected_revision": {
+                "description": "The record's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "record_id": {
+                "description": "The record to restore. Required.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "record_id"
+            ],
+            "type": "object"
+          },
+          "restore_reference": {
+            "additionalProperties": false,
+            "description": "Restores a source.",
+            "properties": {
+              "expected_revision": {
+                "description": "The reference's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "reference_id": {
+                "description": "The reference to restore. Required.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "reference_id"
+            ],
+            "type": "object"
+          },
+          "set_planning_placement": {
+            "additionalProperties": false,
+            "description": "Creates or edits a placement.",
+            "oneOf": [
+              {
+                "required": [
+                  "expected_revision"
+                ]
+              },
+              {
+                "required": [
+                  "create_if_absent"
+                ]
+              }
+            ],
+            "properties": {
+              "alias": {
+                "description": "An optional request-local name for a created placement.",
+                "type": "string"
+              },
+              "create_if_absent": {
+                "$ref": "#/$defs/Unit",
+                "description": "Creates the placement, and fails with duplicate_placement if a current one exists. A removed placement does not count: a new one has a new ID."
+              },
+              "expected_revision": {
+                "description": "The existing placement's revision as last read.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "external_keys": {
+                "description": "Namespaced keys for a created placement; setting an existing placement keeps its keys and ignores these.",
+                "items": {
+                  "$ref": "#/$defs/ExternalKey"
+                },
+                "type": "array"
+              },
+              "horizon": {
+                "description": "The label to show the subject under; absent means unscheduled. Setting an existing placement replaces its horizon with this one, so leaving it out unschedules the subject.",
+                "type": "string"
+              },
+              "pinned": {
+                "description": "Keeps the subject prominent. Setting an existing placement replaces its pin with this one, so leaving it out unpins the subject.",
+                "type": "boolean"
+              },
+              "position": {
+                "$ref": "#/$defs/SiblingPosition",
+                "description": "Where the subject goes among the scope's placements; its before_id or after_id is another current placement's ID in the same scope. Absent, a new placement goes at the end and an existing one keeps its place."
+              },
+              "scope": {
+                "additionalProperties": false,
+                "description": "The roadmap to place it on. Required.",
+                "maxProperties": 1,
+                "properties": {
+                  "area_id": {
+                    "description": "One area's roadmap.",
+                    "type": "string"
+                  },
+                  "global": {
+                    "$ref": "#/$defs/Unit",
+                    "description": "The global roadmap, which also supplies the fallback for areas with no override."
+                  }
+                },
+                "type": "object"
+              },
+              "subject_id": {
+                "description": "The outcome or strategy placed. Required.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "subject_id",
+              "scope"
+            ],
+            "type": "object"
+          },
+          "set_record_areas": {
+            "additionalProperties": false,
+            "description": "Replaces a record's areas.",
+            "properties": {
+              "area_ids": {
+                "description": "The record's new areas; empty leaves it unassigned.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "expected_revision": {
+                "description": "The record's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "record_id": {
+                "description": "The record to reorganize. Required.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "record_id"
+            ],
+            "type": "object"
+          },
+          "supersede_assessment": {
+            "additionalProperties": false,
+            "description": "Corrects an assessment.",
+            "properties": {
+              "alias": {
+                "description": "An optional request-local name for the replacement.",
+                "type": "string"
+              },
+              "assessment_id": {
+                "description": "The assessment replaced. It must not already have a replacement.",
+                "type": "string"
+              },
+              "reason": {
+                "description": "Optionally says why.",
+                "type": "string"
+              },
+              "replacement": {
+                "$ref": "#/$defs/AssessmentDraft",
+                "description": "The corrected content. Required."
+              }
+            },
+            "required": [
+              "replacement"
+            ],
+            "type": "object"
+          },
+          "supersede_contribution": {
+            "additionalProperties": false,
+            "description": "Corrects a contribution.",
+            "properties": {
+              "alias": {
+                "description": "An optional request-local name for the replacement.",
+                "type": "string"
+              },
+              "contribution_id": {
+                "description": "The contribution replaced. It must not already have a replacement.",
+                "type": "string"
+              },
+              "reason": {
+                "description": "Optionally says why.",
+                "type": "string"
+              },
+              "replacement": {
+                "$ref": "#/$defs/ContributionDraft",
+                "description": "The corrected content. Required."
+              }
+            },
+            "required": [
+              "replacement"
+            ],
+            "type": "object"
+          },
+          "supersede_decision": {
+            "additionalProperties": false,
+            "description": "Replaces a decision.",
+            "properties": {
+              "alias": {
+                "description": "An optional request-local name for the replacement.",
+                "type": "string"
+              },
+              "decision_id": {
+                "description": "The decision replaced. It must not already have a replacement.",
+                "type": "string"
+              },
+              "reason": {
+                "description": "Optionally says why.",
+                "type": "string"
+              },
+              "replacement": {
+                "$ref": "#/$defs/DecisionDraft",
+                "description": "The new decision. Required."
+              }
+            },
+            "required": [
+              "replacement"
+            ],
+            "type": "object"
+          },
+          "transition_record": {
+            "additionalProperties": false,
+            "description": "Changes a record's state.",
+            "properties": {
+              "authority_basis": {
+                "$ref": "#/$defs/AuthorityBasis",
+                "description": "The basis for activating or resuming a commitment. Given, it replaces the record's basis, whose earlier value stays in history; absent, the record's own basis must satisfy the guard."
+              },
+              "decision_maker": {
+                "$ref": "#/$defs/Actor",
+                "description": "Who decided the transition of a commitment. Given, it replaces the record's decision-maker; absent, the record's own must satisfy the guard."
+              },
+              "expected_revision": {
+                "description": "The record's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "reason": {
+                "description": "Optionally says why.",
+                "type": "string"
+              },
+              "record_id": {
+                "description": "The record to transition. Required.",
+                "type": "string"
+              },
+              "to": {
+                "additionalProperties": false,
+                "description": "The new state, in the enum of the record's kind. Required.",
+                "maxProperties": 1,
+                "minProperties": 1,
+                "properties": {
+                  "commitment": {
+                    "description": "A commitment state.",
+                    "enum": [
+                      "active",
+                      "fulfilled",
+                      "paused",
+                      "proposed",
+                      "withdrawn"
+                    ],
+                    "type": "string"
+                  },
+                  "inquiry": {
+                    "description": "An inquiry state.",
+                    "enum": [
+                      "answered",
+                      "closed",
+                      "open",
+                      "paused"
+                    ],
+                    "type": "string"
+                  },
+                  "interest": {
+                    "description": "An interest state.",
+                    "enum": [
+                      "active",
+                      "dormant",
+                      "retired"
+                    ],
+                    "type": "string"
+                  },
+                  "outcome": {
+                    "description": "An outcome state.",
+                    "enum": [
+                      "achieved",
+                      "paused",
+                      "proposed",
+                      "pursuing",
+                      "retired"
+                    ],
+                    "type": "string"
+                  },
+                  "possibility": {
+                    "description": "A possibility state.",
+                    "enum": [
+                      "adopted",
+                      "open",
+                      "rejected",
+                      "set_aside"
+                    ],
+                    "type": "string"
+                  },
+                  "strategy": {
+                    "description": "A strategy state.",
+                    "enum": [
+                      "proposed",
+                      "retired",
+                      "selected",
+                      "superseded"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "record_id",
+              "to"
+            ],
+            "type": "object"
+          },
+          "update_area": {
+            "additionalProperties": false,
+            "description": "Edits an area.",
+            "properties": {
+              "area_id": {
+                "description": "The area to edit. Required.",
+                "type": "string"
+              },
+              "clear_mask": {
+                "description": "Names the patch's optional fields to clear, as paths like update_mask's, which it may not overlap.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "expected_revision": {
+                "description": "The area's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "patch": {
+                "additionalProperties": false,
+                "description": "Holds the new values. Required.",
+                "properties": {
+                  "description": {
+                    "description": "Explains the area.",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "The area's name; it cannot be cleared.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "update_mask": {
+                "description": "Names the patch fields to assign, as paths relative to the patch, such as \"name\" or \"description\"; each takes the patch's value, even an empty one, and a repeated field is replaced whole.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "area_id",
+              "patch"
+            ],
+            "type": "object"
+          },
+          "update_record": {
+            "additionalProperties": false,
+            "description": "Edits a record.",
+            "properties": {
+              "clear_mask": {
+                "description": "Names the patch's optional fields to clear, as paths like update_mask's, which it may not overlap.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "expected_revision": {
+                "description": "The record's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "patch": {
+                "additionalProperties": false,
+                "description": "Holds the new values. Required.",
+                "properties": {
+                  "body": {
+                    "description": "The record's body.",
+                    "type": "string"
+                  },
+                  "commitment": {
+                    "additionalProperties": false,
+                    "description": "Holds commitment fields.",
+                    "properties": {
+                      "allocations": {
+                        "description": "Replaces the allocations. An allocation given with its existing ID is revised in place and keeps its external keys; one without an ID is new; one left out is removed.",
+                        "items": {
+                          "$ref": "#/$defs/Allocation"
+                        },
+                        "type": "array"
+                      },
+                      "authority_basis": {
+                        "$ref": "#/$defs/AuthorityBasis",
+                        "description": "The basis for the revised investment."
+                      },
+                      "decision_maker": {
+                        "$ref": "#/$defs/Actor",
+                        "description": "The deciding actor."
+                      },
+                      "owner": {
+                        "$ref": "#/$defs/Actor",
+                        "description": "The responsible actor."
+                      },
+                      "period": {
+                        "$ref": "#/$defs/Period",
+                        "description": "The period the investment applies to."
+                      },
+                      "review_condition": {
+                        "description": "Says when to reconsider.",
+                        "type": "string"
+                      },
+                      "scope": {
+                        "description": "Says what the investment covers; it cannot be cleared.",
+                        "type": "string"
+                      },
+                      "target_id": {
+                        "description": "Retargets the commitment; it cannot be cleared.",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "inquiry": {
+                    "additionalProperties": false,
+                    "description": "Holds inquiry fields.",
+                    "properties": {
+                      "open_questions": {
+                        "description": "Replaces the subsidiary questions. An ID that appeared in an earlier revision keeps its meaning.",
+                        "items": {
+                          "$ref": "#/$defs/OpenQuestion"
+                        },
+                        "type": "array"
+                      },
+                      "question": {
+                        "description": "The main question; it cannot be cleared.",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "interest": {
+                    "additionalProperties": false,
+                    "description": "Holds interest fields.",
+                    "properties": {
+                      "focus": {
+                        "description": "Adds detail to the title and body.",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "outcome": {
+                    "additionalProperties": false,
+                    "description": "Holds outcome fields.",
+                    "properties": {
+                      "criteria": {
+                        "description": "Replaces the success criteria. A criterion that changes what it measures takes a new ID; earlier revisions keep the old one.",
+                        "items": {
+                          "$ref": "#/$defs/Criterion"
+                        },
+                        "type": "array"
+                      },
+                      "desired_condition": {
+                        "description": "The desired condition; it cannot be cleared.",
+                        "type": "string"
+                      },
+                      "mode": {
+                        "description": "Achieve or maintain.",
+                        "enum": [
+                          "achieve",
+                          "maintain"
+                        ],
+                        "type": "string"
+                      },
+                      "review_condition": {
+                        "description": "Says when to reconsider.",
+                        "type": "string"
+                      },
+                      "scale": {
+                        "description": "The presentation label.",
+                        "enum": [
+                          "ambition",
+                          "goal",
+                          "objective"
+                        ],
+                        "type": "string"
+                      },
+                      "target_date": {
+                        "description": "A calendar date, YYYY-MM-DD.",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "provenance": {
+                    "$ref": "#/$defs/Provenance",
+                    "description": "Replaces the record's provenance."
+                  },
+                  "strategy": {
+                    "additionalProperties": false,
+                    "description": "Holds strategy fields.",
+                    "properties": {
+                      "approach": {
+                        "description": "The approach; it cannot be cleared.",
+                        "type": "string"
+                      },
+                      "assumptions": {
+                        "description": "Replaces the assumptions.",
+                        "items": {
+                          "$ref": "#/$defs/Assumption"
+                        },
+                        "type": "array"
+                      },
+                      "review_conditions": {
+                        "description": "Replaces the review conditions.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "tags": {
+                    "description": "Replaces the record's tags.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "title": {
+                    "description": "The record's title; it cannot be cleared.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "record_id": {
+                "description": "The record to edit. Required.",
+                "type": "string"
+              },
+              "update_mask": {
+                "description": "Names the patch fields to assign, as paths relative to the patch, such as \"title\" or \"outcome.criteria\"; each takes the patch's value, even an empty one, and a repeated field is replaced whole.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "record_id",
+              "patch"
+            ],
+            "type": "object"
+          },
+          "update_reference": {
+            "additionalProperties": false,
+            "description": "Edits a source.",
+            "properties": {
+              "clear_mask": {
+                "description": "Names the patch's optional fields to clear, as paths like update_mask's, which it may not overlap.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "expected_revision": {
+                "description": "The reference's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "patch": {
+                "additionalProperties": false,
+                "description": "Holds the new values. Required.",
+                "properties": {
+                  "excerpt": {
+                    "description": "A bounded quotation.",
+                    "type": "string"
+                  },
+                  "label": {
+                    "description": "The human-readable name.",
+                    "type": "string"
+                  },
+                  "pinned_version": {
+                    "description": "Pins the source.",
+                    "type": "string"
+                  },
+                  "provenance": {
+                    "$ref": "#/$defs/Provenance",
+                    "description": "Replaces the reference's provenance."
+                  },
+                  "source_time": {
+                    "description": "When the source was produced.",
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "type_hint": {
+                    "description": "Suggests what the source is.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "reference_id": {
+                "description": "The reference to edit. Required.",
+                "type": "string"
+              },
+              "update_mask": {
+                "description": "Names the patch fields to assign, as paths relative to the patch, such as \"label\" or \"excerpt\"; each takes the patch's value, even an empty one, and a repeated field is replaced whole.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "reference_id",
+              "patch"
+            ],
+            "type": "object"
+          },
+          "update_relation": {
+            "additionalProperties": false,
+            "description": "Edits a relation.",
+            "properties": {
+              "clear_mask": {
+                "description": "Names the patch's optional fields to clear, as paths like update_mask's, which it may not overlap.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "expected_revision": {
+                "description": "The relation's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "patch": {
+                "additionalProperties": false,
+                "description": "Holds the new values. Required.",
+                "properties": {
+                  "provenance": {
+                    "$ref": "#/$defs/Provenance",
+                    "description": "Replaces the relation's provenance."
+                  },
+                  "rationale": {
+                    "description": "Says why the relation holds.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "relation_id": {
+                "description": "The relation to edit. Required.",
+                "type": "string"
+              },
+              "update_mask": {
+                "description": "Names the patch fields to assign, as paths relative to the patch, such as \"rationale\" or \"provenance\"; each takes the patch's value, even an empty one, and a repeated field is replaced whole.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "relation_id",
+              "patch"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "preconditions": {
+      "description": "Facts that must hold, as for ApplyChangeSet.",
+      "items": {
+        "additionalProperties": false,
+        "description": "A fact that must hold for a ChangeSet to apply. Give exactly one of its fields.",
+        "maxProperties": 1,
+        "minProperties": 1,
+        "properties": {
+          "external_key_absent": {
+            "additionalProperties": false,
+            "description": "Requires an external key to be unused.",
+            "properties": {
+              "key": {
+                "$ref": "#/$defs/ExternalKey",
+                "description": "The key that must be unused."
+              },
+              "type": {
+                "description": "The resource type.",
+                "enum": [
+                  "allocation",
+                  "area",
+                  "assessment",
+                  "changeset",
+                  "contribution",
+                  "decision",
+                  "placement",
+                  "record",
+                  "reference",
+                  "relation"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "revision": {
+            "additionalProperties": false,
+            "description": "Requires a resource to be at a revision.",
+            "properties": {
+              "resource": {
+                "$ref": "#/$defs/ResourceRef",
+                "description": "The resource."
+              },
+              "revision": {
+                "description": "The revision it must be at.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "rationale": {
+      "description": "Optionally says why the change would be made.",
+      "type": "string"
+    },
+    "sources": {
+      "description": "Optionally cite the change's basis.",
+      "items": {
+        "$ref": "#/$defs/SourceAssociation"
+      },
+      "type": "array"
+    }
+  },
+  "type": "object"
+}

@@ -14,8 +14,11 @@ import (
 // config is the plugin's parameters.
 type config struct {
 	surface, serviceSurface, fieldBehavior string
-	runtime                                string
-	reserved                               map[string]bool
+	// maskOf and oneofRequired are optional: a contract that names no mask
+	// or required oneof leaves them out.
+	maskOf, oneofRequired string
+	runtime               string
+	reserved              map[string]bool
 }
 
 // options reads custom options the plugin was not compiled against: each
@@ -24,6 +27,8 @@ type config struct {
 type options struct {
 	types                           *protoregistry.Types
 	surface, service, fieldBehavior protoreflect.ExtensionType
+	// maskOfExt and oneofRequiredExt are nil when the contract has none.
+	maskOfExt, oneofRequiredExt protoreflect.ExtensionType
 }
 
 func loadOptions(gen *protogen.Plugin, cfg config) (*options, error) {
@@ -34,7 +39,10 @@ func loadOptions(gen *protogen.Plugin, cfg config) (*options, error) {
 	for _, want := range []struct {
 		name string
 		into *protoreflect.ExtensionType
-	}{{cfg.surface, &o.surface}, {cfg.serviceSurface, &o.service}, {cfg.fieldBehavior, &o.fieldBehavior}} {
+	}{{cfg.surface, &o.surface}, {cfg.serviceSurface, &o.service}, {cfg.fieldBehavior, &o.fieldBehavior}, {cfg.maskOf, &o.maskOfExt}, {cfg.oneofRequired, &o.oneofRequiredExt}} {
+		if want.name == "" {
+			continue
+		}
 		xd := findExtension(gen, protoreflect.FullName(want.name))
 		if xd == nil {
 			return nil, fmt.Errorf("no extension named %s among the files given", want.name)
@@ -102,6 +110,32 @@ func (o *options) behavior(fd protoreflect.FieldDescriptor) (string, error) {
 		return "", nil
 	}
 	return short(ed, string(value.Name())), nil
+}
+
+// maskOf is the sibling field a field mask's paths address, or empty when
+// the mask names none.
+func (o *options) maskOf(fd protoreflect.FieldDescriptor) (string, error) {
+	if o.maskOfExt == nil {
+		return "", nil
+	}
+	v, ok, err := o.get(fd.Options(), o.maskOfExt)
+	if err != nil || !ok {
+		return "", err
+	}
+	return v.String(), nil
+}
+
+// oneofRequired reports whether a request must choose one of a oneof's
+// members.
+func (o *options) oneofRequired(od protoreflect.OneofDescriptor) (bool, error) {
+	if o.oneofRequiredExt == nil {
+		return false, nil
+	}
+	v, ok, err := o.get(od.Options(), o.oneofRequiredExt)
+	if err != nil || !ok {
+		return false, err
+	}
+	return v.Bool(), nil
 }
 
 // The accessors below read a dynamic option message by field name, so the

@@ -71,6 +71,9 @@ var _ = Describe("The tool list", Label(testsupport.DBLabel), func() {
 			Expect(json.Unmarshal(raw, &schema)).To(Succeed(), t.Name)
 			_, err = schema.Resolve(nil)
 			Expect(err).NotTo(HaveOccurred(), t.Name)
+			Expect(t.OutputSchema).NotTo(BeNil(), t.Name)
+			resolve(t.OutputSchema)
+			Expect(t.Title).NotTo(BeEmpty(), t.Name)
 			for _, e := range enums(t.InputSchema) {
 				Expect(e).To(MatchRegexp(short.String()), t.Name)
 			}
@@ -97,27 +100,27 @@ var _ = Describe("A mutation through MCP", Label(testsupport.DBLabel), func() {
 		h := startHorizon(ctx)
 		session := connectSession(ctx, h.socketCaller())
 
-		created := call(ctx, session, "create_area", map[string]any{"idempotency_key": "make-home", "mutation": map[string]any{"name": "Home"}})
+		created := call(ctx, session, "create_area", map[string]any{"idempotency_key": "make-home", "name": "Home"})
 		Expect(created.IsError).To(BeFalse(), text(created))
 		id := dig(created.StructuredContent, "result", "resources", 0, "resource", "area", "id").(string)
 
 		By("a response lost, the same key retried, gives the original result and writes nothing more")
-		again := call(ctx, session, "create_area", map[string]any{"idempotency_key": "make-home", "mutation": map[string]any{"name": "Home"}})
+		again := call(ctx, session, "create_area", map[string]any{"idempotency_key": "make-home", "name": "Home"})
 		Expect(again.StructuredContent).To(Equal(created.StructuredContent))
 		listed := call(ctx, session, "list_areas", map[string]any{})
 		Expect(dig(listed.StructuredContent, "areas")).To(HaveLen(1))
 
 		By("a minted key comes back for reuse")
-		renamed := call(ctx, session, "update_area", map[string]any{"mutation": map[string]any{"area_id": id, "expected_revision": 1, "patch": map[string]any{"name": "House"}, "update_mask": []string{"name"}}})
+		renamed := call(ctx, session, "update_area", map[string]any{"area_id": id, "expected_revision": 1, "patch": map[string]any{"name": "House"}})
 		Expect(renamed.IsError).To(BeFalse(), text(renamed))
 		Expect(sc(renamed)["idempotency_key"]).To(MatchRegexp(`^[0-9A-Z]{26}$`))
 
 		By("a stale update reports the current revision")
-		stale := call(ctx, session, "update_area", map[string]any{"mutation": map[string]any{"area_id": id, "expected_revision": 1, "patch": map[string]any{"name": "Cottage"}, "update_mask": []string{"name"}}})
+		stale := call(ctx, session, "update_area", map[string]any{"area_id": id, "expected_revision": 1, "patch": map[string]any{"name": "Cottage"}})
 		Expect(stale.IsError).To(BeTrue())
 		Expect(sc(stale)["code"]).To(Equal("aborted"))
 		Expect(dig(stale.StructuredContent, "details", 0, "reason")).To(Equal("revision_conflict"))
-		Expect(dig(stale.StructuredContent, "details", 0, "current_revision")).To(Equal("2"))
+		Expect(dig(stale.StructuredContent, "details", 0, "current_revision")).To(BeNumerically("==", 2), "a revision is a number")
 		Expect(sc(stale)["next_step"]).To(ContainSubstring("Reread"))
 		Expect(sc(stale)["idempotency_key"]).NotTo(BeEmpty())
 
@@ -130,13 +133,13 @@ var _ = Describe("A mutation through MCP", Label(testsupport.DBLabel), func() {
 	It("never activates a commitment the request does not ask to activate", func(ctx SpecContext) {
 		h := startHorizon(ctx)
 		session := connectSession(ctx, h.socketCaller())
-		goal := call(ctx, session, "create_record", map[string]any{"mutation": map[string]any{"record": map[string]any{"title": "Goal", "outcome": map[string]any{"desired_condition": "x"}}}})
+		goal := call(ctx, session, "create_record", map[string]any{"record": map[string]any{"title": "Goal", "outcome": map[string]any{"desired_condition": "x"}}})
 		goalID := dig(goal.StructuredContent, "result", "resources", 0, "resource", "record", "id").(string)
-		c := call(ctx, session, "create_record", map[string]any{"mutation": map[string]any{"record": map[string]any{"title": "Invest", "commitment": map[string]any{"target_id": goalID, "scope": "A week"}}}})
+		c := call(ctx, session, "create_record", map[string]any{"record": map[string]any{"title": "Invest", "commitment": map[string]any{"target_id": goalID, "scope": "A week"}}})
 		Expect(c.IsError).To(BeFalse(), text(c))
 		Expect(dig(c.StructuredContent, "result", "resources", 0, "resource", "record", "commitment", "state")).To(Equal("proposed"))
-		activate := call(ctx, session, "transition_record", map[string]any{"mutation": map[string]any{
-			"record_id": dig(c.StructuredContent, "result", "resources", 0, "resource", "record", "id"), "expected_revision": 1, "to": map[string]any{"commitment": "active"}}})
+		activate := call(ctx, session, "transition_record", map[string]any{
+			"record_id": dig(c.StructuredContent, "result", "resources", 0, "resource", "record", "id"), "expected_revision": 1, "to": map[string]any{"commitment": "active"}})
 		Expect(activate.IsError).To(BeTrue())
 		Expect(dig(activate.StructuredContent, "details", 0, "reason")).To(Equal("missing_authority_basis"))
 		Expect(sc(activate)["next_step"]).To(ContainSubstring("authority basis"))
@@ -145,10 +148,79 @@ var _ = Describe("A mutation through MCP", Label(testsupport.DBLabel), func() {
 	It("refuses arguments that are not the request, saying how", func(ctx SpecContext) {
 		h := startHorizon(ctx)
 		session := connectSession(ctx, h.socketCaller())
-		bad := call(ctx, session, "create_area", map[string]any{"mutation": map[string]any{"colour": "Typo"}})
+		bad := callUnchecked(ctx, session, "create_area", map[string]any{"name": "Home", "colour": "Typo"})
 		Expect(bad.IsError).To(BeTrue())
 		Expect(sc(bad)["code"]).To(Equal("invalid_argument"))
 		Expect(sc(bad)["message"]).To(ContainSubstring("colour"))
+		Expect(sc(bad)["message"]).To(ContainSubstring("idempotency_key, name, parent_id"), "naming the tool's arguments, not the request's fields")
+
+		By("a refusal from decoding names the path in the tool's arguments")
+		misspelt := callUnchecked(ctx, session, "update_area", map[string]any{"area_id": "a", "patch": map[string]any{"colour": "red"}})
+		Expect(misspelt.IsError).To(BeTrue())
+		Expect(sc(misspelt)["message"]).To(ContainSubstring("patch"))
+		Expect(sc(misspelt)["message"]).NotTo(ContainSubstring("mutation."))
+
+		By("the mutation's fields sit beside the request's, never under it")
+		nested := callUnchecked(ctx, session, "create_area", map[string]any{"mutation": map[string]any{"name": "Home"}})
+		Expect(nested.IsError).To(BeTrue())
+		Expect(sc(nested)["message"]).To(ContainSubstring("beside"))
+	})
+})
+
+var _ = Describe("Tool arguments", Label(testsupport.DBLabel), func() {
+	It("say a mutation's request in fewer words: its fields beside the request's, and the mask the patch implies", func(ctx SpecContext) {
+		h := startHorizon(ctx)
+		session := connectSession(ctx, h.socketCaller())
+		created := call(ctx, session, "create_record", map[string]any{"rationale": "A spec", "record": map[string]any{
+			"title": "Ship", "body": "Draft.", "tags": []any{"a"}, "outcome": map[string]any{"desired_condition": "Shipped", "mode": "achieve"}}})
+		record := dig(created.StructuredContent, "result", "resources", 0, "resource", "record").(map[string]any)
+		id := record["id"]
+		Expect(dig(record, "meta", "revision")).To(BeNumerically("==", 1))
+
+		By("a patch without a mask assigns exactly what it gives, a section's fields beneath it")
+		updated := call(ctx, session, "update_record", map[string]any{"record_id": id, "expected_revision": 1,
+			"patch": map[string]any{"title": "Ship it", "outcome": map[string]any{"desired_condition": "Shipped twice"}}})
+		after := dig(updated.StructuredContent, "result", "resources", 0, "resource", "record")
+		Expect(dig(after, "title")).To(Equal("Ship it"))
+		Expect(dig(after, "outcome", "desired_condition")).To(Equal("Shipped twice"))
+		Expect(dig(after, "body")).To(Equal("Draft."), "a field the patch leaves out is unchanged")
+		Expect(dig(after, "tags")).To(ConsistOf("a"))
+		Expect(dig(after, "outcome", "mode")).To(Equal("achieve"))
+
+		By("an empty value the patch gives is assigned, as a masked one is")
+		emptied := call(ctx, session, "update_record", map[string]any{"record_id": id, "expected_revision": 2, "patch": map[string]any{"tags": []any{}}})
+		Expect(dig(emptied.StructuredContent, "result", "resources", 0, "resource", "record", "tags")).To(BeNil())
+
+		By("a mask the call gives is kept exactly, so a patch may carry more than it assigns")
+		masked := call(ctx, session, "update_record", map[string]any{"record_id": id, "expected_revision": 3,
+			"patch": map[string]any{"title": "Ignored", "body": "Second draft."}, "update_mask": []any{"body"}})
+		kept := dig(masked.StructuredContent, "result", "resources", 0, "resource", "record")
+		Expect(dig(kept, "title")).To(Equal("Ship it"))
+		Expect(dig(kept, "body")).To(Equal("Second draft."))
+
+		By("clearing stays explicit")
+		cleared := call(ctx, session, "update_record", map[string]any{"record_id": id, "expected_revision": 4, "patch": map[string]any{}, "clear_mask": []any{"body"}})
+		Expect(dig(cleared.StructuredContent, "result", "resources", 0, "resource", "record", "body")).To(BeNil())
+
+		By("inside a ChangeSet, each update derives its own mask")
+		applied := call(ctx, session, "apply_change_set", map[string]any{"mutations": []any{
+			map[string]any{"update_record": map[string]any{"record_id": id, "expected_revision": 5, "patch": map[string]any{"title": "Shipped"}}},
+		}})
+		Expect(dig(applied.StructuredContent, "result", "resources", 0, "resource", "record", "title")).To(Equal("Shipped"))
+	})
+})
+
+var _ = Describe("Tool results", Label(testsupport.DBLabel), func() {
+	It("are one line of JSON, the structured content as text, with integers as numbers", func(ctx SpecContext) {
+		h := startHorizon(ctx)
+		session := connectSession(ctx, h.socketCaller())
+		created := call(ctx, session, "create_area", map[string]any{"name": "Home"})
+		Expect(text(created)).NotTo(ContainSubstring("\n"))
+		var fromText map[string]any
+		Expect(json.Unmarshal([]byte(text(created)), &fromText)).To(Succeed())
+		Expect(fromText).To(Equal(created.StructuredContent))
+		Expect(dig(fromText, "result", "cursor")).To(BeNumerically(">", 0))
+		Expect(dig(fromText, "result", "resources", 0, "resource", "area", "meta", "revision")).To(BeNumerically("==", 1))
 	})
 })
 
@@ -156,10 +228,10 @@ var _ = Describe("Retrying under a minted key", Label(testsupport.DBLabel), func
 	It("returns exactly the original result, key and all", func(ctx SpecContext) {
 		h := startHorizon(ctx)
 		session := connectSession(ctx, h.socketCaller())
-		first := call(ctx, session, "create_area", map[string]any{"mutation": map[string]any{"name": "Home"}})
+		first := call(ctx, session, "create_area", map[string]any{"name": "Home"})
 		Expect(first.IsError).To(BeFalse(), text(first))
 		key := sc(first)["idempotency_key"].(string)
-		retry := call(ctx, session, "create_area", map[string]any{"idempotency_key": key, "mutation": map[string]any{"name": "Home"}})
+		retry := call(ctx, session, "create_area", map[string]any{"idempotency_key": key, "name": "Home"})
 		Expect(retry.StructuredContent).To(Equal(first.StructuredContent))
 		Expect(text(retry)).To(Equal(text(first)))
 	})
@@ -227,7 +299,7 @@ var _ = Describe("MCP over an address", Label(testsupport.DBLabel), func() {
 // times that differ between instances.
 type outcome struct {
 	names       []string
-	revision    string
+	revision    any
 	errorReason string
 	errorCode   string
 	clientKind  string
@@ -235,12 +307,12 @@ type outcome struct {
 
 func scenario(ctx context.Context, session *mcp.ClientSession) outcome {
 	GinkgoHelper()
-	created := call(ctx, session, "create_area", map[string]any{"mutation": map[string]any{"name": "Home"}})
+	created := call(ctx, session, "create_area", map[string]any{"name": "Home"})
 	Expect(created.IsError).To(BeFalse(), text(created))
 	id := dig(created.StructuredContent, "result", "resources", 0, "resource", "area", "id").(string)
-	call(ctx, session, "create_area", map[string]any{"mutation": map[string]any{"name": "Garden", "parent_id": id}})
-	call(ctx, session, "update_area", map[string]any{"mutation": map[string]any{"area_id": id, "expected_revision": 1, "patch": map[string]any{"name": "House"}, "update_mask": []string{"name"}}})
-	stale := call(ctx, session, "update_area", map[string]any{"mutation": map[string]any{"area_id": id, "expected_revision": 1, "patch": map[string]any{"name": "Shed"}, "update_mask": []string{"name"}}})
+	call(ctx, session, "create_area", map[string]any{"name": "Garden", "parent_id": id})
+	call(ctx, session, "update_area", map[string]any{"area_id": id, "expected_revision": 1, "patch": map[string]any{"name": "House"}})
+	stale := call(ctx, session, "update_area", map[string]any{"area_id": id, "expected_revision": 1, "patch": map[string]any{"name": "Shed"}})
 	var o outcome
 	o.errorCode, _ = sc(stale)["code"].(string)
 	o.errorReason, _ = dig(stale.StructuredContent, "details", 0, "reason").(string)
@@ -249,7 +321,7 @@ func scenario(ctx context.Context, session *mcp.ClientSession) outcome {
 		o.names = append(o.names, dig(e, "area", "name").(string))
 	}
 	got := call(ctx, session, "get_resource", map[string]any{"ref": map[string]any{"type": "area", "id": id}})
-	o.revision, _ = dig(got.StructuredContent, "resource", "area", "meta", "revision").(string)
+	o.revision = dig(got.StructuredContent, "resource", "area", "meta", "revision")
 	changes := call(ctx, session, "list_changes", map[string]any{})
 	o.clientKind, _ = dig(changes.StructuredContent, "changesets", 0, "client", "kind").(string)
 	return o
@@ -364,19 +436,71 @@ func connectSession(ctx context.Context, connect any) *mcp.ClientSession {
 	return cs
 }
 
+// call calls a tool with arguments its input schema admits, and checks
+// that a result its output schema describes comes back. An error's JSON,
+// which travels as text, is read into the structured content for the
+// spec to inspect.
 func call(ctx context.Context, s *mcp.ClientSession, tool string, args map[string]any) *mcp.CallToolResult {
+	GinkgoHelper()
+	in, out := schemas(ctx, s, tool)
+	Expect(in.Validate(roundTrip(args))).To(Succeed(), "%s's arguments against its input schema", tool)
+	res := callUnchecked(ctx, s, tool, args)
+	if !res.IsError {
+		Expect(out.Validate(res.StructuredContent)).To(Succeed(), "%s's result against its output schema", tool)
+	}
+	return res
+}
+
+// callUnchecked calls a tool with any arguments at all.
+func callUnchecked(ctx context.Context, s *mcp.ClientSession, tool string, args map[string]any) *mcp.CallToolResult {
 	GinkgoHelper()
 	res, err := s.CallTool(ctx, &mcp.CallToolParams{Name: tool, Arguments: args})
 	Expect(err).NotTo(HaveOccurred())
-	if m, ok := res.StructuredContent.(map[string]any); ok {
-		res.StructuredContent = m
-	} else {
-		raw, _ := json.Marshal(res.StructuredContent)
+	if res.IsError {
+		Expect(res.StructuredContent).To(BeNil(), "an error carries its JSON as text alone")
 		var m map[string]any
-		_ = json.Unmarshal(raw, &m)
+		Expect(json.Unmarshal([]byte(text(res)), &m)).To(Succeed())
 		res.StructuredContent = m
+		return res
 	}
+	res.StructuredContent = roundTrip(res.StructuredContent)
 	return res
+}
+
+// schemas are a tool's input and output schemas as the session lists them.
+func schemas(ctx context.Context, s *mcp.ClientSession, tool string) (in, out *jsonschema.Resolved) {
+	GinkgoHelper()
+	list, err := s.ListTools(ctx, &mcp.ListToolsParams{})
+	Expect(err).NotTo(HaveOccurred())
+	for _, t := range list.Tools {
+		if t.Name == tool {
+			return resolve(t.InputSchema), resolve(t.OutputSchema)
+		}
+	}
+	Fail("no tool " + tool)
+	return nil, nil
+}
+
+func resolve(schema any) *jsonschema.Resolved {
+	GinkgoHelper()
+	raw, err := json.Marshal(schema)
+	Expect(err).NotTo(HaveOccurred())
+	var s jsonschema.Schema
+	Expect(json.Unmarshal(raw, &s)).To(Succeed())
+	r, err := s.Resolve(nil)
+	Expect(err).NotTo(HaveOccurred())
+	return r
+}
+
+// roundTrip is a value as JSON decodes it: objects as maps, numbers as
+// float64, which is what a schema validates.
+func roundTrip(v any) map[string]any {
+	GinkgoHelper()
+	raw, err := json.Marshal(v)
+	Expect(err).NotTo(HaveOccurred())
+	var m map[string]any
+	Expect(json.Unmarshal(raw, &m)).To(Succeed())
+	return m
 }
 
 func text(r *mcp.CallToolResult) string {

@@ -1,0 +1,463 @@
+{
+  "$defs": {
+    "Actor": {
+      "additionalProperties": false,
+      "description": "An asserted actor: whom a statement, decision, or ownership is attributed to.",
+      "properties": {
+        "kind": {
+          "description": "A person, an agent, or unknown.",
+          "enum": [
+            "agent",
+            "person",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "description": "How the actor is named, such as a person's name or an agent's label.",
+          "type": "string"
+        },
+        "uri": {
+          "description": "Optionally identifies the actor elsewhere.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Period": {
+      "additionalProperties": false,
+      "description": "An interval of instants: start inclusive, end exclusive.",
+      "properties": {
+        "end": {
+          "description": "The first instant after the period, if bounded; later than start.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "start": {
+          "description": "The first instant of the period, if bounded.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SourceAssociation": {
+      "additionalProperties": false,
+      "description": "Cites a Reference as the basis for some content, with the part of it that was used.",
+      "properties": {
+        "locator": {
+          "description": "Identifies the relevant part of the source, such as a line range or a timestamp within a conversation.",
+          "type": "string"
+        },
+        "reference_id": {
+          "description": "The cited Reference's ID, or an alias inside a ChangeSet.",
+          "type": "string"
+        },
+        "source_time": {
+          "description": "When the cited material was said, written, or observed, as distinct from when it was recorded here.",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The request of UpdateRecord.",
+  "properties": {
+    "idempotency_key": {
+      "description": "Identifies this intended action. Required; reuse it to retry.",
+      "type": "string"
+    },
+    "mutation": {
+      "additionalProperties": false,
+      "description": "The operation. Required.",
+      "properties": {
+        "clear_mask": {
+          "description": "Names the patch's optional fields to clear, as paths like update_mask's, which it may not overlap.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "expected_revision": {
+          "description": "The record's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "patch": {
+          "additionalProperties": false,
+          "description": "Holds the new values. Required.",
+          "properties": {
+            "body": {
+              "description": "The record's body.",
+              "type": "string"
+            },
+            "commitment": {
+              "additionalProperties": false,
+              "description": "Holds commitment fields.",
+              "properties": {
+                "allocations": {
+                  "description": "Replaces the allocations. An allocation given with its existing ID is revised in place and keeps its external keys; one without an ID is new; one left out is removed.",
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "A declared investment amount or limit, a child of exactly one commitment.",
+                    "properties": {
+                      "amount": {
+                        "description": "A finite, nonnegative decimal string. Absent means unspecified, which is different from \"0\" and never means unlimited.",
+                        "type": "string"
+                      },
+                      "external_keys": {
+                        "description": "The allocation's namespaced keys. Like every external key, they stay attached once given: an update that omits them keeps them.",
+                        "items": {
+                          "additionalProperties": false,
+                          "description": "A namespaced key an importer or agent attaches to find a resource it created before.",
+                          "properties": {
+                            "key": {
+                              "description": "Unique within the namespace and resource type.",
+                              "type": "string"
+                            },
+                            "namespace": {
+                              "description": "Groups keys from one source, such as horizon.demo.v1.",
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "id": {
+                        "description": "The allocation's ULID, assigned when it is created and stable when its amount is revised. Give it in a commitment update to revise the allocation in place; omit it to add a new one.",
+                        "type": "string"
+                      },
+                      "intent": {
+                        "description": "Says whether the amount is a target or a limit.",
+                        "enum": [
+                          "limit",
+                          "target"
+                        ],
+                        "type": "string"
+                      },
+                      "period": {
+                        "$ref": "#/$defs/Period",
+                        "description": "Overrides the commitment's period for this allocation."
+                      },
+                      "resource": {
+                        "description": "Names what is invested, such as agent-compute.",
+                        "type": "string"
+                      },
+                      "unit": {
+                        "description": "The unit of amount, such as tokens, USD, or hours. Unlike units are never added together.",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "authority_basis": {
+                  "additionalProperties": false,
+                  "description": "The basis for the revised investment.",
+                  "properties": {
+                    "decision_ids": {
+                      "description": "Recorded Decisions the authority rests on. At least one reference or decision is required.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "explanation": {
+                      "description": "Says what the authority is.",
+                      "type": "string"
+                    },
+                    "kind": {
+                      "description": "A direct decision or an existing delegation.",
+                      "enum": [
+                        "direct_decision",
+                        "existing_delegation"
+                      ],
+                      "type": "string"
+                    },
+                    "reference_ids": {
+                      "description": "Source References for the authority.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                },
+                "decision_maker": {
+                  "$ref": "#/$defs/Actor",
+                  "description": "The deciding actor."
+                },
+                "owner": {
+                  "$ref": "#/$defs/Actor",
+                  "description": "The responsible actor."
+                },
+                "period": {
+                  "$ref": "#/$defs/Period",
+                  "description": "The period the investment applies to."
+                },
+                "review_condition": {
+                  "description": "Says when to reconsider.",
+                  "type": "string"
+                },
+                "scope": {
+                  "description": "Says what the investment covers; it cannot be cleared.",
+                  "type": "string"
+                },
+                "target_id": {
+                  "description": "Retargets the commitment; it cannot be cleared.",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "inquiry": {
+              "additionalProperties": false,
+              "description": "Holds inquiry fields.",
+              "properties": {
+                "open_questions": {
+                  "description": "Replaces the subsidiary questions. An ID that appeared in an earlier revision keeps its meaning.",
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "A subsidiary question within an inquiry.",
+                    "properties": {
+                      "id": {
+                        "description": "Unique within the inquiry's revision: a slug of lowercase letters, digits, dots, hyphens, and underscores, or a server-assigned ID when omitted.",
+                        "type": "string"
+                      },
+                      "question": {
+                        "description": "The question's text.",
+                        "type": "string"
+                      },
+                      "resolved": {
+                        "description": "Records a judgment that the question has been answered.",
+                        "type": "boolean"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "question": {
+                  "description": "The main question; it cannot be cleared.",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "interest": {
+              "additionalProperties": false,
+              "description": "Holds interest fields.",
+              "properties": {
+                "focus": {
+                  "description": "Adds detail to the title and body.",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "outcome": {
+              "additionalProperties": false,
+              "description": "Holds outcome fields.",
+              "properties": {
+                "criteria": {
+                  "description": "Replaces the success criteria. A criterion that changes what it measures takes a new ID; earlier revisions keep the old one.",
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "One success criterion of an outcome.",
+                    "properties": {
+                      "description": {
+                        "description": "Says what the criterion measures or requires.",
+                        "type": "string"
+                      },
+                      "id": {
+                        "description": "Unique within the outcome's revision and never reused for a different measure: a slug, or a server-assigned ID when omitted.",
+                        "type": "string"
+                      },
+                      "target": {
+                        "additionalProperties": false,
+                        "description": "The numeric target, if the criterion is quantitative.",
+                        "properties": {
+                          "decimal_value": {
+                            "description": "The target as a decimal string.",
+                            "type": "string"
+                          },
+                          "operator": {
+                            "description": "Relates a measured value to decimal_value.",
+                            "enum": [
+                              "eq",
+                              "gt",
+                              "gte",
+                              "lt",
+                              "lte"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "unit": {
+                        "description": "The unit of the measured value, such as users or hours.",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "desired_condition": {
+                  "description": "The desired condition; it cannot be cleared.",
+                  "type": "string"
+                },
+                "mode": {
+                  "description": "Achieve or maintain.",
+                  "enum": [
+                    "achieve",
+                    "maintain"
+                  ],
+                  "type": "string"
+                },
+                "review_condition": {
+                  "description": "Says when to reconsider.",
+                  "type": "string"
+                },
+                "scale": {
+                  "description": "The presentation label.",
+                  "enum": [
+                    "ambition",
+                    "goal",
+                    "objective"
+                  ],
+                  "type": "string"
+                },
+                "target_date": {
+                  "description": "A calendar date, YYYY-MM-DD.",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "provenance": {
+              "additionalProperties": false,
+              "description": "Replaces the record's provenance.",
+              "properties": {
+                "attributed_to": {
+                  "$ref": "#/$defs/Actor",
+                  "description": "Whose thought or decision the content represents, when known."
+                },
+                "explanation": {
+                  "description": "Says how the content was derived.",
+                  "type": "string"
+                },
+                "origin": {
+                  "description": "A direct statement, an agent interpretation, an import, or unspecified for unknown.",
+                  "enum": [
+                    "agent_interpretation",
+                    "direct_statement",
+                    "import"
+                  ],
+                  "type": "string"
+                },
+                "sources": {
+                  "description": "The references the content was taken from.",
+                  "items": {
+                    "$ref": "#/$defs/SourceAssociation"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            },
+            "strategy": {
+              "additionalProperties": false,
+              "description": "Holds strategy fields.",
+              "properties": {
+                "approach": {
+                  "description": "The approach; it cannot be cleared.",
+                  "type": "string"
+                },
+                "assumptions": {
+                  "description": "Replaces the assumptions.",
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "One assumption a strategy rests on.",
+                    "properties": {
+                      "id": {
+                        "description": "Unique within the strategy's revision: a slug, or a server-assigned ID when omitted.",
+                        "type": "string"
+                      },
+                      "statement": {
+                        "description": "The assumption.",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "review_conditions": {
+                  "description": "Replaces the review conditions.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            },
+            "tags": {
+              "description": "Replaces the record's tags.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": {
+              "description": "The record's title; it cannot be cleared.",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "record_id": {
+          "description": "The record to edit. Required.",
+          "type": "string"
+        },
+        "update_mask": {
+          "description": "Names the patch fields to assign, as paths relative to the patch, such as \"title\" or \"outcome.criteria\"; each takes the patch's value, even an empty one, and a repeated field is replaced whole.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "record_id",
+        "patch"
+      ],
+      "type": "object"
+    },
+    "rationale": {
+      "description": "Optionally says why, and is recorded on the ChangeSet.",
+      "type": "string"
+    },
+    "sources": {
+      "description": "Optionally cite the change's basis, recorded on the ChangeSet.",
+      "items": {
+        "$ref": "#/$defs/SourceAssociation"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "idempotency_key",
+    "mutation"
+  ],
+  "type": "object"
+}

@@ -8,6 +8,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/steading-ai/horizon/gen/horizon/v1/horizonv1surface"
 	"github.com/steading-ai/horizon/internal/version"
 )
 
@@ -31,9 +32,7 @@ func printable(name string) string {
 func NewServer(connect Connect) *mcp.Server {
 	s := mcp.NewServer(&mcp.Implementation{Name: "horizon", Version: version.String()}, &mcp.ServerOptions{
 		Capabilities: &mcp.ServerCapabilities{Tools: &mcp.ToolCapabilities{}},
-		Instructions: "horizon holds what a person is exploring, what they want to achieve or maintain, and where they have chosen to invest. " +
-			"Read with get_context, search, traverse, and the list and get tools; write with the mutation tools or apply_change_set for several changes at once. " +
-			"Every write is revision-checked and idempotent under its key: reread on a conflict, and retry with the key a call returned.",
+		Instructions: horizonv1surface.HorizonServiceInstructions,
 	})
 	var (
 		mu     sync.Mutex
@@ -55,9 +54,10 @@ func NewServer(connect Connect) *mcp.Server {
 	for _, t := range Tools() {
 		destructive, openWorld := false, false
 		s.AddTool(&mcp.Tool{
-			Name: t.Name, Description: t.Description, InputSchema: t.InputSchema,
-			OutputSchema: map[string]any{"type": "object"},
+			Name: t.Name, Title: t.Title, Description: t.Description, InputSchema: t.InputSchema,
+			OutputSchema: t.OutputSchema,
 			Annotations: &mcp.ToolAnnotations{
+				Title:        t.Title,
 				ReadOnlyHint: t.ReadOnly, IdempotentHint: t.ReadOnly,
 				// horizon deletes nothing and reaches no outside system.
 				DestructiveHint: &destructive, OpenWorldHint: &openWorld,
@@ -65,12 +65,21 @@ func NewServer(connect Connect) *mcp.Server {
 		}, func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			c, cerr := callerFor(req)
 			if cerr != nil {
-				r := failure(t.Name, cerr, "")
-				return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: r.Text}}, StructuredContent: r.Structured, IsError: true}, nil
+				return failure(t.Name, cerr, "").callResult(), nil
 			}
-			r := t.Invoke(ctx, c, req.Params.Arguments)
-			return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: r.Text}}, StructuredContent: r.Structured, IsError: r.IsError}, nil
+			return t.Invoke(ctx, c, req.Params.Arguments).callResult(), nil
 		})
 	}
 	return s
+}
+
+// callResult is a result as MCP carries it. A success's structured content
+// is what its output schema describes; an error's JSON travels as text
+// alone, since it is no result of the tool's.
+func (r Result) callResult() *mcp.CallToolResult {
+	res := &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: r.Text}}, IsError: r.IsError}
+	if !r.IsError {
+		res.StructuredContent = r.Structured
+	}
+	return res
 }

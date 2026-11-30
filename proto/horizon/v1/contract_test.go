@@ -198,6 +198,46 @@ var _ = Describe("The horizon.v1 contract", func() {
 		})
 	})
 
+	It("marks exactly the oneofs its comments call required", func() {
+		marked := 0
+		eachMessage(func(m protoreflect.MessageDescriptor) {
+			for i := range m.Oneofs().Len() {
+				o := m.Oneofs().Get(i)
+				if o.IsSynthetic() {
+					continue
+				}
+				comment := protodoc.Comment(o.FullName())
+				Expect(comment).NotTo(BeEmpty(), "%s has a comment", o.FullName())
+				required := proto.GetExtension(o.Options(), horizonv1.E_OneofRequired).(bool)
+				if required {
+					marked++
+				}
+				Expect(required).To(Equal(regexp.MustCompile(`\bRequired\b`).MatchString(comment)), "%s: comment and oneof_required disagree", o.FullName())
+			}
+		})
+		Expect(marked).To(BeNumerically(">", 0))
+	})
+
+	It("says what every update mask addresses, so a client can derive it", func() {
+		eachMessage(func(m protoreflect.MessageDescriptor) {
+			for i := range m.Fields().Len() {
+				f := m.Fields().Get(i)
+				of := proto.GetExtension(f.Options(), horizonv1.E_MaskOf).(string)
+				isMask := f.Message() != nil && f.Message().FullName() == "google.protobuf.FieldMask"
+				if isMask && f.Name() == "update_mask" {
+					Expect(of).NotTo(BeEmpty(), "%s names what its paths address", f.FullName())
+				}
+				if of == "" {
+					continue
+				}
+				Expect(isMask).To(BeTrue(), "%s carries mask_of but is no field mask", f.FullName())
+				patch := m.Fields().ByName(protoreflect.Name(of))
+				Expect(patch).NotTo(BeNil(), "%s addresses %s, a field of %s", f.FullName(), of, m.FullName())
+				Expect(patch.Message()).NotTo(BeNil(), "%s addresses a message", f.FullName())
+			}
+		})
+	})
+
 	It("shares one mutation vocabulary between ApplyChangeSet and the standalone procedures", func() {
 		mutation := (&horizonv1.Mutation{}).ProtoReflect().Descriptor()
 		operations := mutation.Oneofs().ByName("operation")

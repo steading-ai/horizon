@@ -11,7 +11,7 @@
 
 import type { GenEnum, GenExtension, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, extDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
-import type { FieldOptions, MethodOptions, ServiceOptions } from "@bufbuild/protobuf/wkt";
+import type { FieldOptions, MethodOptions, OneofOptions, ServiceOptions } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_descriptor } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
 
@@ -19,7 +19,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file horizon/v1/options.proto.
  */
 export const file_horizon_v1_options: GenFile = /*@__PURE__*/
-  fileDesc("Chhob3Jpem9uL3YxL29wdGlvbnMucHJvdG8SCmhvcml6b24udjEi6AEKCkNsaUNvbW1hbmQSDAoEcGF0aBgBIAEoCRIMCgRhcmdzGAIgAygJEjAKBWZsYWdzGAMgAygLMiEuaG9yaXpvbi52MS5DbGlDb21tYW5kLkZsYWdzRW50cnkSMAoFZml4ZWQYBCADKAsyIS5ob3Jpem9uLnYxLkNsaUNvbW1hbmQuRml4ZWRFbnRyeRosCgpGbGFnc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEaLAoKRml4ZWRFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIkkKDU1ldGhvZFN1cmZhY2USIwoDY2xpGAEgAygLMhYuaG9yaXpvbi52MS5DbGlDb21tYW5kEhMKC21jcF9leGNsdWRlGAIgASgIIs0BCg5TZXJ2aWNlU3VyZmFjZRIdChVpZGVtcG90ZW5jeV9rZXlfZmllbGQYASABKAkSFwoPa2V5X2Rlc2NyaXB0aW9uGAIgASgJEhIKCndyaXRlX25vdGUYAyABKAkSEQoJcmVhZF9ub3RlGAQgASgJEioKC3JlYWNoX25vdGVzGAUgAygLMhUuaG9yaXpvbi52MS5SZWFjaE5vdGUSFgoObXV0YXRpb25fZmllbGQYBiABKAkSGAoQcHJlc2VuY2VfbWVzc2FnZRgHIAEoCSIqCglSZWFjaE5vdGUSDwoHbWVzc2FnZRgBIAEoCRIMCgRub3RlGAIgASgJKmwKDUZpZWxkQmVoYXZpb3ISHgoaRklFTERfQkVIQVZJT1JfVU5TUEVDSUZJRUQQABIbChdGSUVMRF9CRUhBVklPUl9SRVFVSVJFRBABEh4KGkZJRUxEX0JFSEFWSU9SX09VVFBVVF9PTkxZEAI6VQoHc3VyZmFjZRIeLmdvb2dsZS5wcm90b2J1Zi5NZXRob2RPcHRpb25zGI2MAyABKAsyGS5ob3Jpem9uLnYxLk1ldGhvZFN1cmZhY2VSB3N1cmZhY2U6YQoOZmllbGRfYmVoYXZpb3ISHS5nb29nbGUucHJvdG9idWYuRmllbGRPcHRpb25zGI6MAyABKA4yGS5ob3Jpem9uLnYxLkZpZWxkQmVoYXZpb3JSDWZpZWxkQmVoYXZpb3I6ZgoPc2VydmljZV9zdXJmYWNlEh8uZ29vZ2xlLnByb3RvYnVmLlNlcnZpY2VPcHRpb25zGI+MAyABKAsyGi5ob3Jpem9uLnYxLlNlcnZpY2VTdXJmYWNlUg5zZXJ2aWNlU3VyZmFjZUI5WjdnaXRodWIuY29tL3N0ZWFkaW5nLWFpL2hvcml6b24vZ2VuL2hvcml6b24vdjE7aG9yaXpvbnYxYgZwcm90bzM", [file_google_protobuf_descriptor]);
+  fileDesc("Chhob3Jpem9uL3YxL29wdGlvbnMucHJvdG8SCmhvcml6b24udjEi6AEKCkNsaUNvbW1hbmQSDAoEcGF0aBgBIAEoCRIMCgRhcmdzGAIgAygJEjAKBWZsYWdzGAMgAygLMiEuaG9yaXpvbi52MS5DbGlDb21tYW5kLkZsYWdzRW50cnkSMAoFZml4ZWQYBCADKAsyIS5ob3Jpem9uLnYxLkNsaUNvbW1hbmQuRml4ZWRFbnRyeRosCgpGbGFnc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEaLAoKRml4ZWRFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIkkKDU1ldGhvZFN1cmZhY2USIwoDY2xpGAEgAygLMhYuaG9yaXpvbi52MS5DbGlDb21tYW5kEhMKC21jcF9leGNsdWRlGAIgASgIIuMBCg5TZXJ2aWNlU3VyZmFjZRIdChVpZGVtcG90ZW5jeV9rZXlfZmllbGQYASABKAkSFwoPa2V5X2Rlc2NyaXB0aW9uGAIgASgJEhIKCndyaXRlX25vdGUYAyABKAkSEQoJcmVhZF9ub3RlGAQgASgJEioKC3JlYWNoX25vdGVzGAUgAygLMhUuaG9yaXpvbi52MS5SZWFjaE5vdGUSFgoObXV0YXRpb25fZmllbGQYBiABKAkSGAoQcHJlc2VuY2VfbWVzc2FnZRgHIAEoCRIUCgxpbnN0cnVjdGlvbnMYCCABKAkiKgoJUmVhY2hOb3RlEg8KB21lc3NhZ2UYASABKAkSDAoEbm90ZRgCIAEoCSpsCg1GaWVsZEJlaGF2aW9yEh4KGkZJRUxEX0JFSEFWSU9SX1VOU1BFQ0lGSUVEEAASGwoXRklFTERfQkVIQVZJT1JfUkVRVUlSRUQQARIeChpGSUVMRF9CRUhBVklPUl9PVVRQVVRfT05MWRACOlUKB3N1cmZhY2USHi5nb29nbGUucHJvdG9idWYuTWV0aG9kT3B0aW9ucxiNjAMgASgLMhkuaG9yaXpvbi52MS5NZXRob2RTdXJmYWNlUgdzdXJmYWNlOmEKDmZpZWxkX2JlaGF2aW9yEh0uZ29vZ2xlLnByb3RvYnVmLkZpZWxkT3B0aW9ucxiOjAMgASgOMhkuaG9yaXpvbi52MS5GaWVsZEJlaGF2aW9yUg1maWVsZEJlaGF2aW9yOjgKB21hc2tfb2YSHS5nb29nbGUucHJvdG9idWYuRmllbGRPcHRpb25zGJCMAyABKAlSBm1hc2tPZjpGCg5vbmVvZl9yZXF1aXJlZBIdLmdvb2dsZS5wcm90b2J1Zi5PbmVvZk9wdGlvbnMYkYwDIAEoCFINb25lb2ZSZXF1aXJlZDpmCg9zZXJ2aWNlX3N1cmZhY2USHy5nb29nbGUucHJvdG9idWYuU2VydmljZU9wdGlvbnMYj4wDIAEoCzIaLmhvcml6b24udjEuU2VydmljZVN1cmZhY2VSDnNlcnZpY2VTdXJmYWNlQjlaN2dpdGh1Yi5jb20vc3RlYWRpbmctYWkvaG9yaXpvbi9nZW4vaG9yaXpvbi92MTtob3Jpem9udjFiBnByb3RvMw", [file_google_protobuf_descriptor]);
 
 /**
  * CliCommand is one CLI command line that calls a procedure. Every request
@@ -148,7 +148,8 @@ export type ServiceSurface = Message<"horizon.v1.ServiceSurface"> & {
 
   /**
    * mutation_field names a request field whose message's plain fields
-   * also become CLI flags.
+   * also become CLI flags, and whose fields an MCP tool takes beside the
+   * request's own rather than nested under it.
    *
    * @generated from field: string mutation_field = 6;
    */
@@ -161,6 +162,15 @@ export type ServiceSurface = Message<"horizon.v1.ServiceSurface"> & {
    * @generated from field: string presence_message = 7;
    */
   presenceMessage: string;
+
+  /**
+   * instructions are what the MCP server tells a client once, on
+   * connecting: what the service holds, how to start, and the rules every
+   * write follows, which the write_note then only names.
+   *
+   * @generated from field: string instructions = 8;
+   */
+  instructions: string;
 };
 
 /**
@@ -254,11 +264,34 @@ export const field_behavior: GenExtension<FieldOptions, FieldBehavior> = /*@__PU
   extDesc(file_horizon_v1_options, 1);
 
 /**
+ * mask_of, on a google.protobuf.FieldMask field, names the sibling field
+ * whose message the mask's paths address, such as "patch". A path names a
+ * field of that message, and a field in one of its oneofs is a section
+ * whose own fields are named beneath it, as "outcome.criteria". A
+ * derived client may then accept the request without the mask and derive
+ * it from the fields the message gives.
+ *
+ * @generated from extension: string mask_of = 50704;
+ */
+export const mask_of: GenExtension<FieldOptions, string> = /*@__PURE__*/
+  extDesc(file_horizon_v1_options, 2);
+
+/**
+ * oneof_required means a request that holds the oneof's message must set
+ * exactly one of its members; the server rejects it otherwise. Without it,
+ * a oneof takes at most one.
+ *
+ * @generated from extension: bool oneof_required = 50705;
+ */
+export const oneof_required: GenExtension<OneofOptions, boolean> = /*@__PURE__*/
+  extDesc(file_horizon_v1_options, 3);
+
+/**
  * service_surface is what the service's CLI and MCP tools say about
  * every procedure.
  *
  * @generated from extension: horizon.v1.ServiceSurface service_surface = 50703;
  */
 export const service_surface: GenExtension<ServiceOptions, ServiceSurface> = /*@__PURE__*/
-  extDesc(file_horizon_v1_options, 2);
+  extDesc(file_horizon_v1_options, 4);
 

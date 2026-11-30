@@ -51,9 +51,19 @@ type group struct{ path, short string }
 type tool struct {
 	method      *protogen.Method
 	name        string
+	title       string
 	description string
 	readOnly    bool
-	schema      []byte
+	// inline names the request field whose message's fields the tool takes
+	// beside the request's own, when it has one.
+	inline         string
+	schema, result []byte
+}
+
+// maskRule is a field mask a tool derives when a call leaves it out.
+type maskRule struct {
+	message      protoreflect.FullName
+	field, patch string
 }
 
 // conventions are what a service's surface option says every procedure
@@ -66,6 +76,7 @@ type conventions struct {
 	reachNotes      []reachNote
 	mutationField   protoreflect.Name
 	presenceMessage protoreflect.FullName
+	instructions    string
 }
 
 type reachNote struct {
@@ -112,6 +123,7 @@ func generateService(gen *protogen.Plugin, opts *options, cfg config, f *protoge
 		readNote:        str(ss, "read_note"),
 		mutationField:   protoreflect.Name(str(ss, "mutation_field")),
 		presenceMessage: protoreflect.FullName(str(ss, "presence_message")),
+		instructions:    str(ss, "instructions"),
 	}
 	for _, n := range messages(ss, "reach_notes") {
 		conv.reachNotes = append(conv.reachNotes, reachNote{message: protoreflect.FullName(str(n, "message")), note: str(n, "note")})
@@ -121,15 +133,24 @@ func generateService(gen *protogen.Plugin, opts *options, cfg config, f *protoge
 	}
 
 	var (
-		commands []command
-		groups   []group
-		tools    []tool
+		commands    []command
+		groups      []group
+		tools       []tool
+		requests    = map[string][]byte{}
+		masks       []maskRule
+		toolMethods []*protogen.Method
 	)
 	claimed := map[string]protoreflect.FullName{}
 	grouped := map[string]bool{}
 	for _, m := range s.Methods {
 		surface, err := opts.message(m.Desc.Options(), opts.surface)
 		if err != nil {
+			return fmt.Errorf("%s: %w", m.Desc.FullName(), err)
+		}
+		if requests[schemaName(m)], err = encodeSchema(opts.schema(root{md: m.Desc.Input()}, requestMode, nil)); err != nil {
+			return fmt.Errorf("%s: %w", m.Desc.FullName(), err)
+		}
+		if masks, err = maskRules(opts, m.Desc.Input(), masks); err != nil {
 			return fmt.Errorf("%s: %w", m.Desc.FullName(), err)
 		}
 		for _, c := range messages(surface, "cli") {
@@ -157,17 +178,86 @@ func generateService(gen *protogen.Plugin, opts *options, cfg config, f *protoge
 				}
 			}
 		}
-		if boolean(surface, "mcp_exclude") {
-			continue
+		if !boolean(surface, "mcp_exclude") {
+			toolMethods = append(toolMethods, m)
 		}
-		t, err := buildTool(opts, m, conv)
+	}
+	shared, err := sharedMessages(toolMethods, conv)
+	if err != nil {
+		return fmt.Errorf("%s: %w", s.Desc.FullName(), err)
+	}
+	for _, m := range toolMethods {
+		t, err := buildTool(opts, m, conv, shared)
 		if err != nil {
 			return fmt.Errorf("%s: %w", m.Desc.FullName(), err)
 		}
 		tools = append(tools, t)
 	}
-	emit(gen, cfg, conv, f, s, groups, commands, tools)
+	emit(gen, cfg, conv, f, s, groups, commands, tools, requests, masks)
 	return nil
+}
+
+// maskRules adds the masks md reaches, at any depth, that a tool derives
+// when a call leaves them out, each once.
+func maskRules(opts *options, md protoreflect.MessageDescriptor, rules []maskRule) ([]maskRule, error) {
+	seen := map[protoreflect.FullName]bool{}
+	for _, r := range rules {
+		seen[r.message] = true
+	}
+	var walk func(md protoreflect.MessageDescriptor) error
+	walk = func(md protoreflect.MessageDescriptor) error {
+		if seen[md.FullName()] {
+			return nil
+		}
+		seen[md.FullName()] = true
+		fields := md.Fields()
+		for i := range fields.Len() {
+			f := fields.Get(i)
+			of, err := opts.maskOf(f)
+			if err != nil {
+				return err
+			}
+			if of != "" {
+				patch := fields.ByName(protoreflect.Name(of))
+				switch {
+				case f.Message() == nil || f.Message().FullName() != "google.protobuf.FieldMask" || f.IsList():
+					return fmt.Errorf("%s.%s names the field its paths address, but is no field mask", md.FullName(), f.Name())
+				case patch == nil || patch.Message() == nil || patch.IsList() || patch.IsMap():
+					return fmt.Errorf("%s.%s addresses %q, which is no single message field of %s", md.FullName(), f.Name(), of, md.FullName())
+				}
+				rules = append(rules, maskRule{message: md.FullName(), field: string(f.Name()), patch: of})
+			}
+			if f.Message() != nil {
+				if err := walk(f.Message()); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	}
+	return rules, walk(md)
+}
+
+// encodeSchema is a schema as the indented JSON file it is committed as.
+func encodeSchema(schema map[string]any, err error) ([]byte, error) {
+	if err != nil {
+		return nil, err
+	}
+	raw, err := json.MarshalIndent(schema, "", "  ")
+	if err != nil {
+		return nil, err
+	}
+	return append(raw, '\n'), nil
+}
+
+// schemaName is the file name a procedure's schemas share.
+func schemaName(m *protogen.Method) string { return snake(string(m.Desc.Name())) }
+
+// title is a tool's name as words, as a client shows it: UpdateRecord is
+// "Update record".
+func title(m *protogen.Method) string {
+	words := strings.ReplaceAll(snake(string(m.Desc.Name())), "_", " ")
+	return strings.ToUpper(words[:1]) + words[1:]
 }
 
 func buildCommand(m *protogen.Method, c protoreflect.Message, conv conventions, cfg config) (command, error) {
@@ -403,15 +493,76 @@ func fieldAt(m protoreflect.MessageDescriptor, p string) protoreflect.FieldDescr
 	return f
 }
 
-func buildTool(opts *options, m *protogen.Method, conv conventions) (tool, error) {
+// sharedMessages maps the message each tool takes beside its request's own
+// fields to that tool, so a schema holding the message elsewhere names the
+// tool rather than restating it. One message taken so by two tools names
+// neither.
+func sharedMessages(methods []*protogen.Method, conv conventions) (map[protoreflect.FullName]sharing, error) {
+	shared := map[protoreflect.FullName]sharing{}
+	if conv.mutationField == "" {
+		return shared, nil
+	}
+	taken := map[protoreflect.FullName]bool{}
+	for _, m := range methods {
+		input := m.Desc.Input()
+		f := input.Fields().ByName(conv.mutationField)
+		if f == nil || f.Message() == nil {
+			continue
+		}
+		name := f.Message().FullName()
+		if taken[name] {
+			delete(shared, name)
+			continue
+		}
+		taken[name] = true
+		var own []string
+		for i := range input.Fields().Len() {
+			if g := input.Fields().Get(i); g != f {
+				own = append(own, string(g.Name()))
+			}
+		}
+		if len(own) == 0 {
+			return nil, fmt.Errorf("%s: a request whose only field is %s should be the mutation itself", m.Desc.FullName(), f.Name())
+		}
+		shared[name] = sharing{tool: schemaName(m), less: list(own)}
+	}
+	return shared, nil
+}
+
+// list joins words as a sentence does: "a, b, and c".
+func list(words []string) string {
+	switch len(words) {
+	case 1:
+		return words[0]
+	case 2:
+		return words[0] + " and " + words[1]
+	}
+	return strings.Join(words[:len(words)-1], ", ") + ", and " + words[len(words)-1]
+}
+
+func buildTool(opts *options, m *protogen.Method, conv conventions, shared map[protoreflect.FullName]sharing) (tool, error) {
 	mo, _ := m.Desc.Options().(*descriptorpb.MethodOptions)
-	t := tool{method: m, name: snake(string(m.Desc.Name())), readOnly: mo.GetIdempotencyLevel() == descriptorpb.MethodOptions_NO_SIDE_EFFECTS}
-	schema, err := opts.inputSchema(m.Desc.Input())
+	t := tool{method: m, name: schemaName(m), title: title(m), readOnly: mo.GetIdempotencyLevel() == descriptorpb.MethodOptions_NO_SIDE_EFFECTS}
+	input := m.Desc.Input()
+	r := root{md: input}
+	if conv.mutationField != "" {
+		if f := input.Fields().ByName(conv.mutationField); f != nil {
+			if err := inlinable(input, f); err != nil {
+				return t, err
+			}
+			r.inlined, t.inline = f, string(f.Name())
+		}
+	}
+	schema, err := opts.schema(r, toolMode, shared)
+	if err != nil {
+		return t, err
+	}
+	result, err := opts.schema(root{md: m.Desc.Output()}, resultMode, nil)
 	if err != nil {
 		return t, err
 	}
 	desc := unwrapTrimmed(comment(m.Desc))
-	if conv.keyField != "" && m.Desc.Input().Fields().ByName(conv.keyField) != nil {
+	if conv.keyField != "" && input.Fields().ByName(conv.keyField) != nil {
 		// The tool mints a key the caller leaves out, so it is not required,
 		// and the schema says what to do with the one it returns.
 		if req, ok := schema["required"].([]string); ok {
@@ -425,11 +576,14 @@ func buildTool(opts *options, m *protogen.Method, conv conventions) (tool, error
 		if props, ok := schema["properties"].(map[string]any); ok {
 			props[string(conv.keyField)] = map[string]any{"type": "string", "description": conv.keyDescription}
 		}
+		if props, ok := result["properties"].(map[string]any); ok {
+			props[string(conv.keyField)] = map[string]any{"type": "string"}
+		}
 		if conv.writeNote != "" {
 			desc += "\n\n" + conv.writeNote
 		}
 		for _, n := range conv.reachNotes {
-			if reaches(m.Desc.Input(), n.message, map[protoreflect.FullName]bool{}) {
+			if reaches(input, n.message, map[protoreflect.FullName]bool{}) {
 				desc += " " + n.note
 			}
 		}
@@ -437,19 +591,17 @@ func buildTool(opts *options, m *protogen.Method, conv conventions) (tool, error
 		desc += "\n\n" + conv.readNote
 	}
 	t.description = desc
-	raw, err := json.MarshalIndent(schema, "", "  ")
-	if err != nil {
+	if t.schema, err = encodeSchema(schema, nil); err != nil {
 		return t, err
 	}
-	raw = append(raw, '\n')
-	t.schema = raw
-	return t, nil
+	t.result, err = encodeSchema(result, nil)
+	return t, err
 }
 
 // emit writes the service's tables as Go beside the file's own package, in
 // a package named for it as connect-go names its own, and each tool's
 // schema as a JSON file the Go embeds.
-func emit(gen *protogen.Plugin, cfg config, conv conventions, f *protogen.File, s *protogen.Service, groups []group, commands []command, tools []tool) {
+func emit(gen *protogen.Plugin, cfg config, conv conventions, f *protogen.File, s *protogen.Service, groups []group, commands []command, tools []tool, requests map[string][]byte, masks []maskRule) {
 	pkg := string(f.GoPackageName) + "surface"
 	dir := path.Join(path.Dir(f.GeneratedFilenamePrefix), pkg)
 	importPath := protogen.GoImportPath(path.Join(string(f.GoImportPath), pkg))
@@ -466,9 +618,7 @@ func emit(gen *protogen.Plugin, cfg config, conv conventions, f *protogen.File, 
 	g.P("// ", f.Desc.Path(), ", generated from their contract.")
 	g.P("package ", pkg)
 	g.P()
-	if len(tools) > 0 {
-		g.Import("embed")
-	}
+	g.Import("embed")
 	g.P("// ", methods, " are ", svc, "'s procedures, which its commands and tools call.")
 	g.P("var ", methods, " = ", f.GoDescriptorIdent, ".Services().ByName(", strconv.Quote(string(s.Desc.Name())), ").Methods()")
 	g.P()
@@ -487,6 +637,7 @@ func emit(gen *protogen.Plugin, cfg config, conv conventions, f *protogen.File, 
 			g.P("KeyField: ", strconv.Quote(string(conv.keyField)), ",")
 		}
 		g.P("Method: ", methods, ".ByName(", strconv.Quote(string(m.Desc.Name())), "),")
+		g.P("RequestSchema: ", lowerFirst(m.GoName), "RequestSchema,")
 		g.P("NewRequest: func() ", message, " { return new(", m.Input.GoIdent, ") },")
 		g.P("NewResponse: func() ", message, " { return new(", m.Output.GoIdent, ") },")
 	}
@@ -523,13 +674,42 @@ func emit(gen *protogen.Plugin, cfg config, conv conventions, f *protogen.File, 
 	g.P("}")
 	g.P()
 
+	// Every procedure's request schema, which --schema prints, and each
+	// tool's argument and result schemas.
+	for _, m := range s.Methods {
+		name := schemaName(m)
+		g.P("//go:embed requests/", name, ".json")
+		g.P("var ", lowerFirst(m.GoName), "RequestSchema []byte")
+		g.P()
+		rf := gen.NewGeneratedFile(path.Join(dir, "requests", name+".json"), "")
+		_, _ = rf.Write(requests[name])
+	}
 	for _, t := range tools {
 		g.P("//go:embed schemas/", t.name, ".json")
 		g.P("var ", schemaVar(t), " []byte")
 		g.P()
+		g.P("//go:embed results/", t.name, ".json")
+		g.P("var ", lowerFirst(t.method.GoName), "ResultSchema []byte")
+		g.P()
 		sf := gen.NewGeneratedFile(path.Join(dir, "schemas", t.name+".json"), "")
 		_, _ = sf.Write(t.schema)
+		of := gen.NewGeneratedFile(path.Join(dir, "results", t.name+".json"), "")
+		_, _ = of.Write(t.result)
 	}
+
+	g.P("// ", svc, "Instructions are what ", svc, "'s MCP server tells a client")
+	g.P("// on connecting.")
+	g.P("const ", svc, "Instructions = ", strconv.Quote(conv.instructions))
+	g.P()
+
+	g.P("// ", svc, "Masks are the field masks ", svc, "'s tools derive when a")
+	g.P("// call leaves one out.")
+	g.P("var ", svc, "Masks = []", rt.Ident("Mask"), "{")
+	for _, mr := range masks {
+		g.P("{Message: ", strconv.Quote(string(mr.message)), ", Field: ", strconv.Quote(mr.field), ", Of: ", strconv.Quote(mr.patch), "},")
+	}
+	g.P("}")
+	g.P()
 
 	g.P("// ", svc, "Tools are ", svc, "'s MCP tools, one per procedure the")
 	g.P("// contract does not keep out of MCP, in the contract's order.")
@@ -537,11 +717,16 @@ func emit(gen *protogen.Plugin, cfg config, conv conventions, f *protogen.File, 
 	for _, t := range tools {
 		g.P("{")
 		g.P("Name: ", strconv.Quote(t.name), ",")
+		g.P("Title: ", strconv.Quote(t.title), ",")
 		g.P("Description: ", strconv.Quote(t.description), ",")
 		if t.readOnly {
 			g.P("ReadOnly: true,")
 		}
+		if t.inline != "" {
+			g.P("Inline: ", strconv.Quote(t.inline), ",")
+		}
 		g.P("Schema: ", schemaVar(t), ",")
+		g.P("ResultSchema: ", lowerFirst(t.method.GoName), "ResultSchema,")
 		procedure(t.method)
 		g.P("},")
 	}

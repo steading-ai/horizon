@@ -1,0 +1,64 @@
+{
+  "additionalProperties": false,
+  "description": "The request of GetResource. Give exactly one of ref, uri.",
+  "oneOf": [
+    {
+      "required": [
+        "ref"
+      ]
+    },
+    {
+      "required": [
+        "uri"
+      ]
+    }
+  ],
+  "properties": {
+    "ref": {
+      "additionalProperties": false,
+      "description": "The resource's type and ID.",
+      "properties": {
+        "id": {
+          "description": "The resource's ULID or, inside a ChangeSet, a declared alias.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The resource's type.",
+          "enum": [
+            "allocation",
+            "area",
+            "assessment",
+            "changeset",
+            "contribution",
+            "decision",
+            "placement",
+            "record",
+            "reference",
+            "relation"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "revision": {
+      "description": "Selects a historical revision; the current one when absent. It and snapshot are exclusive.",
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "snapshot": {
+      "description": "Reads the resource as of a watermark; the latest when absent.",
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "uri": {
+      "description": "The resource's URI; one naming another instance is refused.",
+      "type": "string"
+    }
+  },
+  "type": "object"
+}

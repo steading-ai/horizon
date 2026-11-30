@@ -400,7 +400,7 @@ type MoveAreaMutation struct {
 	// expected_revision is the area's revision as last read, or 0 for one
 	// created by alias in the same ChangeSet.
 	ExpectedRevision int64 `protobuf:"varint,2,opt,name=expected_revision,json=expectedRevision,proto3" json:"expected_revision,omitempty"`
-	// destination is the new parent.
+	// destination is the new parent. Required.
 	//
 	// Types that are valid to be assigned to Destination:
 	//
@@ -3061,7 +3061,7 @@ type SetPlanningPlacementMutation struct {
 	// scope is the roadmap to place it on. Required.
 	Scope *PlacementScope `protobuf:"bytes,3,opt,name=scope,proto3" json:"scope,omitempty"`
 	// precondition guards against overwriting a placement the caller has not
-	// seen.
+	// seen. Required.
 	//
 	// Types that are valid to be assigned to Precondition:
 	//
@@ -3272,7 +3272,7 @@ func (x *RemovePlanningPlacementMutation) GetExpectedRevision() int64 {
 // mutations.
 type Mutation struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// operation is the mutation.
+	// operation is the mutation. Required.
 	//
 	// Types that are valid to be assigned to Operation:
 	//
@@ -4115,7 +4115,7 @@ func (x *ExternalKeyAbsentPrecondition) GetKey() *ExternalKey {
 // and writes nothing.
 type Precondition struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// condition is the fact.
+	// condition is the fact. Required.
 	//
 	// Types that are valid to be assigned to Condition:
 	//
@@ -4222,22 +4222,22 @@ const file_horizon_v1_mutations_proto_rawDesc = "" +
 	"_parent_id\"A\n" +
 	"\tAreaPatch\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x02 \x01(\tR\vdescription\"\x8b\x02\n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription\"\x96\x02\n" +
 	"\x12UpdateAreaMutation\x12\x1d\n" +
 	"\aarea_id\x18\x01 \x01(\tB\x04\xf0\xe0\x18\x01R\x06areaId\x12+\n" +
 	"\x11expected_revision\x18\x02 \x01(\x03R\x10expectedRevision\x121\n" +
-	"\x05patch\x18\x03 \x01(\v2\x15.horizon.v1.AreaPatchB\x04\xf0\xe0\x18\x01R\x05patch\x12;\n" +
-	"\vupdate_mask\x18\x04 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
+	"\x05patch\x18\x03 \x01(\v2\x15.horizon.v1.AreaPatchB\x04\xf0\xe0\x18\x01R\x05patch\x12F\n" +
+	"\vupdate_mask\x18\x04 \x01(\v2\x1a.google.protobuf.FieldMaskB\t\x82\xe1\x18\x05patchR\n" +
 	"updateMask\x129\n" +
 	"\n" +
-	"clear_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskR\tclearMask\"\xed\x01\n" +
+	"clear_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskR\tclearMask\"\xf3\x01\n" +
 	"\x10MoveAreaMutation\x12\x1d\n" +
 	"\aarea_id\x18\x01 \x01(\tB\x04\xf0\xe0\x18\x01R\x06areaId\x12+\n" +
 	"\x11expected_revision\x18\x02 \x01(\x03R\x10expectedRevision\x12\x1d\n" +
 	"\tparent_id\x18\x03 \x01(\tH\x00R\bparentId\x12&\n" +
 	"\x04root\x18\x04 \x01(\v2\x10.horizon.v1.UnitH\x00R\x04root\x127\n" +
-	"\bposition\x18\x05 \x01(\v2\x1b.horizon.v1.SiblingPositionR\bpositionB\r\n" +
-	"\vdestination\"\xa0\x01\n" +
+	"\bposition\x18\x05 \x01(\v2\x1b.horizon.v1.SiblingPositionR\bpositionB\x13\n" +
+	"\vdestination\x12\x04\x88\xe1\x18\x01\"\xa0\x01\n" +
 	"\x13ReorderAreaMutation\x12\x1d\n" +
 	"\aarea_id\x18\x01 \x01(\tB\x04\xf0\xe0\x18\x01R\x06areaId\x12+\n" +
 	"\x11expected_revision\x18\x02 \x01(\x03R\x10expectedRevision\x12=\n" +
@@ -4291,12 +4291,12 @@ const file_horizon_v1_mutations_proto_rawDesc = "" +
 	"\n" +
 	"commitment\x18\t \x01(\v2\x1b.horizon.v1.CommitmentPatchH\x00R\n" +
 	"commitmentB\t\n" +
-	"\apayload\"\x93\x02\n" +
+	"\apayload\"\x9e\x02\n" +
 	"\x14UpdateRecordMutation\x12!\n" +
 	"\trecord_id\x18\x01 \x01(\tB\x04\xf0\xe0\x18\x01R\brecordId\x12+\n" +
 	"\x11expected_revision\x18\x02 \x01(\x03R\x10expectedRevision\x123\n" +
-	"\x05patch\x18\x03 \x01(\v2\x17.horizon.v1.RecordPatchB\x04\xf0\xe0\x18\x01R\x05patch\x12;\n" +
-	"\vupdate_mask\x18\x04 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
+	"\x05patch\x18\x03 \x01(\v2\x17.horizon.v1.RecordPatchB\x04\xf0\xe0\x18\x01R\x05patch\x12F\n" +
+	"\vupdate_mask\x18\x04 \x01(\v2\x1a.google.protobuf.FieldMaskB\t\x82\xe1\x18\x05patchR\n" +
 	"updateMask\x129\n" +
 	"\n" +
 	"clear_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskR\tclearMask\"\xb0\x02\n" +
@@ -4335,12 +4335,12 @@ const file_horizon_v1_mutations_proto_rawDesc = "" +
 	"\x0epinned_version\x18\x05 \x01(\tR\rpinnedVersion\x126\n" +
 	"\n" +
 	"provenance\x18\x06 \x01(\v2\x16.horizon.v1.ProvenanceR\n" +
-	"provenance\"\x9f\x02\n" +
+	"provenance\"\xaa\x02\n" +
 	"\x17UpdateReferenceMutation\x12'\n" +
 	"\freference_id\x18\x01 \x01(\tB\x04\xf0\xe0\x18\x01R\vreferenceId\x12+\n" +
 	"\x11expected_revision\x18\x02 \x01(\x03R\x10expectedRevision\x126\n" +
-	"\x05patch\x18\x03 \x01(\v2\x1a.horizon.v1.ReferencePatchB\x04\xf0\xe0\x18\x01R\x05patch\x12;\n" +
-	"\vupdate_mask\x18\x04 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
+	"\x05patch\x18\x03 \x01(\v2\x1a.horizon.v1.ReferencePatchB\x04\xf0\xe0\x18\x01R\x05patch\x12F\n" +
+	"\vupdate_mask\x18\x04 \x01(\v2\x1a.google.protobuf.FieldMaskB\t\x82\xe1\x18\x05patchR\n" +
 	"updateMask\x129\n" +
 	"\n" +
 	"clear_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskR\tclearMask\"p\n" +
@@ -4357,13 +4357,13 @@ const file_horizon_v1_mutations_proto_rawDesc = "" +
 	"\trationale\x18\x01 \x01(\tR\trationale\x126\n" +
 	"\n" +
 	"provenance\x18\x02 \x01(\v2\x16.horizon.v1.ProvenanceR\n" +
-	"provenance\"\x9b\x02\n" +
+	"provenance\"\xa6\x02\n" +
 	"\x16UpdateRelationMutation\x12%\n" +
 	"\vrelation_id\x18\x01 \x01(\tB\x04\xf0\xe0\x18\x01R\n" +
 	"relationId\x12+\n" +
 	"\x11expected_revision\x18\x02 \x01(\x03R\x10expectedRevision\x125\n" +
-	"\x05patch\x18\x03 \x01(\v2\x19.horizon.v1.RelationPatchB\x04\xf0\xe0\x18\x01R\x05patch\x12;\n" +
-	"\vupdate_mask\x18\x04 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
+	"\x05patch\x18\x03 \x01(\v2\x19.horizon.v1.RelationPatchB\x04\xf0\xe0\x18\x01R\x05patch\x12F\n" +
+	"\vupdate_mask\x18\x04 \x01(\v2\x1a.google.protobuf.FieldMaskB\t\x82\xe1\x18\x05patchR\n" +
 	"updateMask\x129\n" +
 	"\n" +
 	"clear_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskR\tclearMask\"\x84\x01\n" +
@@ -4432,7 +4432,7 @@ const file_horizon_v1_mutations_proto_rawDesc = "" +
 	"\x05alias\x18\x01 \x01(\tR\x05alias\x12#\n" +
 	"\rassessment_id\x18\x02 \x01(\tR\fassessmentId\x12C\n" +
 	"\vreplacement\x18\x03 \x01(\v2\x1b.horizon.v1.AssessmentDraftB\x04\xf0\xe0\x18\x01R\vreplacement\x12\x16\n" +
-	"\x06reason\x18\x04 \x01(\tR\x06reason\"\xc8\x03\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\"\xce\x03\n" +
 	"\x1cSetPlanningPlacementMutation\x12\x14\n" +
 	"\x05alias\x18\x01 \x01(\tR\x05alias\x12#\n" +
 	"\n" +
@@ -4443,13 +4443,13 @@ const file_horizon_v1_mutations_proto_rawDesc = "" +
 	"\ahorizon\x18\x06 \x01(\tH\x01R\ahorizon\x88\x01\x01\x12\x16\n" +
 	"\x06pinned\x18\a \x01(\bR\x06pinned\x127\n" +
 	"\bposition\x18\b \x01(\v2\x1b.horizon.v1.SiblingPositionR\bposition\x12<\n" +
-	"\rexternal_keys\x18\t \x03(\v2\x17.horizon.v1.ExternalKeyR\fexternalKeysB\x0e\n" +
-	"\fpreconditionB\n" +
+	"\rexternal_keys\x18\t \x03(\v2\x17.horizon.v1.ExternalKeyR\fexternalKeysB\x14\n" +
+	"\fprecondition\x12\x04\x88\xe1\x18\x01B\n" +
 	"\n" +
 	"\b_horizon\"w\n" +
 	"\x1fRemovePlanningPlacementMutation\x12'\n" +
 	"\fplacement_id\x18\x01 \x01(\tB\x04\xf0\xe0\x18\x01R\vplacementId\x12+\n" +
-	"\x11expected_revision\x18\x02 \x01(\x03R\x10expectedRevision\"\xe8\x11\n" +
+	"\x11expected_revision\x18\x02 \x01(\x03R\x10expectedRevision\"\xee\x11\n" +
 	"\bMutation\x12A\n" +
 	"\vcreate_area\x18\x01 \x01(\v2\x1e.horizon.v1.CreateAreaMutationH\x00R\n" +
 	"createArea\x12A\n" +
@@ -4481,8 +4481,8 @@ const file_horizon_v1_mutations_proto_rawDesc = "" +
 	"\x11record_assessment\x18\x19 \x01(\v2$.horizon.v1.RecordAssessmentMutationH\x00R\x10recordAssessment\x12\\\n" +
 	"\x14supersede_assessment\x18\x1a \x01(\v2'.horizon.v1.SupersedeAssessmentMutationH\x00R\x13supersedeAssessment\x12`\n" +
 	"\x16set_planning_placement\x18\x1b \x01(\v2(.horizon.v1.SetPlanningPlacementMutationH\x00R\x14setPlanningPlacement\x12i\n" +
-	"\x19remove_planning_placement\x18\x1c \x01(\v2+.horizon.v1.RemovePlanningPlacementMutationH\x00R\x17removePlanningPlacementB\v\n" +
-	"\toperation\"Y\n" +
+	"\x19remove_planning_placement\x18\x1c \x01(\v2+.horizon.v1.RemovePlanningPlacementMutationH\x00R\x17removePlanningPlacementB\x11\n" +
+	"\toperation\x12\x04\x88\xe1\x18\x01\"Y\n" +
 	"\fAliasMapping\x12\x14\n" +
 	"\x05alias\x18\x01 \x01(\tR\x05alias\x123\n" +
 	"\bresource\x18\x02 \x01(\v2\x17.horizon.v1.ResourceRefR\bresource\"n\n" +
@@ -4500,11 +4500,11 @@ const file_horizon_v1_mutations_proto_rawDesc = "" +
 	"\brevision\x18\x02 \x01(\x03R\brevision\"x\n" +
 	"\x1dExternalKeyAbsentPrecondition\x12,\n" +
 	"\x04type\x18\x01 \x01(\x0e2\x18.horizon.v1.ResourceTypeR\x04type\x12)\n" +
-	"\x03key\x18\x02 \x01(\v2\x17.horizon.v1.ExternalKeyR\x03key\"\xb8\x01\n" +
+	"\x03key\x18\x02 \x01(\v2\x17.horizon.v1.ExternalKeyR\x03key\"\xbe\x01\n" +
 	"\fPrecondition\x12>\n" +
 	"\brevision\x18\x01 \x01(\v2 .horizon.v1.RevisionPreconditionH\x00R\brevision\x12[\n" +
-	"\x13external_key_absent\x18\x02 \x01(\v2).horizon.v1.ExternalKeyAbsentPreconditionH\x00R\x11externalKeyAbsentB\v\n" +
-	"\tconditionB9Z7github.com/steading-ai/horizon/gen/horizon/v1;horizonv1b\x06proto3"
+	"\x13external_key_absent\x18\x02 \x01(\v2).horizon.v1.ExternalKeyAbsentPreconditionH\x00R\x11externalKeyAbsentB\x11\n" +
+	"\tcondition\x12\x04\x88\xe1\x18\x01B9Z7github.com/steading-ai/horizon/gen/horizon/v1;horizonv1b\x06proto3"
 
 var (
 	file_horizon_v1_mutations_proto_rawDescOnce sync.Once

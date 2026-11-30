@@ -1,134 +1,17 @@
 {
   "$defs": {
-    "horizon.v1.AreaScope": {
+    "Unit": {
       "additionalProperties": false,
-      "description": "AreaScope is one area, with or without its descendants.",
-      "properties": {
-        "area_id": {
-          "description": "area_id is the area.",
-          "type": "string"
-        },
-        "include_descendants": {
-          "description": "include_descendants also selects records in the area's descendants, each once.",
-          "type": "boolean"
-        }
-      },
-      "type": "object"
-    },
-    "horizon.v1.ExternalKey": {
-      "additionalProperties": false,
-      "description": "ExternalKey is a namespaced key an importer or agent attaches to find a resource it created before.",
-      "properties": {
-        "key": {
-          "description": "key is unique within the namespace and resource type.",
-          "type": "string"
-        },
-        "namespace": {
-          "description": "namespace groups keys from one source, such as horizon.demo.v1.",
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "horizon.v1.RecordState": {
-      "additionalProperties": false,
-      "description": "RecordState is one lifecycle state of a record, typed by kind. Give at most one of interest, inquiry, possibility, outcome, strategy, commitment.",
-      "properties": {
-        "commitment": {
-          "description": "commitment is a commitment state.",
-          "enum": [
-            "active",
-            "fulfilled",
-            "paused",
-            "proposed",
-            "withdrawn"
-          ],
-          "type": "string"
-        },
-        "inquiry": {
-          "description": "inquiry is an inquiry state.",
-          "enum": [
-            "answered",
-            "closed",
-            "open",
-            "paused"
-          ],
-          "type": "string"
-        },
-        "interest": {
-          "description": "interest is an interest state.",
-          "enum": [
-            "active",
-            "dormant",
-            "retired"
-          ],
-          "type": "string"
-        },
-        "outcome": {
-          "description": "outcome is an outcome state.",
-          "enum": [
-            "achieved",
-            "paused",
-            "proposed",
-            "pursuing",
-            "retired"
-          ],
-          "type": "string"
-        },
-        "possibility": {
-          "description": "possibility is a possibility state.",
-          "enum": [
-            "adopted",
-            "open",
-            "rejected",
-            "set_aside"
-          ],
-          "type": "string"
-        },
-        "strategy": {
-          "description": "strategy is a strategy state.",
-          "enum": [
-            "proposed",
-            "retired",
-            "selected",
-            "superseded"
-          ],
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "horizon.v1.Scope": {
-      "additionalProperties": false,
-      "description": "Scope selects records by membership: globally, in one area, or with no area at all. Give at most one of global, area, unassigned.",
-      "properties": {
-        "area": {
-          "$ref": "#/$defs/horizon.v1.AreaScope",
-          "description": "area selects an area's records."
-        },
-        "global": {
-          "$ref": "#/$defs/horizon.v1.Unit",
-          "description": "global selects every record."
-        },
-        "unassigned": {
-          "$ref": "#/$defs/horizon.v1.Unit",
-          "description": "unassigned selects records with no area."
-        }
-      },
-      "type": "object"
-    },
-    "horizon.v1.Unit": {
-      "additionalProperties": false,
-      "description": "Unit marks a choice that carries no value, such as the global scope or the end of a list.",
+      "description": "Marks a choice that carries no value, such as the global scope or the end of a list.",
       "properties": {},
       "type": "object"
     }
   },
   "additionalProperties": false,
-  "description": "ListRecordsRequest is the request of ListRecords.",
+  "description": "The request of ListRecords.",
   "properties": {
     "archive": {
-      "description": "archive says whether archived records are listed.",
+      "description": "Says whether archived records are listed.",
       "enum": [
         "exclude",
         "include",
@@ -137,11 +20,22 @@
       "type": "string"
     },
     "external_key": {
-      "$ref": "#/$defs/horizon.v1.ExternalKey",
-      "description": "external_key keeps the one record holding this key."
+      "additionalProperties": false,
+      "description": "Keeps the one record holding this key.",
+      "properties": {
+        "key": {
+          "description": "Unique within the namespace and resource type.",
+          "type": "string"
+        },
+        "namespace": {
+          "description": "Groups keys from one source, such as horizon.demo.v1.",
+          "type": "string"
+        }
+      },
+      "type": "object"
     },
     "kinds": {
-      "description": "kinds restricts the list to these kinds.",
+      "description": "Restricts the list to these kinds.",
       "items": {
         "enum": [
           "commitment",
@@ -156,19 +50,46 @@
       "type": "array"
     },
     "page_size": {
-      "description": "page_size is the most records to return.",
+      "description": "The most records to return.",
       "type": "integer"
     },
     "page_token": {
-      "description": "page_token continues a previous list.",
+      "description": "Continues a previous list.",
       "type": "string"
     },
     "scope": {
-      "$ref": "#/$defs/horizon.v1.Scope",
-      "description": "scope selects records by membership; global when absent."
+      "additionalProperties": false,
+      "description": "Selects records by membership; global when absent.",
+      "maxProperties": 1,
+      "properties": {
+        "area": {
+          "additionalProperties": false,
+          "description": "Selects an area's records.",
+          "properties": {
+            "area_id": {
+              "description": "The area.",
+              "type": "string"
+            },
+            "include_descendants": {
+              "description": "Also selects records in the area's descendants, each once.",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        "global": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects every record."
+        },
+        "unassigned": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects records with no area."
+        }
+      },
+      "type": "object"
     },
     "sort": {
-      "description": "sort orders the list.",
+      "description": "Orders the list.",
       "enum": [
         "created_asc",
         "title_asc",
@@ -177,31 +98,98 @@
       "type": "string"
     },
     "states": {
-      "description": "states restricts the list to records in one of these states. With kinds, each state's kind must be one of them.",
+      "description": "Restricts the list to records in one of these states. With kinds, each state's kind must be one of them.",
       "items": {
-        "$ref": "#/$defs/horizon.v1.RecordState"
+        "additionalProperties": false,
+        "description": "One lifecycle state of a record, typed by kind. Give exactly one of its fields.",
+        "maxProperties": 1,
+        "minProperties": 1,
+        "properties": {
+          "commitment": {
+            "description": "A commitment state.",
+            "enum": [
+              "active",
+              "fulfilled",
+              "paused",
+              "proposed",
+              "withdrawn"
+            ],
+            "type": "string"
+          },
+          "inquiry": {
+            "description": "An inquiry state.",
+            "enum": [
+              "answered",
+              "closed",
+              "open",
+              "paused"
+            ],
+            "type": "string"
+          },
+          "interest": {
+            "description": "An interest state.",
+            "enum": [
+              "active",
+              "dormant",
+              "retired"
+            ],
+            "type": "string"
+          },
+          "outcome": {
+            "description": "An outcome state.",
+            "enum": [
+              "achieved",
+              "paused",
+              "proposed",
+              "pursuing",
+              "retired"
+            ],
+            "type": "string"
+          },
+          "possibility": {
+            "description": "A possibility state.",
+            "enum": [
+              "adopted",
+              "open",
+              "rejected",
+              "set_aside"
+            ],
+            "type": "string"
+          },
+          "strategy": {
+            "description": "A strategy state.",
+            "enum": [
+              "proposed",
+              "retired",
+              "selected",
+              "superseded"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
       },
       "type": "array"
     },
     "tags": {
-      "description": "tags restricts the list to records carrying every one of these tags.",
+      "description": "Restricts the list to records carrying every one of these tags.",
       "items": {
         "type": "string"
       },
       "type": "array"
     },
     "updated_after": {
-      "description": "updated_after keeps records updated at or after this instant.",
+      "description": "Keeps records updated at or after this instant.",
       "format": "date-time",
       "type": "string"
     },
     "updated_before": {
-      "description": "updated_before keeps records updated before this instant.",
+      "description": "Keeps records updated before this instant.",
       "format": "date-time",
       "type": "string"
     },
     "view": {
-      "description": "view is how much of each record to return.",
+      "description": "How much of each record to return.",
       "enum": [
         "full",
         "summary"

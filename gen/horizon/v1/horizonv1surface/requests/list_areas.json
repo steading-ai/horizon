@@ -1,0 +1,34 @@
+{
+  "additionalProperties": false,
+  "description": "The request of ListAreas. Give at most one of parent_id, roots.",
+  "properties": {
+    "archive": {
+      "description": "Says whether archived areas are listed.",
+      "enum": [
+        "exclude",
+        "include",
+        "only"
+      ],
+      "type": "string"
+    },
+    "page_size": {
+      "description": "The most areas to return.",
+      "type": "integer"
+    },
+    "page_token": {
+      "description": "Continues a previous list.",
+      "type": "string"
+    },
+    "parent_id": {
+      "description": "Lists this area's children.",
+      "type": "string"
+    },
+    "roots": {
+      "additionalProperties": false,
+      "description": "Lists root areas.",
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "type": "object"
+}

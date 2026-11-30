@@ -1,0 +1,56 @@
+{
+  "additionalProperties": false,
+  "description": "The request of GetResourceHistory.",
+  "properties": {
+    "from_revision": {
+      "description": "The first revision to return.",
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "page_size": {
+      "description": "The most revisions to return.",
+      "type": "integer"
+    },
+    "page_token": {
+      "description": "Continues a previous list.",
+      "type": "string"
+    },
+    "ref": {
+      "additionalProperties": false,
+      "description": "The resource.",
+      "properties": {
+        "id": {
+          "description": "The resource's ULID or, inside a ChangeSet, a declared alias.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The resource's type.",
+          "enum": [
+            "allocation",
+            "area",
+            "assessment",
+            "changeset",
+            "contribution",
+            "decision",
+            "placement",
+            "record",
+            "reference",
+            "relation"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "to_revision": {
+      "description": "The last revision to return.",
+      "type": [
+        "integer",
+        "string"
+      ]
+    }
+  },
+  "type": "object"
+}

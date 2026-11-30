@@ -1,0 +1,182 @@
+{
+  "properties": {
+    "contributions": {
+      "items": {
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "external_keys": {
+            "items": {
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "namespace": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "finding",
+              "observation",
+              "question",
+              "reflection",
+              "synthesis"
+            ],
+            "type": "string"
+          },
+          "meta": {
+            "properties": {
+              "changeset_id": {
+                "type": "string"
+              },
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "revision": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "updated_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "uri": {
+                "type": "string"
+              },
+              "writer": {
+                "properties": {
+                  "display_name": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "agent",
+                      "service",
+                      "user"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "provenance": {
+            "properties": {
+              "attributed_to": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "agent",
+                      "person",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "uri": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "explanation": {
+                "type": "string"
+              },
+              "origin": {
+                "enum": [
+                  "agent_interpretation",
+                  "direct_statement",
+                  "import"
+                ],
+                "type": "string"
+              },
+              "sources": {
+                "items": {
+                  "properties": {
+                    "locator": {
+                      "type": "string"
+                    },
+                    "reference_id": {
+                      "type": "string"
+                    },
+                    "reference_revision": {
+                      "type": [
+                        "integer",
+                        "string"
+                      ]
+                    },
+                    "source_time": {
+                      "format": "date-time",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "superseded_by_id": {
+            "type": "string"
+          },
+          "supersedes_id": {
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "next_page_token": {
+      "type": "string"
+    },
+    "snapshot": {
+      "properties": {
+        "observed_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "watermark": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "superseded_excluded": {
+      "type": "boolean"
+    }
+  },
+  "type": "object"
+}

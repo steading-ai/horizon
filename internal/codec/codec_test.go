@@ -383,3 +383,31 @@ var _ = Describe("An unknown field on the Connect wire", func() {
 		Expect(res.GetCursor()).To(Equal(int64(7)))
 	})
 })
+
+var _ = Describe("Numeric JSON", func() {
+	It("writes a 64-bit integer as a number where a double holds it exactly, and reads back what it writes", func() {
+		mutated := &horizonv1.MutationResult{Changed: true, Cursor: 42, Resources: []*horizonv1.MutatedResource{{
+			MutationIndexes: []int32{0},
+			Resource: &horizonv1.Resource{Resource: &horizonv1.Resource_Area{Area: &horizonv1.Area{
+				Id: "a", Meta: &horizonv1.ResourceMeta{Revision: 7}}}},
+		}}}
+		raw, err := codec.MarshalNumeric(mutated)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(string(raw)).To(ContainSubstring(`"cursor":42`))
+		Expect(string(raw)).To(ContainSubstring(`"revision":7`))
+		back := &horizonv1.MutationResult{}
+		Expect(codec.Unmarshal(raw, back)).To(Succeed())
+		Expect(proto.Equal(back, mutated)).To(BeTrue())
+
+		By("a value beyond what a double holds exactly stays a string, so nothing reads it wrong")
+		big := &horizonv1.ErrorDetail{CurrentRevision: proto.Int64(1 << 60), ExpectedRevision: proto.Int64(-(1 << 53)), Reason: horizonv1.ErrorReason_ERROR_REASON_REVISION_CONFLICT}
+		raw, err = codec.MarshalNumeric(big)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(string(raw)).To(ContainSubstring(fmt.Sprintf(`"current_revision":"%d"`, int64(1<<60))))
+		Expect(string(raw)).To(ContainSubstring(fmt.Sprintf(`"expected_revision":"%d"`, -(int64(1) << 53))))
+		Expect(string(raw)).To(ContainSubstring(`"reason":"revision_conflict"`), "enums stay short")
+		backBig := &horizonv1.ErrorDetail{}
+		Expect(codec.Unmarshal(raw, backBig)).To(Succeed())
+		Expect(proto.Equal(backBig, big)).To(BeTrue())
+	})
+})

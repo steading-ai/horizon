@@ -1,0 +1,196 @@
+{
+  "additionalProperties": false,
+  "description": "The request of TransitionRecord.",
+  "properties": {
+    "idempotency_key": {
+      "description": "Identifies this intended action. Required; reuse it to retry.",
+      "type": "string"
+    },
+    "mutation": {
+      "additionalProperties": false,
+      "description": "The operation. Required.",
+      "properties": {
+        "authority_basis": {
+          "additionalProperties": false,
+          "description": "The basis for activating or resuming a commitment. Given, it replaces the record's basis, whose earlier value stays in history; absent, the record's own basis must satisfy the guard.",
+          "properties": {
+            "decision_ids": {
+              "description": "Recorded Decisions the authority rests on. At least one reference or decision is required.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "explanation": {
+              "description": "Says what the authority is.",
+              "type": "string"
+            },
+            "kind": {
+              "description": "A direct decision or an existing delegation.",
+              "enum": [
+                "direct_decision",
+                "existing_delegation"
+              ],
+              "type": "string"
+            },
+            "reference_ids": {
+              "description": "Source References for the authority.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "decision_maker": {
+          "additionalProperties": false,
+          "description": "Who decided the transition of a commitment. Given, it replaces the record's decision-maker; absent, the record's own must satisfy the guard.",
+          "properties": {
+            "kind": {
+              "description": "A person, an agent, or unknown.",
+              "enum": [
+                "agent",
+                "person",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "description": "How the actor is named, such as a person's name or an agent's label.",
+              "type": "string"
+            },
+            "uri": {
+              "description": "Optionally identifies the actor elsewhere.",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "expected_revision": {
+          "description": "The record's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "reason": {
+          "description": "Optionally says why.",
+          "type": "string"
+        },
+        "record_id": {
+          "description": "The record to transition. Required.",
+          "type": "string"
+        },
+        "to": {
+          "additionalProperties": false,
+          "description": "The new state, in the enum of the record's kind. Required.",
+          "maxProperties": 1,
+          "minProperties": 1,
+          "properties": {
+            "commitment": {
+              "description": "A commitment state.",
+              "enum": [
+                "active",
+                "fulfilled",
+                "paused",
+                "proposed",
+                "withdrawn"
+              ],
+              "type": "string"
+            },
+            "inquiry": {
+              "description": "An inquiry state.",
+              "enum": [
+                "answered",
+                "closed",
+                "open",
+                "paused"
+              ],
+              "type": "string"
+            },
+            "interest": {
+              "description": "An interest state.",
+              "enum": [
+                "active",
+                "dormant",
+                "retired"
+              ],
+              "type": "string"
+            },
+            "outcome": {
+              "description": "An outcome state.",
+              "enum": [
+                "achieved",
+                "paused",
+                "proposed",
+                "pursuing",
+                "retired"
+              ],
+              "type": "string"
+            },
+            "possibility": {
+              "description": "A possibility state.",
+              "enum": [
+                "adopted",
+                "open",
+                "rejected",
+                "set_aside"
+              ],
+              "type": "string"
+            },
+            "strategy": {
+              "description": "A strategy state.",
+              "enum": [
+                "proposed",
+                "retired",
+                "selected",
+                "superseded"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "record_id",
+        "to"
+      ],
+      "type": "object"
+    },
+    "rationale": {
+      "description": "Optionally says why, and is recorded on the ChangeSet.",
+      "type": "string"
+    },
+    "sources": {
+      "description": "Optionally cite the change's basis, recorded on the ChangeSet.",
+      "items": {
+        "additionalProperties": false,
+        "description": "Cites a Reference as the basis for some content, with the part of it that was used.",
+        "properties": {
+          "locator": {
+            "description": "Identifies the relevant part of the source, such as a line range or a timestamp within a conversation.",
+            "type": "string"
+          },
+          "reference_id": {
+            "description": "The cited Reference's ID, or an alias inside a ChangeSet.",
+            "type": "string"
+          },
+          "source_time": {
+            "description": "When the cited material was said, written, or observed, as distinct from when it was recorded here.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "idempotency_key",
+    "mutation"
+  ],
+  "type": "object"
+}

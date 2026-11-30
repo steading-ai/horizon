@@ -1,112 +1,98 @@
 {
   "$defs": {
-    "horizon.v1.AreaScope": {
+    "Unit": {
       "additionalProperties": false,
-      "description": "AreaScope is one area, with or without its descendants.",
-      "properties": {
-        "area_id": {
-          "description": "area_id is the area.",
-          "type": "string"
-        },
-        "include_descendants": {
-          "description": "include_descendants also selects records in the area's descendants, each once.",
-          "type": "boolean"
-        }
-      },
-      "type": "object"
-    },
-    "horizon.v1.ContextBudget": {
-      "additionalProperties": false,
-      "description": "ContextBudget bounds a context read, in records and characters rather than tokens.",
-      "properties": {
-        "max_chars_per_item": {
-          "description": "max_chars_per_item bounds each item's longest text fields.",
-          "type": "integer"
-        },
-        "max_items_per_section": {
-          "description": "max_items_per_section is the most items in one section.",
-          "type": "integer"
-        },
-        "max_total_chars": {
-          "description": "max_total_chars bounds the whole response's text.",
-          "type": "integer"
-        }
-      },
-      "type": "object"
-    },
-    "horizon.v1.ResourceRef": {
-      "additionalProperties": false,
-      "description": "ResourceRef is a typed reference to one resource by its ID.",
-      "properties": {
-        "id": {
-          "description": "id is the resource's ULID or, inside a ChangeSet, a declared alias.",
-          "type": "string"
-        },
-        "type": {
-          "description": "type is the resource's type.",
-          "enum": [
-            "allocation",
-            "area",
-            "assessment",
-            "changeset",
-            "contribution",
-            "decision",
-            "placement",
-            "record",
-            "reference",
-            "relation"
-          ],
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "horizon.v1.Scope": {
-      "additionalProperties": false,
-      "description": "Scope selects records by membership: globally, in one area, or with no area at all. Give at most one of global, area, unassigned.",
-      "properties": {
-        "area": {
-          "$ref": "#/$defs/horizon.v1.AreaScope",
-          "description": "area selects an area's records."
-        },
-        "global": {
-          "$ref": "#/$defs/horizon.v1.Unit",
-          "description": "global selects every record."
-        },
-        "unassigned": {
-          "$ref": "#/$defs/horizon.v1.Unit",
-          "description": "unassigned selects records with no area."
-        }
-      },
-      "type": "object"
-    },
-    "horizon.v1.Unit": {
-      "additionalProperties": false,
-      "description": "Unit marks a choice that carries no value, such as the global scope or the end of a list.",
+      "description": "Marks a choice that carries no value, such as the global scope or the end of a list.",
       "properties": {},
       "type": "object"
     }
   },
   "additionalProperties": false,
-  "description": "GetContextRequest is the request of GetContext.",
+  "description": "The request of GetContext.",
   "properties": {
     "budget": {
-      "$ref": "#/$defs/horizon.v1.ContextBudget",
-      "description": "budget bounds the response."
+      "additionalProperties": false,
+      "description": "Bounds the response.",
+      "properties": {
+        "max_chars_per_item": {
+          "description": "Bounds each item's longest text fields.",
+          "type": "integer"
+        },
+        "max_items_per_section": {
+          "description": "The most items in one section.",
+          "type": "integer"
+        },
+        "max_total_chars": {
+          "description": "Bounds the whole response's text.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
     },
     "focus": {
-      "description": "focus are resources returned in full beside the sections, counted against the budget; Traverse walks their neighborhoods.",
+      "description": "Resources returned in full beside the sections, counted against the budget; Traverse walks their neighborhoods.",
       "items": {
-        "$ref": "#/$defs/horizon.v1.ResourceRef"
+        "additionalProperties": false,
+        "description": "A typed reference to one resource by its ID.",
+        "properties": {
+          "id": {
+            "description": "The resource's ULID or, inside a ChangeSet, a declared alias.",
+            "type": "string"
+          },
+          "type": {
+            "description": "The resource's type.",
+            "enum": [
+              "allocation",
+              "area",
+              "assessment",
+              "changeset",
+              "contribution",
+              "decision",
+              "placement",
+              "record",
+              "reference",
+              "relation"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
       },
       "type": "array"
     },
     "scope": {
-      "$ref": "#/$defs/horizon.v1.Scope",
-      "description": "scope is the scope to assemble; global when absent."
+      "additionalProperties": false,
+      "description": "The scope to assemble; global when absent.",
+      "maxProperties": 1,
+      "properties": {
+        "area": {
+          "additionalProperties": false,
+          "description": "Selects an area's records.",
+          "properties": {
+            "area_id": {
+              "description": "The area.",
+              "type": "string"
+            },
+            "include_descendants": {
+              "description": "Also selects records in the area's descendants, each once.",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        "global": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects every record."
+        },
+        "unassigned": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects records with no area."
+        }
+      },
+      "type": "object"
     },
     "sections": {
-      "description": "sections are the sections to assemble; every section but changes when empty.",
+      "description": "The sections to assemble; every section but changes when empty.",
       "items": {
         "enum": [
           "assessments",
@@ -126,11 +112,8 @@
       "type": "array"
     },
     "since_cursor": {
-      "description": "since_cursor is an earlier change cursor; the changes section lists what changed after it.",
-      "type": [
-        "integer",
-        "string"
-      ]
+      "description": "An earlier change cursor; the changes section lists what changed after it.",
+      "type": "integer"
     }
   },
   "type": "object"

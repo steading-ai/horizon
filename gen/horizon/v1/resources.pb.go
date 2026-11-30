@@ -3338,7 +3338,7 @@ func (*Record_Commitment) isRecord_Payload() {}
 // RecordState is one lifecycle state of a record, typed by kind.
 type RecordState struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// state is the state, in the enum of the record's kind.
+	// state is the state, in the enum of the record's kind. Required.
 	//
 	// Types that are valid to be assigned to State:
 	//
@@ -5229,7 +5229,7 @@ const file_horizon_v1_resources_proto_rawDesc = "" +
 	"\n" +
 	"commitment\x18\x10 \x01(\v2\x16.horizon.v1.CommitmentH\x00R\n" +
 	"commitmentB\t\n" +
-	"\apayload\"\xf5\x02\n" +
+	"\apayload\"\xfb\x02\n" +
 	"\vRecordState\x127\n" +
 	"\binterest\x18\x01 \x01(\x0e2\x19.horizon.v1.InterestStateH\x00R\binterest\x124\n" +
 	"\ainquiry\x18\x02 \x01(\x0e2\x18.horizon.v1.InquiryStateH\x00R\ainquiry\x12@\n" +
@@ -5238,8 +5238,8 @@ const file_horizon_v1_resources_proto_rawDesc = "" +
 	"\bstrategy\x18\x05 \x01(\x0e2\x19.horizon.v1.StrategyStateH\x00R\bstrategy\x12=\n" +
 	"\n" +
 	"commitment\x18\x06 \x01(\x0e2\x1b.horizon.v1.CommitmentStateH\x00R\n" +
-	"commitmentB\a\n" +
-	"\x05state\"\xd9\x03\n" +
+	"commitmentB\r\n" +
+	"\x05state\x12\x04\x88\xe1\x18\x01\"\xd9\x03\n" +
 	"\tReference\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xf0\xe0\x18\x02R\x02id\x122\n" +
 	"\x04meta\x18\x02 \x01(\v2\x18.horizon.v1.ResourceMetaB\x04\xf0\xe0\x18\x02R\x04meta\x12\x10\n" +

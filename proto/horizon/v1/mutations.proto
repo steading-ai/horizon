@@ -89,7 +89,7 @@ message UpdateAreaMutation {
   // update_mask names the patch fields to assign, as paths relative to the
   // patch, such as "name" or "description"; each takes the patch's
   // value, even an empty one, and a repeated field is replaced whole.
-  google.protobuf.FieldMask update_mask = 4;
+  google.protobuf.FieldMask update_mask = 4 [(horizon.v1.mask_of) = "patch"];
   // clear_mask names the patch's optional fields to clear, as paths like
   // update_mask's, which it may not overlap.
   google.protobuf.FieldMask clear_mask = 5;
@@ -104,8 +104,9 @@ message MoveAreaMutation {
   // expected_revision is the area's revision as last read, or 0 for one
   // created by alias in the same ChangeSet.
   int64 expected_revision = 2;
-  // destination is the new parent.
+  // destination is the new parent. Required.
   oneof destination {
+    option (horizon.v1.oneof_required) = true;
     // parent_id makes the area a child of this area.
     string parent_id = 3;
     // root makes the area a root area.
@@ -267,7 +268,7 @@ message UpdateRecordMutation {
   // update_mask names the patch fields to assign, as paths relative to the
   // patch, such as "title" or "outcome.criteria"; each takes the patch's
   // value, even an empty one, and a repeated field is replaced whole.
-  google.protobuf.FieldMask update_mask = 4;
+  google.protobuf.FieldMask update_mask = 4 [(horizon.v1.mask_of) = "patch"];
   // clear_mask names the patch's optional fields to clear, as paths like
   // update_mask's, which it may not overlap.
   google.protobuf.FieldMask clear_mask = 5;
@@ -383,7 +384,7 @@ message UpdateReferenceMutation {
   // update_mask names the patch fields to assign, as paths relative to the
   // patch, such as "label" or "excerpt"; each takes the patch's
   // value, even an empty one, and a repeated field is replaced whole.
-  google.protobuf.FieldMask update_mask = 4;
+  google.protobuf.FieldMask update_mask = 4 [(horizon.v1.mask_of) = "patch"];
   // clear_mask names the patch's optional fields to clear, as paths like
   // update_mask's, which it may not overlap.
   google.protobuf.FieldMask clear_mask = 5;
@@ -440,7 +441,7 @@ message UpdateRelationMutation {
   // update_mask names the patch fields to assign, as paths relative to the
   // patch, such as "rationale" or "provenance"; each takes the patch's
   // value, even an empty one, and a repeated field is replaced whole.
-  google.protobuf.FieldMask update_mask = 4;
+  google.protobuf.FieldMask update_mask = 4 [(horizon.v1.mask_of) = "patch"];
   // clear_mask names the patch's optional fields to clear, as paths like
   // update_mask's, which it may not overlap.
   google.protobuf.FieldMask clear_mask = 5;
@@ -597,8 +598,9 @@ message SetPlanningPlacementMutation {
   // scope is the roadmap to place it on. Required.
   PlacementScope scope = 3 [(horizon.v1.field_behavior) = FIELD_BEHAVIOR_REQUIRED];
   // precondition guards against overwriting a placement the caller has not
-  // seen.
+  // seen. Required.
   oneof precondition {
+    option (horizon.v1.oneof_required) = true;
     // expected_revision is the existing placement's revision as last read.
     int64 expected_revision = 4;
     // create_if_absent creates the placement, and fails with
@@ -636,8 +638,9 @@ message RemovePlanningPlacementMutation {
 // Mutation is one operation of a ChangeSet: exactly one of the standalone
 // mutations.
 message Mutation {
-  // operation is the mutation.
+  // operation is the mutation. Required.
   oneof operation {
+    option (horizon.v1.oneof_required) = true;
     // create_area creates an area.
     CreateAreaMutation create_area = 1;
     // update_area edits an area.
@@ -759,8 +762,9 @@ message ExternalKeyAbsentPrecondition {
 // one fails the ChangeSet with revision_conflict or duplicate_external_key
 // and writes nothing.
 message Precondition {
-  // condition is the fact.
+  // condition is the fact. Required.
   oneof condition {
+    option (horizon.v1.oneof_required) = true;
     // revision requires a resource to be at a revision.
     RevisionPrecondition revision = 1;
     // external_key_absent requires an external key to be unused.

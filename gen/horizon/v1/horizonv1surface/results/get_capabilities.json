@@ -1,0 +1,132 @@
+{
+  "properties": {
+    "api_version": {
+      "type": "string"
+    },
+    "build_version": {
+      "type": "string"
+    },
+    "demo_content": {
+      "type": "boolean"
+    },
+    "instance_id": {
+      "type": "string"
+    },
+    "limits": {
+      "properties": {
+        "default_page_size": {
+          "type": "integer"
+        },
+        "default_traverse_depth": {
+          "type": "integer"
+        },
+        "max_changeset_mutations": {
+          "type": "integer"
+        },
+        "max_context_chars": {
+          "type": "integer"
+        },
+        "max_excerpt_chars": {
+          "type": "integer"
+        },
+        "max_page_size": {
+          "type": "integer"
+        },
+        "max_request_bytes": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "max_traverse_depth": {
+          "type": "integer"
+        },
+        "max_traverse_links": {
+          "type": "integer"
+        },
+        "max_traverse_nodes": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "mutations": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "record_kinds": {
+      "items": {
+        "enum": [
+          "commitment",
+          "inquiry",
+          "interest",
+          "outcome",
+          "possibility",
+          "strategy"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "relation_rules": {
+      "items": {
+        "properties": {
+          "acyclic": {
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "advances",
+              "challenges",
+              "informs",
+              "inspires",
+              "precedes",
+              "relates_to",
+              "supersedes",
+              "supports"
+            ],
+            "type": "string"
+          },
+          "same_kind": {
+            "type": "boolean"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "targets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "resource_types": {
+      "items": {
+        "enum": [
+          "allocation",
+          "area",
+          "assessment",
+          "changeset",
+          "contribution",
+          "decision",
+          "placement",
+          "record",
+          "reference",
+          "relation"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "type": "object"
+}

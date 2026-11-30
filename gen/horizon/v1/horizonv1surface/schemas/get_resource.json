@@ -1,15 +1,29 @@
 {
-  "$defs": {
-    "horizon.v1.ResourceRef": {
+  "additionalProperties": false,
+  "description": "The request of GetResource. Give exactly one of ref, uri.",
+  "oneOf": [
+    {
+      "required": [
+        "ref"
+      ]
+    },
+    {
+      "required": [
+        "uri"
+      ]
+    }
+  ],
+  "properties": {
+    "ref": {
       "additionalProperties": false,
-      "description": "ResourceRef is a typed reference to one resource by its ID.",
+      "description": "The resource's type and ID.",
       "properties": {
         "id": {
-          "description": "id is the resource's ULID or, inside a ChangeSet, a declared alias.",
+          "description": "The resource's ULID or, inside a ChangeSet, a declared alias.",
           "type": "string"
         },
         "type": {
-          "description": "type is the resource's type.",
+          "description": "The resource's type.",
           "enum": [
             "allocation",
             "area",
@@ -26,31 +40,17 @@
         }
       },
       "type": "object"
-    }
-  },
-  "additionalProperties": false,
-  "description": "GetResourceRequest is the request of GetResource. Give at most one of ref, uri.",
-  "properties": {
-    "ref": {
-      "$ref": "#/$defs/horizon.v1.ResourceRef",
-      "description": "ref is the resource's type and ID."
     },
     "revision": {
-      "description": "revision selects a historical revision; the current one when absent. It and snapshot are exclusive.",
-      "type": [
-        "integer",
-        "string"
-      ]
+      "description": "Selects a historical revision; the current one when absent. It and snapshot are exclusive.",
+      "type": "integer"
     },
     "snapshot": {
-      "description": "snapshot reads the resource as of a watermark; the latest when absent.",
-      "type": [
-        "integer",
-        "string"
-      ]
+      "description": "Reads the resource as of a watermark; the latest when absent.",
+      "type": "integer"
     },
     "uri": {
-      "description": "uri is the resource's URI; one naming another instance is refused.",
+      "description": "The resource's URI; one naming another instance is refused.",
       "type": "string"
     }
   },

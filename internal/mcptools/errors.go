@@ -83,7 +83,7 @@ func failure(tool string, err error, key string) Result {
 			if detail, ok := msg.(*horizonv1.ErrorDetail); ok && e.NextStep == "" {
 				e.NextStep = nextSteps[detail.GetReason()]
 			}
-			if raw, merr := codec.Marshal(msg); merr == nil {
+			if raw, merr := codec.MarshalNumeric(msg); merr == nil {
 				e.Details = append(e.Details, raw)
 			}
 		}
@@ -91,7 +91,7 @@ func failure(tool string, err error, key string) Result {
 	if key != "" && e.NextStep != "" {
 		e.NextStep += " A retry of this same action reuses idempotency_key " + key + "."
 	}
-	text, _ := json.MarshalIndent(e, "", "  ")
+	text, _ := json.Marshal(e)
 	var structured map[string]any
 	_ = json.Unmarshal(text, &structured)
 	return Result{Text: string(text), Structured: structured, IsError: true}

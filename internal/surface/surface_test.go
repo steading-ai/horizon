@@ -1,11 +1,14 @@
 package surface_test
 
 import (
+	"encoding/json"
+
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	"google.golang.org/protobuf/proto"
 
 	horizonv1 "github.com/steading-ai/horizon/gen/horizon/v1"
+	"github.com/steading-ai/horizon/gen/horizon/v1/horizonv1surface"
 	"github.com/steading-ai/horizon/internal/surface"
 )
 
@@ -64,5 +67,73 @@ var _ = Describe("A mutation's idempotency key", func() {
 		key, minted := surface.Procedure{}.Key(proto.Clone(&horizonv1.ListAreasRequest{}))
 		Expect(key).To(BeEmpty())
 		Expect(minted).To(BeFalse())
+	})
+})
+
+var _ = Describe("Turning a tool's arguments into its request", func() {
+	tool := func(name string) surface.Tool {
+		for _, t := range horizonv1surface.HorizonServiceTools {
+			if t.Name == name {
+				return t
+			}
+		}
+		Fail("no tool " + name)
+		return surface.Tool{}
+	}
+	request := func(name, args string) map[string]any {
+		GinkgoHelper()
+		raw, err := tool(name).Arguments(json.RawMessage(args), horizonv1surface.HorizonServiceMasks)
+		Expect(err).NotTo(HaveOccurred())
+		var out map[string]any
+		Expect(json.Unmarshal(raw, &out)).To(Succeed())
+		return out
+	}
+
+	It("moves the mutation's fields under it, and derives the mask from the patch", func() {
+		Expect(request("update_record", `{"idempotency_key":"k","rationale":"why","record_id":"r","expected_revision":3,
+			"patch":{"title":"T","tags":[],"outcome":{"criteria":[],"target_date":"2027-01-01"}}}`)).To(Equal(map[string]any{
+			"idempotency_key": "k", "rationale": "why",
+			"mutation": map[string]any{"record_id": "r", "expected_revision": float64(3),
+				"patch":       map[string]any{"title": "T", "tags": []any{}, "outcome": map[string]any{"criteria": []any{}, "target_date": "2027-01-01"}},
+				"update_mask": []any{"outcome.criteria", "outcome.target_date", "tags", "title"}},
+		}))
+	})
+
+	It("derives no path from a null, and no mask from a patch that gives nothing", func() {
+		req := request("update_record", `{"record_id":"r","patch":{"title":"T","body":null,"outcome":{"scale":null}}}`)
+		Expect(req["mutation"]).To(HaveKeyWithValue("update_mask", []any{"title"}))
+		empty := request("update_record", `{"record_id":"r","patch":{"outcome":{}},"clear_mask":["body"]}`)
+		Expect(empty["mutation"]).NotTo(HaveKey("update_mask"))
+		Expect(empty["mutation"]).To(HaveKeyWithValue("clear_mask", []any{"body"}))
+	})
+
+	It("keeps a mask the call gives, in either spelling", func() {
+		for _, key := range []string{"update_mask", "updateMask"} {
+			req := request("update_area", `{"area_id":"a","patch":{"name":"N","description":"D"},"`+key+`":["name"]}`)
+			Expect(req["mutation"]).To(HaveKeyWithValue(key, []any{"name"}))
+			Expect(req["mutation"]).To(HaveLen(3))
+		}
+	})
+
+	It("derives each update's mask inside a ChangeSet, whose mutations are not inlined", func() {
+		req := request("apply_change_set", `{"mutations":[{"update_reference":{"reference_id":"x","patch":{"label":"L"}}},{"archive_record":{"record_id":"r"}}]}`)
+		Expect(req["mutations"]).To(Equal([]any{
+			map[string]any{"update_reference": map[string]any{"reference_id": "x", "patch": map[string]any{"label": "L"}, "update_mask": []any{"label"}}},
+			map[string]any{"archive_record": map[string]any{"record_id": "r"}},
+		}))
+	})
+
+	It("refuses a nested mutation and an unknown argument, naming the tool's arguments", func() {
+		_, err := tool("create_area").Arguments(json.RawMessage(`{"mutation":{"name":"x"}}`), nil)
+		Expect(err).To(MatchError(ContainSubstring("beside the others")))
+		_, err = tool("create_area").Arguments(json.RawMessage(`{"label":"x"}`), nil)
+		Expect(err).To(MatchError(SatisfyAll(ContainSubstring(`"label"`), ContainSubstring("idempotency_key, name, parent_id"))))
+		_, err = tool("create_area").Arguments(json.RawMessage(`[1]`), nil)
+		Expect(err).To(MatchError(ContainSubstring("not a JSON object")))
+	})
+
+	It("takes no arguments at all as an empty request", func() {
+		Expect(request("get_change_head", ``)).To(BeEmpty())
+		Expect(request("get_change_head", `null`)).To(BeEmpty())
 	})
 })

@@ -43,13 +43,14 @@ var HorizonServiceGroups = []surface.Group{
 // canonical command, then its conveniences, in the contract's order.
 var HorizonServiceCommands = []surface.Command{
 	{
-		Path:        "capabilities",
-		Use:         "capabilities",
-		Short:       "GetCapabilities returns the API and build versions, the instance, the supported resources and mutations, and the request and output bounds.",
-		Long:        "GetCapabilities returns the API and build versions, the instance, the supported resources and mutations, and the request and output bounds.\n\nThe request is the procedure's GetCapabilitiesRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
-		Method:      horizonServiceMethods.ByName("GetCapabilities"),
-		NewRequest:  func() proto.Message { return new(v1.GetCapabilitiesRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetCapabilitiesResponse) },
+		Path:          "capabilities",
+		Use:           "capabilities",
+		Short:         "GetCapabilities returns the API and build versions, the instance, the supported resources and mutations, and the request and output bounds.",
+		Long:          "GetCapabilities returns the API and build versions, the instance, the supported resources and mutations, and the request and output bounds.\n\nThe request is the procedure's GetCapabilitiesRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
+		Method:        horizonServiceMethods.ByName("GetCapabilities"),
+		RequestSchema: getCapabilitiesRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetCapabilitiesRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetCapabilitiesResponse) },
 	},
 	{
 		Path:  "get",
@@ -62,9 +63,10 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "revision", Path: "revision", Kind: surface.FlagString, Usage: "revision selects a historical revision; the current one when absent."},
 			{Name: "snapshot", Path: "snapshot", Kind: surface.FlagString, Usage: "snapshot reads the resource as of a watermark; the latest when absent."},
 		},
-		Method:      horizonServiceMethods.ByName("GetResource"),
-		NewRequest:  func() proto.Message { return new(v1.GetResourceRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetResourceResponse) },
+		Method:        horizonServiceMethods.ByName("GetResource"),
+		RequestSchema: getResourceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetResourceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetResourceResponse) },
 	},
 	{
 		Path:  "area get",
@@ -80,9 +82,10 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "ref.type", Value: "area"},
 		},
-		Method:      horizonServiceMethods.ByName("GetResource"),
-		NewRequest:  func() proto.Message { return new(v1.GetResourceRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetResourceResponse) },
+		Method:        horizonServiceMethods.ByName("GetResource"),
+		RequestSchema: getResourceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetResourceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetResourceResponse) },
 	},
 	{
 		Path:  "record get",
@@ -98,9 +101,10 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "ref.type", Value: "record"},
 		},
-		Method:      horizonServiceMethods.ByName("GetResource"),
-		NewRequest:  func() proto.Message { return new(v1.GetResourceRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetResourceResponse) },
+		Method:        horizonServiceMethods.ByName("GetResource"),
+		RequestSchema: getResourceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetResourceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetResourceResponse) },
 	},
 	{
 		Path:  "reference get",
@@ -116,9 +120,10 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "ref.type", Value: "reference"},
 		},
-		Method:      horizonServiceMethods.ByName("GetResource"),
-		NewRequest:  func() proto.Message { return new(v1.GetResourceRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetResourceResponse) },
+		Method:        horizonServiceMethods.ByName("GetResource"),
+		RequestSchema: getResourceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetResourceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetResourceResponse) },
 	},
 	{
 		Path:  "contribution get",
@@ -134,9 +139,10 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "ref.type", Value: "contribution"},
 		},
-		Method:      horizonServiceMethods.ByName("GetResource"),
-		NewRequest:  func() proto.Message { return new(v1.GetResourceRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetResourceResponse) },
+		Method:        horizonServiceMethods.ByName("GetResource"),
+		RequestSchema: getResourceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetResourceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetResourceResponse) },
 	},
 	{
 		Path:  "decision get",
@@ -152,9 +158,10 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "ref.type", Value: "decision"},
 		},
-		Method:      horizonServiceMethods.ByName("GetResource"),
-		NewRequest:  func() proto.Message { return new(v1.GetResourceRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetResourceResponse) },
+		Method:        horizonServiceMethods.ByName("GetResource"),
+		RequestSchema: getResourceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetResourceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetResourceResponse) },
 	},
 	{
 		Path:  "assessment get",
@@ -170,9 +177,10 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "ref.type", Value: "assessment"},
 		},
-		Method:      horizonServiceMethods.ByName("GetResource"),
-		NewRequest:  func() proto.Message { return new(v1.GetResourceRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetResourceResponse) },
+		Method:        horizonServiceMethods.ByName("GetResource"),
+		RequestSchema: getResourceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetResourceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetResourceResponse) },
 	},
 	{
 		Path:  "relation get",
@@ -188,9 +196,10 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "ref.type", Value: "relation"},
 		},
-		Method:      horizonServiceMethods.ByName("GetResource"),
-		NewRequest:  func() proto.Message { return new(v1.GetResourceRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetResourceResponse) },
+		Method:        horizonServiceMethods.ByName("GetResource"),
+		RequestSchema: getResourceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetResourceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetResourceResponse) },
 	},
 	{
 		Path:  "placement get",
@@ -206,9 +215,10 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "ref.type", Value: "placement"},
 		},
-		Method:      horizonServiceMethods.ByName("GetResource"),
-		NewRequest:  func() proto.Message { return new(v1.GetResourceRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetResourceResponse) },
+		Method:        horizonServiceMethods.ByName("GetResource"),
+		RequestSchema: getResourceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetResourceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetResourceResponse) },
 	},
 	{
 		Path:  "allocation get",
@@ -224,9 +234,10 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "ref.type", Value: "allocation"},
 		},
-		Method:      horizonServiceMethods.ByName("GetResource"),
-		NewRequest:  func() proto.Message { return new(v1.GetResourceRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetResourceResponse) },
+		Method:        horizonServiceMethods.ByName("GetResource"),
+		RequestSchema: getResourceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetResourceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetResourceResponse) },
 	},
 	{
 		Path:  "changeset get",
@@ -242,9 +253,10 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "ref.type", Value: "changeset"},
 		},
-		Method:      horizonServiceMethods.ByName("GetResource"),
-		NewRequest:  func() proto.Message { return new(v1.GetResourceRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetResourceResponse) },
+		Method:        horizonServiceMethods.ByName("GetResource"),
+		RequestSchema: getResourceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetResourceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetResourceResponse) },
 	},
 	{
 		Path:  "lookup",
@@ -257,9 +269,10 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "namespace", Path: "namespace", Kind: surface.FlagString, Usage: "namespace is the key's namespace."},
 			{Name: "key", Path: "key", Kind: surface.FlagString, Usage: "key is the key."},
 		},
-		Method:      horizonServiceMethods.ByName("LookupExternalKey"),
-		NewRequest:  func() proto.Message { return new(v1.LookupExternalKeyRequest) },
-		NewResponse: func() proto.Message { return new(v1.LookupExternalKeyResponse) },
+		Method:        horizonServiceMethods.ByName("LookupExternalKey"),
+		RequestSchema: lookupExternalKeyRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.LookupExternalKeyRequest) },
+		NewResponse:   func() proto.Message { return new(v1.LookupExternalKeyResponse) },
 	},
 	{
 		Path:  "area list",
@@ -273,9 +286,10 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "page-size", Path: "page_size", Kind: surface.FlagString, Usage: "page_size is the most areas to return."},
 			{Name: "page-token", Path: "page_token", Kind: surface.FlagString, Usage: "page_token continues a previous list."},
 		},
-		Method:      horizonServiceMethods.ByName("ListAreas"),
-		NewRequest:  func() proto.Message { return new(v1.ListAreasRequest) },
-		NewResponse: func() proto.Message { return new(v1.ListAreasResponse) },
+		Method:        horizonServiceMethods.ByName("ListAreas"),
+		RequestSchema: listAreasRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ListAreasRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ListAreasResponse) },
 	},
 	{
 		Path:  "record list",
@@ -295,9 +309,10 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "page-size", Path: "page_size", Kind: surface.FlagString, Usage: "page_size is the most records to return."},
 			{Name: "page-token", Path: "page_token", Kind: surface.FlagString, Usage: "page_token continues a previous list."},
 		},
-		Method:      horizonServiceMethods.ByName("ListRecords"),
-		NewRequest:  func() proto.Message { return new(v1.ListRecordsRequest) },
-		NewResponse: func() proto.Message { return new(v1.ListRecordsResponse) },
+		Method:        horizonServiceMethods.ByName("ListRecords"),
+		RequestSchema: listRecordsRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ListRecordsRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ListRecordsResponse) },
 	},
 	{
 		Path:  "reference list",
@@ -313,9 +328,10 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "page-size", Path: "page_size", Kind: surface.FlagString, Usage: "page_size is the most references to return."},
 			{Name: "page-token", Path: "page_token", Kind: surface.FlagString, Usage: "page_token continues a previous list."},
 		},
-		Method:      horizonServiceMethods.ByName("ListReferences"),
-		NewRequest:  func() proto.Message { return new(v1.ListReferencesRequest) },
-		NewResponse: func() proto.Message { return new(v1.ListReferencesResponse) },
+		Method:        horizonServiceMethods.ByName("ListReferences"),
+		RequestSchema: listReferencesRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ListReferencesRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ListReferencesResponse) },
 	},
 	{
 		Path:  "relation list",
@@ -332,9 +348,10 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "page-size", Path: "page_size", Kind: surface.FlagString, Usage: "page_size is the most relations to return."},
 			{Name: "page-token", Path: "page_token", Kind: surface.FlagString, Usage: "page_token continues a previous list."},
 		},
-		Method:      horizonServiceMethods.ByName("ListRelations"),
-		NewRequest:  func() proto.Message { return new(v1.ListRelationsRequest) },
-		NewResponse: func() proto.Message { return new(v1.ListRelationsResponse) },
+		Method:        horizonServiceMethods.ByName("ListRelations"),
+		RequestSchema: listRelationsRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ListRelationsRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ListRelationsResponse) },
 	},
 	{
 		Path:  "contribution list",
@@ -353,9 +370,10 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "page-size", Path: "page_size", Kind: surface.FlagString, Usage: "page_size is the most contributions to return."},
 			{Name: "page-token", Path: "page_token", Kind: surface.FlagString, Usage: "page_token continues a previous list."},
 		},
-		Method:      horizonServiceMethods.ByName("ListContributions"),
-		NewRequest:  func() proto.Message { return new(v1.ListContributionsRequest) },
-		NewResponse: func() proto.Message { return new(v1.ListContributionsResponse) },
+		Method:        horizonServiceMethods.ByName("ListContributions"),
+		RequestSchema: listContributionsRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ListContributionsRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ListContributionsResponse) },
 	},
 	{
 		Path:  "decision list",
@@ -373,9 +391,10 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "page-size", Path: "page_size", Kind: surface.FlagString, Usage: "page_size is the most decisions to return."},
 			{Name: "page-token", Path: "page_token", Kind: surface.FlagString, Usage: "page_token continues a previous list."},
 		},
-		Method:      horizonServiceMethods.ByName("ListDecisions"),
-		NewRequest:  func() proto.Message { return new(v1.ListDecisionsRequest) },
-		NewResponse: func() proto.Message { return new(v1.ListDecisionsResponse) },
+		Method:        horizonServiceMethods.ByName("ListDecisions"),
+		RequestSchema: listDecisionsRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ListDecisionsRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ListDecisionsResponse) },
 	},
 	{
 		Path:  "assessment list",
@@ -389,9 +408,10 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "page-size", Path: "page_size", Kind: surface.FlagString, Usage: "page_size is the most assessments to return."},
 			{Name: "page-token", Path: "page_token", Kind: surface.FlagString, Usage: "page_token continues a previous list."},
 		},
-		Method:      horizonServiceMethods.ByName("ListAssessments"),
-		NewRequest:  func() proto.Message { return new(v1.ListAssessmentsRequest) },
-		NewResponse: func() proto.Message { return new(v1.ListAssessmentsResponse) },
+		Method:        horizonServiceMethods.ByName("ListAssessments"),
+		RequestSchema: listAssessmentsRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ListAssessmentsRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ListAssessmentsResponse) },
 	},
 	{
 		Path:  "search",
@@ -412,9 +432,10 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "page-size", Path: "page_size", Kind: surface.FlagString, Usage: "page_size is the most hits to return."},
 			{Name: "page-token", Path: "page_token", Kind: surface.FlagString, Usage: "page_token continues a previous search."},
 		},
-		Method:      horizonServiceMethods.ByName("Search"),
-		NewRequest:  func() proto.Message { return new(v1.SearchRequest) },
-		NewResponse: func() proto.Message { return new(v1.SearchResponse) },
+		Method:        horizonServiceMethods.ByName("Search"),
+		RequestSchema: searchRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.SearchRequest) },
+		NewResponse:   func() proto.Message { return new(v1.SearchResponse) },
 	},
 	{
 		Path:  "traverse",
@@ -431,9 +452,10 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "include-removed", Path: "include_removed", Kind: surface.FlagBool, Usage: "include_removed also follows retracted relations."},
 			{Name: "snapshot", Path: "snapshot", Kind: surface.FlagString, Usage: "snapshot walks the graph as of a watermark; the latest when absent."},
 		},
-		Method:      horizonServiceMethods.ByName("Traverse"),
-		NewRequest:  func() proto.Message { return new(v1.TraverseRequest) },
-		NewResponse: func() proto.Message { return new(v1.TraverseResponse) },
+		Method:        horizonServiceMethods.ByName("Traverse"),
+		RequestSchema: traverseRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.TraverseRequest) },
+		NewResponse:   func() proto.Message { return new(v1.TraverseResponse) },
 	},
 	{
 		Path:  "context",
@@ -448,9 +470,10 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "sections", Path: "sections", Kind: surface.FlagStrings, Usage: "sections are the sections to assemble; every section but changes when empty. (assessments, changes, commitments, decisions, inquiries, interests, outcomes, possibilities, references, strategies, syntheses)"},
 			{Name: "since-cursor", Path: "since_cursor", Kind: surface.FlagString, Usage: "since_cursor is an earlier change cursor; the changes section lists what changed after it."},
 		},
-		Method:      horizonServiceMethods.ByName("GetContext"),
-		NewRequest:  func() proto.Message { return new(v1.GetContextRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetContextResponse) },
+		Method:        horizonServiceMethods.ByName("GetContext"),
+		RequestSchema: getContextRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetContextRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetContextResponse) },
 	},
 	{
 		Path:  "roadmap show",
@@ -467,9 +490,10 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "page-size", Path: "page_size", Kind: surface.FlagString, Usage: "page_size is the most entries to return."},
 			{Name: "page-token", Path: "page_token", Kind: surface.FlagString, Usage: "page_token continues a previous roadmap read."},
 		},
-		Method:      horizonServiceMethods.ByName("GetRoadmap"),
-		NewRequest:  func() proto.Message { return new(v1.GetRoadmapRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetRoadmapResponse) },
+		Method:        horizonServiceMethods.ByName("GetRoadmap"),
+		RequestSchema: getRoadmapRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetRoadmapRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetRoadmapResponse) },
 	},
 	{
 		Path:  "portfolio show",
@@ -485,9 +509,10 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "page-size", Path: "page_size", Kind: surface.FlagString, Usage: "page_size is the most commitments to return."},
 			{Name: "page-token", Path: "page_token", Kind: surface.FlagString, Usage: "page_token continues a previous portfolio read."},
 		},
-		Method:      horizonServiceMethods.ByName("GetPortfolio"),
-		NewRequest:  func() proto.Message { return new(v1.GetPortfolioRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetPortfolioResponse) },
+		Method:        horizonServiceMethods.ByName("GetPortfolio"),
+		RequestSchema: getPortfolioRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetPortfolioRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetPortfolioResponse) },
 	},
 	{
 		Path:  "history",
@@ -502,9 +527,10 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "page-size", Path: "page_size", Kind: surface.FlagString, Usage: "page_size is the most revisions to return."},
 			{Name: "page-token", Path: "page_token", Kind: surface.FlagString, Usage: "page_token continues a previous list."},
 		},
-		Method:      horizonServiceMethods.ByName("GetResourceHistory"),
-		NewRequest:  func() proto.Message { return new(v1.GetResourceHistoryRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetResourceHistoryResponse) },
+		Method:        horizonServiceMethods.ByName("GetResourceHistory"),
+		RequestSchema: getResourceHistoryRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetResourceHistoryRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetResourceHistoryResponse) },
 	},
 	{
 		Path:  "changes get",
@@ -515,18 +541,20 @@ var HorizonServiceCommands = []surface.Command{
 		Flags: []surface.Flag{
 			{Name: "id", Path: "id", Kind: surface.FlagString, Usage: "id is the ChangeSet's ULID."},
 		},
-		Method:      horizonServiceMethods.ByName("GetChangeSet"),
-		NewRequest:  func() proto.Message { return new(v1.GetChangeSetRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetChangeSetResponse) },
+		Method:        horizonServiceMethods.ByName("GetChangeSet"),
+		RequestSchema: getChangeSetRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetChangeSetRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetChangeSetResponse) },
 	},
 	{
-		Path:        "changes head",
-		Use:         "head",
-		Short:       "GetChangeHead returns the current change cursor, or the cursor as it stood at an earlier time.",
-		Long:        "GetChangeHead returns the current change cursor, or the cursor as it stood at an earlier time.\n\nThe request is the procedure's GetChangeHeadRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
-		Method:      horizonServiceMethods.ByName("GetChangeHead"),
-		NewRequest:  func() proto.Message { return new(v1.GetChangeHeadRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetChangeHeadResponse) },
+		Path:          "changes head",
+		Use:           "head",
+		Short:         "GetChangeHead returns the current change cursor, or the cursor as it stood at an earlier time.",
+		Long:          "GetChangeHead returns the current change cursor, or the cursor as it stood at an earlier time.\n\nThe request is the procedure's GetChangeHeadRequest message: give all of it as JSON with --file (or --file - for stdin), and any of its plain fields as flags, which override the file. --schema prints the message's JSON Schema, every field described.",
+		Method:        horizonServiceMethods.ByName("GetChangeHead"),
+		RequestSchema: getChangeHeadRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetChangeHeadRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetChangeHeadResponse) },
 	},
 	{
 		Path:  "changes list",
@@ -540,9 +568,10 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "newest-first", Path: "newest_first", Kind: surface.FlagBool, Usage: "newest_first lists ChangeSets newest first, and next_cursor then continues below the last one returned, through before_cursor."},
 			{Name: "before-cursor", Path: "before_cursor", Kind: surface.FlagString, Usage: "before_cursor returns ChangeSets with a lesser sequence; with newest_first it continues a list from its next_cursor."},
 		},
-		Method:      horizonServiceMethods.ByName("ListChanges"),
-		NewRequest:  func() proto.Message { return new(v1.ListChangesRequest) },
-		NewResponse: func() proto.Message { return new(v1.ListChangesResponse) },
+		Method:        horizonServiceMethods.ByName("ListChanges"),
+		RequestSchema: listChangesRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ListChangesRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ListChangesResponse) },
 	},
 	{
 		Path:  "export",
@@ -553,9 +582,10 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "page-token", Path: "page_token", Kind: surface.FlagString, Usage: "page_token continues an export; absent to begin one."},
 			{Name: "page-size", Path: "page_size", Kind: surface.FlagString, Usage: "page_size is the most items in a page."},
 		},
-		Method:      horizonServiceMethods.ByName("ExportSnapshot"),
-		NewRequest:  func() proto.Message { return new(v1.ExportSnapshotRequest) },
-		NewResponse: func() proto.Message { return new(v1.ExportSnapshotResponse) },
+		Method:        horizonServiceMethods.ByName("ExportSnapshot"),
+		RequestSchema: exportSnapshotRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ExportSnapshotRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ExportSnapshotResponse) },
 	},
 	{
 		Path:  "area create",
@@ -570,10 +600,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "description", Path: "mutation.description", Kind: surface.FlagString, Usage: "description explains the area."},
 			{Name: "parent-id", Path: "mutation.parent_id", Kind: surface.FlagString, Usage: "parent_id is the parent area; absent for a root area."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("CreateArea"),
-		NewRequest:  func() proto.Message { return new(v1.CreateAreaRequest) },
-		NewResponse: func() proto.Message { return new(v1.CreateAreaResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("CreateArea"),
+		RequestSchema: createAreaRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.CreateAreaRequest) },
+		NewResponse:   func() proto.Message { return new(v1.CreateAreaResponse) },
 	},
 	{
 		Path:  "area update",
@@ -587,10 +618,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "area-id", Path: "mutation.area_id", Kind: surface.FlagString, Usage: "area_id is the area to edit."},
 			{Name: "expected-revision", Path: "mutation.expected_revision", Kind: surface.FlagString, Usage: "expected_revision is the area's revision as last read, or 0 for one created by alias in the same ChangeSet."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("UpdateArea"),
-		NewRequest:  func() proto.Message { return new(v1.UpdateAreaRequest) },
-		NewResponse: func() proto.Message { return new(v1.UpdateAreaResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("UpdateArea"),
+		RequestSchema: updateAreaRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.UpdateAreaRequest) },
+		NewResponse:   func() proto.Message { return new(v1.UpdateAreaResponse) },
 	},
 	{
 		Path:  "area move",
@@ -606,10 +638,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "parent-id", Path: "mutation.parent_id", Kind: surface.FlagString, Usage: "parent_id makes the area a child of this area."},
 			{Name: "root", Path: "mutation.root", Kind: surface.FlagBool, Usage: "root makes the area a root area."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("MoveArea"),
-		NewRequest:  func() proto.Message { return new(v1.MoveAreaRequest) },
-		NewResponse: func() proto.Message { return new(v1.MoveAreaResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("MoveArea"),
+		RequestSchema: moveAreaRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.MoveAreaRequest) },
+		NewResponse:   func() proto.Message { return new(v1.MoveAreaResponse) },
 	},
 	{
 		Path:  "area reorder",
@@ -623,10 +656,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "area-id", Path: "mutation.area_id", Kind: surface.FlagString, Usage: "area_id is the area to reorder."},
 			{Name: "expected-revision", Path: "mutation.expected_revision", Kind: surface.FlagString, Usage: "expected_revision is the area's revision as last read, or 0 for one created by alias in the same ChangeSet."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("ReorderArea"),
-		NewRequest:  func() proto.Message { return new(v1.ReorderAreaRequest) },
-		NewResponse: func() proto.Message { return new(v1.ReorderAreaResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("ReorderArea"),
+		RequestSchema: reorderAreaRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ReorderAreaRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ReorderAreaResponse) },
 	},
 	{
 		Path:  "area archive",
@@ -640,10 +674,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "area-id", Path: "mutation.area_id", Kind: surface.FlagString, Usage: "area_id is the area to archive."},
 			{Name: "expected-revision", Path: "mutation.expected_revision", Kind: surface.FlagString, Usage: "expected_revision is the area's revision as last read, or 0 for one created by alias in the same ChangeSet."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("ArchiveArea"),
-		NewRequest:  func() proto.Message { return new(v1.ArchiveAreaRequest) },
-		NewResponse: func() proto.Message { return new(v1.ArchiveAreaResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("ArchiveArea"),
+		RequestSchema: archiveAreaRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ArchiveAreaRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ArchiveAreaResponse) },
 	},
 	{
 		Path:  "area restore",
@@ -657,10 +692,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "area-id", Path: "mutation.area_id", Kind: surface.FlagString, Usage: "area_id is the area to restore."},
 			{Name: "expected-revision", Path: "mutation.expected_revision", Kind: surface.FlagString, Usage: "expected_revision is the area's revision as last read, or 0 for one created by alias in the same ChangeSet."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("RestoreArea"),
-		NewRequest:  func() proto.Message { return new(v1.RestoreAreaRequest) },
-		NewResponse: func() proto.Message { return new(v1.RestoreAreaResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("RestoreArea"),
+		RequestSchema: restoreAreaRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.RestoreAreaRequest) },
+		NewResponse:   func() proto.Message { return new(v1.RestoreAreaResponse) },
 	},
 	{
 		Path:  "record create",
@@ -672,10 +708,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "rationale", Path: "rationale", Kind: surface.FlagString, Usage: "rationale optionally says why, and is recorded on the ChangeSet."},
 			{Name: "alias", Path: "mutation.alias", Kind: surface.FlagString, Usage: "alias is an optional request-local name for the new record."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("CreateRecord"),
-		NewRequest:  func() proto.Message { return new(v1.CreateRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.CreateRecordResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("CreateRecord"),
+		RequestSchema: createRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.CreateRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.CreateRecordResponse) },
 	},
 	{
 		Path:  "interest create",
@@ -695,10 +732,11 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "mutation.record.interest.state", Value: "active"},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("CreateRecord"),
-		NewRequest:  func() proto.Message { return new(v1.CreateRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.CreateRecordResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("CreateRecord"),
+		RequestSchema: createRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.CreateRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.CreateRecordResponse) },
 	},
 	{
 		Path:  "inquiry create",
@@ -718,10 +756,11 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "mutation.record.inquiry.state", Value: "open"},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("CreateRecord"),
-		NewRequest:  func() proto.Message { return new(v1.CreateRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.CreateRecordResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("CreateRecord"),
+		RequestSchema: createRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.CreateRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.CreateRecordResponse) },
 	},
 	{
 		Path:  "possibility create",
@@ -741,10 +780,11 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "mutation.record.possibility.state", Value: "open"},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("CreateRecord"),
-		NewRequest:  func() proto.Message { return new(v1.CreateRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.CreateRecordResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("CreateRecord"),
+		RequestSchema: createRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.CreateRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.CreateRecordResponse) },
 	},
 	{
 		Path:  "outcome create",
@@ -768,10 +808,11 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "mutation.record.outcome.state", Value: "proposed"},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("CreateRecord"),
-		NewRequest:  func() proto.Message { return new(v1.CreateRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.CreateRecordResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("CreateRecord"),
+		RequestSchema: createRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.CreateRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.CreateRecordResponse) },
 	},
 	{
 		Path:  "strategy create",
@@ -792,10 +833,11 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "mutation.record.strategy.state", Value: "proposed"},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("CreateRecord"),
-		NewRequest:  func() proto.Message { return new(v1.CreateRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.CreateRecordResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("CreateRecord"),
+		RequestSchema: createRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.CreateRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.CreateRecordResponse) },
 	},
 	{
 		Path:  "commitment create",
@@ -817,10 +859,11 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "mutation.record.commitment.state", Value: "proposed"},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("CreateRecord"),
-		NewRequest:  func() proto.Message { return new(v1.CreateRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.CreateRecordResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("CreateRecord"),
+		RequestSchema: createRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.CreateRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.CreateRecordResponse) },
 	},
 	{
 		Path:  "record update",
@@ -834,10 +877,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "record-id", Path: "mutation.record_id", Kind: surface.FlagString, Usage: "record_id is the record to edit."},
 			{Name: "expected-revision", Path: "mutation.expected_revision", Kind: surface.FlagString, Usage: "expected_revision is the record's revision as last read, or 0 for one created by alias in the same ChangeSet."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("UpdateRecord"),
-		NewRequest:  func() proto.Message { return new(v1.UpdateRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.UpdateRecordResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("UpdateRecord"),
+		RequestSchema: updateRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.UpdateRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.UpdateRecordResponse) },
 	},
 	{
 		Path:  "commitment allocations",
@@ -854,10 +898,11 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "mutation.update_mask.paths", Value: "commitment.allocations"},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("UpdateRecord"),
-		NewRequest:  func() proto.Message { return new(v1.UpdateRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.UpdateRecordResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("UpdateRecord"),
+		RequestSchema: updateRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.UpdateRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.UpdateRecordResponse) },
 	},
 	{
 		Path:  "record transition",
@@ -872,10 +917,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "expected-revision", Path: "mutation.expected_revision", Kind: surface.FlagString, Usage: "expected_revision is the record's revision as last read, or 0 for one created by alias in the same ChangeSet."},
 			{Name: "reason", Path: "mutation.reason", Kind: surface.FlagString, Usage: "reason optionally says why."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("TransitionRecord"),
-		NewRequest:  func() proto.Message { return new(v1.TransitionRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.TransitionRecordResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("TransitionRecord"),
+		RequestSchema: transitionRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.TransitionRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.TransitionRecordResponse) },
 	},
 	{
 		Path:  "commitment activate",
@@ -893,10 +939,11 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "mutation.to.commitment", Value: "active"},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("TransitionRecord"),
-		NewRequest:  func() proto.Message { return new(v1.TransitionRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.TransitionRecordResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("TransitionRecord"),
+		RequestSchema: transitionRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.TransitionRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.TransitionRecordResponse) },
 	},
 	{
 		Path:  "commitment pause",
@@ -914,10 +961,11 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "mutation.to.commitment", Value: "paused"},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("TransitionRecord"),
-		NewRequest:  func() proto.Message { return new(v1.TransitionRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.TransitionRecordResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("TransitionRecord"),
+		RequestSchema: transitionRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.TransitionRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.TransitionRecordResponse) },
 	},
 	{
 		Path:  "commitment fulfil",
@@ -935,10 +983,11 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "mutation.to.commitment", Value: "fulfilled"},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("TransitionRecord"),
-		NewRequest:  func() proto.Message { return new(v1.TransitionRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.TransitionRecordResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("TransitionRecord"),
+		RequestSchema: transitionRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.TransitionRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.TransitionRecordResponse) },
 	},
 	{
 		Path:  "commitment withdraw",
@@ -956,10 +1005,11 @@ var HorizonServiceCommands = []surface.Command{
 		Fixed: []surface.Fixed{
 			{Path: "mutation.to.commitment", Value: "withdrawn"},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("TransitionRecord"),
-		NewRequest:  func() proto.Message { return new(v1.TransitionRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.TransitionRecordResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("TransitionRecord"),
+		RequestSchema: transitionRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.TransitionRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.TransitionRecordResponse) },
 	},
 	{
 		Path:  "record archive",
@@ -973,10 +1023,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "record-id", Path: "mutation.record_id", Kind: surface.FlagString, Usage: "record_id is the record to archive."},
 			{Name: "expected-revision", Path: "mutation.expected_revision", Kind: surface.FlagString, Usage: "expected_revision is the record's revision as last read, or 0 for one created by alias in the same ChangeSet."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("ArchiveRecord"),
-		NewRequest:  func() proto.Message { return new(v1.ArchiveRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.ArchiveRecordResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("ArchiveRecord"),
+		RequestSchema: archiveRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ArchiveRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ArchiveRecordResponse) },
 	},
 	{
 		Path:  "record restore",
@@ -990,10 +1041,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "record-id", Path: "mutation.record_id", Kind: surface.FlagString, Usage: "record_id is the record to restore."},
 			{Name: "expected-revision", Path: "mutation.expected_revision", Kind: surface.FlagString, Usage: "expected_revision is the record's revision as last read, or 0 for one created by alias in the same ChangeSet."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("RestoreRecord"),
-		NewRequest:  func() proto.Message { return new(v1.RestoreRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.RestoreRecordResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("RestoreRecord"),
+		RequestSchema: restoreRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.RestoreRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.RestoreRecordResponse) },
 	},
 	{
 		Path:  "record set-areas",
@@ -1008,10 +1060,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "expected-revision", Path: "mutation.expected_revision", Kind: surface.FlagString, Usage: "expected_revision is the record's revision as last read, or 0 for one created by alias in the same ChangeSet."},
 			{Name: "area-ids", Path: "mutation.area_ids", Kind: surface.FlagStrings, Usage: "area_ids are the record's new areas; empty leaves it unassigned."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("SetRecordAreas"),
-		NewRequest:  func() proto.Message { return new(v1.SetRecordAreasRequest) },
-		NewResponse: func() proto.Message { return new(v1.SetRecordAreasResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("SetRecordAreas"),
+		RequestSchema: setRecordAreasRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.SetRecordAreasRequest) },
+		NewResponse:   func() proto.Message { return new(v1.SetRecordAreasResponse) },
 	},
 	{
 		Path:  "record adopt",
@@ -1027,10 +1080,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "target-ids", Path: "mutation.target_ids", Kind: surface.FlagStrings, Usage: "target_ids are the records the possibility becomes; at least one."},
 			{Name: "reason", Path: "mutation.reason", Kind: surface.FlagString, Usage: "reason optionally says why."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("AdoptPossibility"),
-		NewRequest:  func() proto.Message { return new(v1.AdoptPossibilityRequest) },
-		NewResponse: func() proto.Message { return new(v1.AdoptPossibilityResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("AdoptPossibility"),
+		RequestSchema: adoptPossibilityRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.AdoptPossibilityRequest) },
+		NewResponse:   func() proto.Message { return new(v1.AdoptPossibilityResponse) },
 	},
 	{
 		Path:  "reference create",
@@ -1042,10 +1096,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "rationale", Path: "rationale", Kind: surface.FlagString, Usage: "rationale optionally says why, and is recorded on the ChangeSet."},
 			{Name: "alias", Path: "mutation.alias", Kind: surface.FlagString, Usage: "alias is an optional request-local name for the new reference."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("CreateReference"),
-		NewRequest:  func() proto.Message { return new(v1.CreateReferenceRequest) },
-		NewResponse: func() proto.Message { return new(v1.CreateReferenceResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("CreateReference"),
+		RequestSchema: createReferenceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.CreateReferenceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.CreateReferenceResponse) },
 	},
 	{
 		Path:  "reference update",
@@ -1059,10 +1114,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "reference-id", Path: "mutation.reference_id", Kind: surface.FlagString, Usage: "reference_id is the reference to edit."},
 			{Name: "expected-revision", Path: "mutation.expected_revision", Kind: surface.FlagString, Usage: "expected_revision is the reference's revision as last read, or 0 for one created by alias in the same ChangeSet."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("UpdateReference"),
-		NewRequest:  func() proto.Message { return new(v1.UpdateReferenceRequest) },
-		NewResponse: func() proto.Message { return new(v1.UpdateReferenceResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("UpdateReference"),
+		RequestSchema: updateReferenceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.UpdateReferenceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.UpdateReferenceResponse) },
 	},
 	{
 		Path:  "reference archive",
@@ -1076,10 +1132,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "reference-id", Path: "mutation.reference_id", Kind: surface.FlagString, Usage: "reference_id is the reference to archive."},
 			{Name: "expected-revision", Path: "mutation.expected_revision", Kind: surface.FlagString, Usage: "expected_revision is the reference's revision as last read, or 0 for one created by alias in the same ChangeSet."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("ArchiveReference"),
-		NewRequest:  func() proto.Message { return new(v1.ArchiveReferenceRequest) },
-		NewResponse: func() proto.Message { return new(v1.ArchiveReferenceResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("ArchiveReference"),
+		RequestSchema: archiveReferenceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ArchiveReferenceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ArchiveReferenceResponse) },
 	},
 	{
 		Path:  "reference restore",
@@ -1093,10 +1150,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "reference-id", Path: "mutation.reference_id", Kind: surface.FlagString, Usage: "reference_id is the reference to restore."},
 			{Name: "expected-revision", Path: "mutation.expected_revision", Kind: surface.FlagString, Usage: "expected_revision is the reference's revision as last read, or 0 for one created by alias in the same ChangeSet."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("RestoreReference"),
-		NewRequest:  func() proto.Message { return new(v1.RestoreReferenceRequest) },
-		NewResponse: func() proto.Message { return new(v1.RestoreReferenceResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("RestoreReference"),
+		RequestSchema: restoreReferenceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.RestoreReferenceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.RestoreReferenceResponse) },
 	},
 	{
 		Path:  "relation create",
@@ -1108,10 +1166,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "rationale", Path: "rationale", Kind: surface.FlagString, Usage: "rationale optionally says why, and is recorded on the ChangeSet."},
 			{Name: "alias", Path: "mutation.alias", Kind: surface.FlagString, Usage: "alias is an optional request-local name for the new relation."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("CreateRelation"),
-		NewRequest:  func() proto.Message { return new(v1.CreateRelationRequest) },
-		NewResponse: func() proto.Message { return new(v1.CreateRelationResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("CreateRelation"),
+		RequestSchema: createRelationRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.CreateRelationRequest) },
+		NewResponse:   func() proto.Message { return new(v1.CreateRelationResponse) },
 	},
 	{
 		Path:  "relation update",
@@ -1125,10 +1184,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "relation-id", Path: "mutation.relation_id", Kind: surface.FlagString, Usage: "relation_id is the relation to edit."},
 			{Name: "expected-revision", Path: "mutation.expected_revision", Kind: surface.FlagString, Usage: "expected_revision is the relation's revision as last read, or 0 for one created by alias in the same ChangeSet."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("UpdateRelation"),
-		NewRequest:  func() proto.Message { return new(v1.UpdateRelationRequest) },
-		NewResponse: func() proto.Message { return new(v1.UpdateRelationResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("UpdateRelation"),
+		RequestSchema: updateRelationRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.UpdateRelationRequest) },
+		NewResponse:   func() proto.Message { return new(v1.UpdateRelationResponse) },
 	},
 	{
 		Path:  "relation remove",
@@ -1143,10 +1203,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "expected-revision", Path: "mutation.expected_revision", Kind: surface.FlagString, Usage: "expected_revision is the relation's revision as last read, or 0 for one created by alias in the same ChangeSet."},
 			{Name: "reason", Path: "mutation.reason", Kind: surface.FlagString, Usage: "reason optionally says why."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("RemoveRelation"),
-		NewRequest:  func() proto.Message { return new(v1.RemoveRelationRequest) },
-		NewResponse: func() proto.Message { return new(v1.RemoveRelationResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("RemoveRelation"),
+		RequestSchema: removeRelationRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.RemoveRelationRequest) },
+		NewResponse:   func() proto.Message { return new(v1.RemoveRelationResponse) },
 	},
 	{
 		Path:  "contribution add",
@@ -1161,10 +1222,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "record-id", Path: "mutation.record_id", Kind: surface.FlagString, Usage: "record_id is the primary record."},
 			{Name: "expected-record-revision", Path: "mutation.expected_record_revision", Kind: surface.FlagString, Usage: "expected_record_revision, when given, requires the record to be at this revision."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("AddContribution"),
-		NewRequest:  func() proto.Message { return new(v1.AddContributionRequest) },
-		NewResponse: func() proto.Message { return new(v1.AddContributionResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("AddContribution"),
+		RequestSchema: addContributionRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.AddContributionRequest) },
+		NewResponse:   func() proto.Message { return new(v1.AddContributionResponse) },
 	},
 	{
 		Path:  "contribution supersede",
@@ -1179,10 +1241,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "contribution-id", Path: "mutation.contribution_id", Kind: surface.FlagString, Usage: "contribution_id is the contribution replaced."},
 			{Name: "reason", Path: "mutation.reason", Kind: surface.FlagString, Usage: "reason optionally says why."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("SupersedeContribution"),
-		NewRequest:  func() proto.Message { return new(v1.SupersedeContributionRequest) },
-		NewResponse: func() proto.Message { return new(v1.SupersedeContributionResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("SupersedeContribution"),
+		RequestSchema: supersedeContributionRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.SupersedeContributionRequest) },
+		NewResponse:   func() proto.Message { return new(v1.SupersedeContributionResponse) },
 	},
 	{
 		Path:  "decision record",
@@ -1194,10 +1257,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "rationale", Path: "rationale", Kind: surface.FlagString, Usage: "rationale optionally says why, and is recorded on the ChangeSet."},
 			{Name: "alias", Path: "mutation.alias", Kind: surface.FlagString, Usage: "alias is an optional request-local name for the new decision."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("RecordDecision"),
-		NewRequest:  func() proto.Message { return new(v1.RecordDecisionRequest) },
-		NewResponse: func() proto.Message { return new(v1.RecordDecisionResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("RecordDecision"),
+		RequestSchema: recordDecisionRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.RecordDecisionRequest) },
+		NewResponse:   func() proto.Message { return new(v1.RecordDecisionResponse) },
 	},
 	{
 		Path:  "decision supersede",
@@ -1212,10 +1276,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "decision-id", Path: "mutation.decision_id", Kind: surface.FlagString, Usage: "decision_id is the decision replaced."},
 			{Name: "reason", Path: "mutation.reason", Kind: surface.FlagString, Usage: "reason optionally says why."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("SupersedeDecision"),
-		NewRequest:  func() proto.Message { return new(v1.SupersedeDecisionRequest) },
-		NewResponse: func() proto.Message { return new(v1.SupersedeDecisionResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("SupersedeDecision"),
+		RequestSchema: supersedeDecisionRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.SupersedeDecisionRequest) },
+		NewResponse:   func() proto.Message { return new(v1.SupersedeDecisionResponse) },
 	},
 	{
 		Path:  "assessment record",
@@ -1229,10 +1294,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "alias", Path: "mutation.alias", Kind: surface.FlagString, Usage: "alias is an optional request-local name for the new assessment."},
 			{Name: "outcome-id", Path: "mutation.outcome_id", Kind: surface.FlagString, Usage: "outcome_id is the outcome assessed."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("RecordAssessment"),
-		NewRequest:  func() proto.Message { return new(v1.RecordAssessmentRequest) },
-		NewResponse: func() proto.Message { return new(v1.RecordAssessmentResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("RecordAssessment"),
+		RequestSchema: recordAssessmentRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.RecordAssessmentRequest) },
+		NewResponse:   func() proto.Message { return new(v1.RecordAssessmentResponse) },
 	},
 	{
 		Path:  "assessment supersede",
@@ -1247,10 +1313,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "assessment-id", Path: "mutation.assessment_id", Kind: surface.FlagString, Usage: "assessment_id is the assessment replaced."},
 			{Name: "reason", Path: "mutation.reason", Kind: surface.FlagString, Usage: "reason optionally says why."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("SupersedeAssessment"),
-		NewRequest:  func() proto.Message { return new(v1.SupersedeAssessmentRequest) },
-		NewResponse: func() proto.Message { return new(v1.SupersedeAssessmentResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("SupersedeAssessment"),
+		RequestSchema: supersedeAssessmentRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.SupersedeAssessmentRequest) },
+		NewResponse:   func() proto.Message { return new(v1.SupersedeAssessmentResponse) },
 	},
 	{
 		Path:  "roadmap place",
@@ -1268,10 +1335,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "horizon", Path: "mutation.horizon", Kind: surface.FlagString, Usage: "horizon is the label to show the subject under; absent means unscheduled."},
 			{Name: "pinned", Path: "mutation.pinned", Kind: surface.FlagBool, Usage: "pinned keeps the subject prominent."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("SetPlanningPlacement"),
-		NewRequest:  func() proto.Message { return new(v1.SetPlanningPlacementRequest) },
-		NewResponse: func() proto.Message { return new(v1.SetPlanningPlacementResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("SetPlanningPlacement"),
+		RequestSchema: setPlanningPlacementRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.SetPlanningPlacementRequest) },
+		NewResponse:   func() proto.Message { return new(v1.SetPlanningPlacementResponse) },
 	},
 	{
 		Path:  "roadmap unplace",
@@ -1285,10 +1353,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "placement-id", Path: "mutation.placement_id", Kind: surface.FlagString, Usage: "placement_id is the placement to remove."},
 			{Name: "expected-revision", Path: "mutation.expected_revision", Kind: surface.FlagString, Usage: "expected_revision is the placement's revision as last read, or 0 for one created by alias in the same ChangeSet."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("RemovePlanningPlacement"),
-		NewRequest:  func() proto.Message { return new(v1.RemovePlanningPlacementRequest) },
-		NewResponse: func() proto.Message { return new(v1.RemovePlanningPlacementResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("RemovePlanningPlacement"),
+		RequestSchema: removePlanningPlacementRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.RemovePlanningPlacementRequest) },
+		NewResponse:   func() proto.Message { return new(v1.RemovePlanningPlacementResponse) },
 	},
 	{
 		Path:  "changes apply",
@@ -1299,10 +1368,11 @@ var HorizonServiceCommands = []surface.Command{
 			{Name: "idempotency-key", Path: "idempotency_key", Kind: surface.FlagString, Usage: "idempotency_key identifies this intended change."},
 			{Name: "rationale", Path: "rationale", Kind: surface.FlagString, Usage: "rationale optionally says why the change is made."},
 		},
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("ApplyChangeSet"),
-		NewRequest:  func() proto.Message { return new(v1.ApplyChangeSetRequest) },
-		NewResponse: func() proto.Message { return new(v1.ApplyChangeSetResponse) },
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("ApplyChangeSet"),
+		RequestSchema: applyChangeSetRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ApplyChangeSetRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ApplyChangeSetResponse) },
 	},
 	{
 		Path:  "changes validate",
@@ -1312,601 +1382,1087 @@ var HorizonServiceCommands = []surface.Command{
 		Flags: []surface.Flag{
 			{Name: "rationale", Path: "rationale", Kind: surface.FlagString, Usage: "rationale optionally says why the change would be made."},
 		},
-		Method:      horizonServiceMethods.ByName("ValidateChangeSet"),
-		NewRequest:  func() proto.Message { return new(v1.ValidateChangeSetRequest) },
-		NewResponse: func() proto.Message { return new(v1.ValidateChangeSetResponse) },
+		Method:        horizonServiceMethods.ByName("ValidateChangeSet"),
+		RequestSchema: validateChangeSetRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ValidateChangeSetRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ValidateChangeSetResponse) },
 	},
 }
+
+//go:embed requests/get_capabilities.json
+var getCapabilitiesRequestSchema []byte
+
+//go:embed requests/get_resource.json
+var getResourceRequestSchema []byte
+
+//go:embed requests/lookup_external_key.json
+var lookupExternalKeyRequestSchema []byte
+
+//go:embed requests/list_areas.json
+var listAreasRequestSchema []byte
+
+//go:embed requests/list_records.json
+var listRecordsRequestSchema []byte
+
+//go:embed requests/list_references.json
+var listReferencesRequestSchema []byte
+
+//go:embed requests/list_relations.json
+var listRelationsRequestSchema []byte
+
+//go:embed requests/list_contributions.json
+var listContributionsRequestSchema []byte
+
+//go:embed requests/list_decisions.json
+var listDecisionsRequestSchema []byte
+
+//go:embed requests/list_assessments.json
+var listAssessmentsRequestSchema []byte
+
+//go:embed requests/search.json
+var searchRequestSchema []byte
+
+//go:embed requests/traverse.json
+var traverseRequestSchema []byte
+
+//go:embed requests/get_context.json
+var getContextRequestSchema []byte
+
+//go:embed requests/get_roadmap.json
+var getRoadmapRequestSchema []byte
+
+//go:embed requests/get_portfolio.json
+var getPortfolioRequestSchema []byte
+
+//go:embed requests/get_resource_history.json
+var getResourceHistoryRequestSchema []byte
+
+//go:embed requests/get_change_set.json
+var getChangeSetRequestSchema []byte
+
+//go:embed requests/get_change_head.json
+var getChangeHeadRequestSchema []byte
+
+//go:embed requests/list_changes.json
+var listChangesRequestSchema []byte
+
+//go:embed requests/export_snapshot.json
+var exportSnapshotRequestSchema []byte
+
+//go:embed requests/create_area.json
+var createAreaRequestSchema []byte
+
+//go:embed requests/update_area.json
+var updateAreaRequestSchema []byte
+
+//go:embed requests/move_area.json
+var moveAreaRequestSchema []byte
+
+//go:embed requests/reorder_area.json
+var reorderAreaRequestSchema []byte
+
+//go:embed requests/archive_area.json
+var archiveAreaRequestSchema []byte
+
+//go:embed requests/restore_area.json
+var restoreAreaRequestSchema []byte
+
+//go:embed requests/create_record.json
+var createRecordRequestSchema []byte
+
+//go:embed requests/update_record.json
+var updateRecordRequestSchema []byte
+
+//go:embed requests/transition_record.json
+var transitionRecordRequestSchema []byte
+
+//go:embed requests/archive_record.json
+var archiveRecordRequestSchema []byte
+
+//go:embed requests/restore_record.json
+var restoreRecordRequestSchema []byte
+
+//go:embed requests/set_record_areas.json
+var setRecordAreasRequestSchema []byte
+
+//go:embed requests/adopt_possibility.json
+var adoptPossibilityRequestSchema []byte
+
+//go:embed requests/create_reference.json
+var createReferenceRequestSchema []byte
+
+//go:embed requests/update_reference.json
+var updateReferenceRequestSchema []byte
+
+//go:embed requests/archive_reference.json
+var archiveReferenceRequestSchema []byte
+
+//go:embed requests/restore_reference.json
+var restoreReferenceRequestSchema []byte
+
+//go:embed requests/create_relation.json
+var createRelationRequestSchema []byte
+
+//go:embed requests/update_relation.json
+var updateRelationRequestSchema []byte
+
+//go:embed requests/remove_relation.json
+var removeRelationRequestSchema []byte
+
+//go:embed requests/add_contribution.json
+var addContributionRequestSchema []byte
+
+//go:embed requests/supersede_contribution.json
+var supersedeContributionRequestSchema []byte
+
+//go:embed requests/record_decision.json
+var recordDecisionRequestSchema []byte
+
+//go:embed requests/supersede_decision.json
+var supersedeDecisionRequestSchema []byte
+
+//go:embed requests/record_assessment.json
+var recordAssessmentRequestSchema []byte
+
+//go:embed requests/supersede_assessment.json
+var supersedeAssessmentRequestSchema []byte
+
+//go:embed requests/set_planning_placement.json
+var setPlanningPlacementRequestSchema []byte
+
+//go:embed requests/remove_planning_placement.json
+var removePlanningPlacementRequestSchema []byte
+
+//go:embed requests/apply_change_set.json
+var applyChangeSetRequestSchema []byte
+
+//go:embed requests/validate_change_set.json
+var validateChangeSetRequestSchema []byte
 
 //go:embed schemas/get_capabilities.json
 var getCapabilitiesSchema []byte
 
+//go:embed results/get_capabilities.json
+var getCapabilitiesResultSchema []byte
+
 //go:embed schemas/get_resource.json
 var getResourceSchema []byte
+
+//go:embed results/get_resource.json
+var getResourceResultSchema []byte
 
 //go:embed schemas/lookup_external_key.json
 var lookupExternalKeySchema []byte
 
+//go:embed results/lookup_external_key.json
+var lookupExternalKeyResultSchema []byte
+
 //go:embed schemas/list_areas.json
 var listAreasSchema []byte
+
+//go:embed results/list_areas.json
+var listAreasResultSchema []byte
 
 //go:embed schemas/list_records.json
 var listRecordsSchema []byte
 
+//go:embed results/list_records.json
+var listRecordsResultSchema []byte
+
 //go:embed schemas/list_references.json
 var listReferencesSchema []byte
+
+//go:embed results/list_references.json
+var listReferencesResultSchema []byte
 
 //go:embed schemas/list_relations.json
 var listRelationsSchema []byte
 
+//go:embed results/list_relations.json
+var listRelationsResultSchema []byte
+
 //go:embed schemas/list_contributions.json
 var listContributionsSchema []byte
+
+//go:embed results/list_contributions.json
+var listContributionsResultSchema []byte
 
 //go:embed schemas/list_decisions.json
 var listDecisionsSchema []byte
 
+//go:embed results/list_decisions.json
+var listDecisionsResultSchema []byte
+
 //go:embed schemas/list_assessments.json
 var listAssessmentsSchema []byte
+
+//go:embed results/list_assessments.json
+var listAssessmentsResultSchema []byte
 
 //go:embed schemas/search.json
 var searchSchema []byte
 
+//go:embed results/search.json
+var searchResultSchema []byte
+
 //go:embed schemas/traverse.json
 var traverseSchema []byte
+
+//go:embed results/traverse.json
+var traverseResultSchema []byte
 
 //go:embed schemas/get_context.json
 var getContextSchema []byte
 
+//go:embed results/get_context.json
+var getContextResultSchema []byte
+
 //go:embed schemas/get_roadmap.json
 var getRoadmapSchema []byte
+
+//go:embed results/get_roadmap.json
+var getRoadmapResultSchema []byte
 
 //go:embed schemas/get_portfolio.json
 var getPortfolioSchema []byte
 
+//go:embed results/get_portfolio.json
+var getPortfolioResultSchema []byte
+
 //go:embed schemas/get_resource_history.json
 var getResourceHistorySchema []byte
+
+//go:embed results/get_resource_history.json
+var getResourceHistoryResultSchema []byte
 
 //go:embed schemas/get_change_set.json
 var getChangeSetSchema []byte
 
+//go:embed results/get_change_set.json
+var getChangeSetResultSchema []byte
+
 //go:embed schemas/get_change_head.json
 var getChangeHeadSchema []byte
+
+//go:embed results/get_change_head.json
+var getChangeHeadResultSchema []byte
 
 //go:embed schemas/list_changes.json
 var listChangesSchema []byte
 
+//go:embed results/list_changes.json
+var listChangesResultSchema []byte
+
 //go:embed schemas/create_area.json
 var createAreaSchema []byte
+
+//go:embed results/create_area.json
+var createAreaResultSchema []byte
 
 //go:embed schemas/update_area.json
 var updateAreaSchema []byte
 
+//go:embed results/update_area.json
+var updateAreaResultSchema []byte
+
 //go:embed schemas/move_area.json
 var moveAreaSchema []byte
+
+//go:embed results/move_area.json
+var moveAreaResultSchema []byte
 
 //go:embed schemas/reorder_area.json
 var reorderAreaSchema []byte
 
+//go:embed results/reorder_area.json
+var reorderAreaResultSchema []byte
+
 //go:embed schemas/archive_area.json
 var archiveAreaSchema []byte
+
+//go:embed results/archive_area.json
+var archiveAreaResultSchema []byte
 
 //go:embed schemas/restore_area.json
 var restoreAreaSchema []byte
 
+//go:embed results/restore_area.json
+var restoreAreaResultSchema []byte
+
 //go:embed schemas/create_record.json
 var createRecordSchema []byte
+
+//go:embed results/create_record.json
+var createRecordResultSchema []byte
 
 //go:embed schemas/update_record.json
 var updateRecordSchema []byte
 
+//go:embed results/update_record.json
+var updateRecordResultSchema []byte
+
 //go:embed schemas/transition_record.json
 var transitionRecordSchema []byte
+
+//go:embed results/transition_record.json
+var transitionRecordResultSchema []byte
 
 //go:embed schemas/archive_record.json
 var archiveRecordSchema []byte
 
+//go:embed results/archive_record.json
+var archiveRecordResultSchema []byte
+
 //go:embed schemas/restore_record.json
 var restoreRecordSchema []byte
+
+//go:embed results/restore_record.json
+var restoreRecordResultSchema []byte
 
 //go:embed schemas/set_record_areas.json
 var setRecordAreasSchema []byte
 
+//go:embed results/set_record_areas.json
+var setRecordAreasResultSchema []byte
+
 //go:embed schemas/adopt_possibility.json
 var adoptPossibilitySchema []byte
+
+//go:embed results/adopt_possibility.json
+var adoptPossibilityResultSchema []byte
 
 //go:embed schemas/create_reference.json
 var createReferenceSchema []byte
 
+//go:embed results/create_reference.json
+var createReferenceResultSchema []byte
+
 //go:embed schemas/update_reference.json
 var updateReferenceSchema []byte
+
+//go:embed results/update_reference.json
+var updateReferenceResultSchema []byte
 
 //go:embed schemas/archive_reference.json
 var archiveReferenceSchema []byte
 
+//go:embed results/archive_reference.json
+var archiveReferenceResultSchema []byte
+
 //go:embed schemas/restore_reference.json
 var restoreReferenceSchema []byte
+
+//go:embed results/restore_reference.json
+var restoreReferenceResultSchema []byte
 
 //go:embed schemas/create_relation.json
 var createRelationSchema []byte
 
+//go:embed results/create_relation.json
+var createRelationResultSchema []byte
+
 //go:embed schemas/update_relation.json
 var updateRelationSchema []byte
+
+//go:embed results/update_relation.json
+var updateRelationResultSchema []byte
 
 //go:embed schemas/remove_relation.json
 var removeRelationSchema []byte
 
+//go:embed results/remove_relation.json
+var removeRelationResultSchema []byte
+
 //go:embed schemas/add_contribution.json
 var addContributionSchema []byte
+
+//go:embed results/add_contribution.json
+var addContributionResultSchema []byte
 
 //go:embed schemas/supersede_contribution.json
 var supersedeContributionSchema []byte
 
+//go:embed results/supersede_contribution.json
+var supersedeContributionResultSchema []byte
+
 //go:embed schemas/record_decision.json
 var recordDecisionSchema []byte
+
+//go:embed results/record_decision.json
+var recordDecisionResultSchema []byte
 
 //go:embed schemas/supersede_decision.json
 var supersedeDecisionSchema []byte
 
+//go:embed results/supersede_decision.json
+var supersedeDecisionResultSchema []byte
+
 //go:embed schemas/record_assessment.json
 var recordAssessmentSchema []byte
+
+//go:embed results/record_assessment.json
+var recordAssessmentResultSchema []byte
 
 //go:embed schemas/supersede_assessment.json
 var supersedeAssessmentSchema []byte
 
+//go:embed results/supersede_assessment.json
+var supersedeAssessmentResultSchema []byte
+
 //go:embed schemas/set_planning_placement.json
 var setPlanningPlacementSchema []byte
+
+//go:embed results/set_planning_placement.json
+var setPlanningPlacementResultSchema []byte
 
 //go:embed schemas/remove_planning_placement.json
 var removePlanningPlacementSchema []byte
 
+//go:embed results/remove_planning_placement.json
+var removePlanningPlacementResultSchema []byte
+
 //go:embed schemas/apply_change_set.json
 var applyChangeSetSchema []byte
 
+//go:embed results/apply_change_set.json
+var applyChangeSetResultSchema []byte
+
 //go:embed schemas/validate_change_set.json
 var validateChangeSetSchema []byte
+
+//go:embed results/validate_change_set.json
+var validateChangeSetResultSchema []byte
+
+// HorizonServiceInstructions are what HorizonService's MCP server tells a client
+// on connecting.
+const HorizonServiceInstructions = "horizon holds what a person is exploring, what they want to achieve or maintain, and where they have chosen to invest. Read with get_context, search, traverse, and the list and get tools; write with the mutation tools, or apply_change_set for several changes at once, checked first with validate_change_set. Every write is one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A change to an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread and reconcile before sending it again. A write returns its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so retry an unanswered or failed call with the same key, and give a new action a new one."
+
+// HorizonServiceMasks are the field masks HorizonService's tools derive when a
+// call leaves one out.
+var HorizonServiceMasks = []surface.Mask{
+	{Message: "horizon.v1.UpdateAreaMutation", Field: "update_mask", Of: "patch"},
+	{Message: "horizon.v1.UpdateRecordMutation", Field: "update_mask", Of: "patch"},
+	{Message: "horizon.v1.UpdateReferenceMutation", Field: "update_mask", Of: "patch"},
+	{Message: "horizon.v1.UpdateRelationMutation", Field: "update_mask", Of: "patch"},
+}
 
 // HorizonServiceTools are HorizonService's MCP tools, one per procedure the
 // contract does not keep out of MCP, in the contract's order.
 var HorizonServiceTools = []surface.Tool{
 	{
-		Name:        "get_capabilities",
-		Description: "GetCapabilities returns the API and build versions, the instance, the supported resources and mutations, and the request and output bounds.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      getCapabilitiesSchema,
-		Method:      horizonServiceMethods.ByName("GetCapabilities"),
-		NewRequest:  func() proto.Message { return new(v1.GetCapabilitiesRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetCapabilitiesResponse) },
+		Name:          "get_capabilities",
+		Title:         "Get capabilities",
+		Description:   "GetCapabilities returns the API and build versions, the instance, the supported resources and mutations, and the request and output bounds.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        getCapabilitiesSchema,
+		ResultSchema:  getCapabilitiesResultSchema,
+		Method:        horizonServiceMethods.ByName("GetCapabilities"),
+		RequestSchema: getCapabilitiesRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetCapabilitiesRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetCapabilitiesResponse) },
 	},
 	{
-		Name:        "get_resource",
-		Description: "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      getResourceSchema,
-		Method:      horizonServiceMethods.ByName("GetResource"),
-		NewRequest:  func() proto.Message { return new(v1.GetResourceRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetResourceResponse) },
+		Name:          "get_resource",
+		Title:         "Get resource",
+		Description:   "GetResource returns one resource by typed ID or resource URI, current or at a revision or snapshot, with its structural links.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        getResourceSchema,
+		ResultSchema:  getResourceResultSchema,
+		Method:        horizonServiceMethods.ByName("GetResource"),
+		RequestSchema: getResourceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetResourceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetResourceResponse) },
 	},
 	{
-		Name:        "lookup_external_key",
-		Description: "LookupExternalKey returns the resource holding an exact namespaced external key, and an allocation's commitment.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      lookupExternalKeySchema,
-		Method:      horizonServiceMethods.ByName("LookupExternalKey"),
-		NewRequest:  func() proto.Message { return new(v1.LookupExternalKeyRequest) },
-		NewResponse: func() proto.Message { return new(v1.LookupExternalKeyResponse) },
+		Name:          "lookup_external_key",
+		Title:         "Lookup external key",
+		Description:   "LookupExternalKey returns the resource holding an exact namespaced external key, and an allocation's commitment.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        lookupExternalKeySchema,
+		ResultSchema:  lookupExternalKeyResultSchema,
+		Method:        horizonServiceMethods.ByName("LookupExternalKey"),
+		RequestSchema: lookupExternalKeyRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.LookupExternalKeyRequest) },
+		NewResponse:   func() proto.Message { return new(v1.LookupExternalKeyResponse) },
 	},
 	{
-		Name:        "list_areas",
-		Description: "ListAreas pages through areas in server-assigned sibling order.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      listAreasSchema,
-		Method:      horizonServiceMethods.ByName("ListAreas"),
-		NewRequest:  func() proto.Message { return new(v1.ListAreasRequest) },
-		NewResponse: func() proto.Message { return new(v1.ListAreasResponse) },
+		Name:          "list_areas",
+		Title:         "List areas",
+		Description:   "ListAreas pages through areas in server-assigned sibling order.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        listAreasSchema,
+		ResultSchema:  listAreasResultSchema,
+		Method:        horizonServiceMethods.ByName("ListAreas"),
+		RequestSchema: listAreasRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ListAreasRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ListAreasResponse) },
 	},
 	{
-		Name:        "list_records",
-		Description: "ListRecords pages through records by scope, kind, state, tags, archive status, and update time.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      listRecordsSchema,
-		Method:      horizonServiceMethods.ByName("ListRecords"),
-		NewRequest:  func() proto.Message { return new(v1.ListRecordsRequest) },
-		NewResponse: func() proto.Message { return new(v1.ListRecordsResponse) },
+		Name:          "list_records",
+		Title:         "List records",
+		Description:   "ListRecords pages through records by scope, kind, state, tags, archive status, and update time.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        listRecordsSchema,
+		ResultSchema:  listRecordsResultSchema,
+		Method:        horizonServiceMethods.ByName("ListRecords"),
+		RequestSchema: listRecordsRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ListRecordsRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ListRecordsResponse) },
 	},
 	{
-		Name:        "list_references",
-		Description: "ListReferences pages through stored references, including ones whose targets are unavailable.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      listReferencesSchema,
-		Method:      horizonServiceMethods.ByName("ListReferences"),
-		NewRequest:  func() proto.Message { return new(v1.ListReferencesRequest) },
-		NewResponse: func() proto.Message { return new(v1.ListReferencesResponse) },
+		Name:          "list_references",
+		Title:         "List references",
+		Description:   "ListReferences pages through stored references, including ones whose targets are unavailable.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        listReferencesSchema,
+		ResultSchema:  listReferencesResultSchema,
+		Method:        horizonServiceMethods.ByName("ListReferences"),
+		RequestSchema: listReferencesRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ListReferencesRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ListReferencesResponse) },
 	},
 	{
-		Name:        "list_relations",
-		Description: "ListRelations lists the relations at an endpoint and, on request, its structural links.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      listRelationsSchema,
-		Method:      horizonServiceMethods.ByName("ListRelations"),
-		NewRequest:  func() proto.Message { return new(v1.ListRelationsRequest) },
-		NewResponse: func() proto.Message { return new(v1.ListRelationsResponse) },
+		Name:          "list_relations",
+		Title:         "List relations",
+		Description:   "ListRelations lists the relations at an endpoint and, on request, its structural links.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        listRelationsSchema,
+		ResultSchema:  listRelationsResultSchema,
+		Method:        horizonServiceMethods.ByName("ListRelations"),
+		RequestSchema: listRelationsRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ListRelationsRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ListRelationsResponse) },
 	},
 	{
-		Name:        "list_contributions",
-		Description: "ListContributions pages through contributions by record, kind, tags, and source time, across a scope.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      listContributionsSchema,
-		Method:      horizonServiceMethods.ByName("ListContributions"),
-		NewRequest:  func() proto.Message { return new(v1.ListContributionsRequest) },
-		NewResponse: func() proto.Message { return new(v1.ListContributionsResponse) },
+		Name:          "list_contributions",
+		Title:         "List contributions",
+		Description:   "ListContributions pages through contributions by record, kind, tags, and source time, across a scope.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        listContributionsSchema,
+		ResultSchema:  listContributionsResultSchema,
+		Method:        horizonServiceMethods.ByName("ListContributions"),
+		RequestSchema: listContributionsRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ListContributionsRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ListContributionsResponse) },
 	},
 	{
-		Name:        "list_decisions",
-		Description: "ListDecisions pages through decisions by affected record and scope.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      listDecisionsSchema,
-		Method:      horizonServiceMethods.ByName("ListDecisions"),
-		NewRequest:  func() proto.Message { return new(v1.ListDecisionsRequest) },
-		NewResponse: func() proto.Message { return new(v1.ListDecisionsResponse) },
+		Name:          "list_decisions",
+		Title:         "List decisions",
+		Description:   "ListDecisions pages through decisions by affected record and scope.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        listDecisionsSchema,
+		ResultSchema:  listDecisionsResultSchema,
+		Method:        horizonServiceMethods.ByName("ListDecisions"),
+		RequestSchema: listDecisionsRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ListDecisionsRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ListDecisionsResponse) },
 	},
 	{
-		Name:        "list_assessments",
-		Description: "ListAssessments pages through an outcome's assessments by as-of time.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      listAssessmentsSchema,
-		Method:      horizonServiceMethods.ByName("ListAssessments"),
-		NewRequest:  func() proto.Message { return new(v1.ListAssessmentsRequest) },
-		NewResponse: func() proto.Message { return new(v1.ListAssessmentsResponse) },
+		Name:          "list_assessments",
+		Title:         "List assessments",
+		Description:   "ListAssessments pages through an outcome's assessments by as-of time.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        listAssessmentsSchema,
+		ResultSchema:  listAssessmentsResultSchema,
+		Method:        horizonServiceMethods.ByName("ListAssessments"),
+		RequestSchema: listAssessmentsRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ListAssessmentsRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ListAssessmentsResponse) },
 	},
 	{
-		Name:        "search",
-		Description: "Search runs a lexical full-text query with typed filters and a scope, returning bounded excerpts. Rank is relevance, never priority.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      searchSchema,
-		Method:      horizonServiceMethods.ByName("Search"),
-		NewRequest:  func() proto.Message { return new(v1.SearchRequest) },
-		NewResponse: func() proto.Message { return new(v1.SearchResponse) },
+		Name:          "search",
+		Title:         "Search",
+		Description:   "Search runs a lexical full-text query with typed filters and a scope, returning bounded excerpts. Rank is relevance, never priority.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        searchSchema,
+		ResultSchema:  searchResultSchema,
+		Method:        horizonServiceMethods.ByName("Search"),
+		RequestSchema: searchRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.SearchRequest) },
+		NewResponse:   func() proto.Message { return new(v1.SearchResponse) },
 	},
 	{
-		Name:        "traverse",
-		Description: "Traverse walks the graph breadth-first from start resources within depth, node, and link limits, and reports truncation.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      traverseSchema,
-		Method:      horizonServiceMethods.ByName("Traverse"),
-		NewRequest:  func() proto.Message { return new(v1.TraverseRequest) },
-		NewResponse: func() proto.Message { return new(v1.TraverseResponse) },
+		Name:          "traverse",
+		Title:         "Traverse",
+		Description:   "Traverse walks the graph breadth-first from start resources within depth, node, and link limits, and reports truncation.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        traverseSchema,
+		ResultSchema:  traverseResultSchema,
+		Method:        horizonServiceMethods.ByName("Traverse"),
+		RequestSchema: traverseRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.TraverseRequest) },
+		NewResponse:   func() proto.Message { return new(v1.TraverseResponse) },
 	},
 	{
-		Name:        "get_context",
-		Description: "GetContext assembles stored facts and interpretations for a scope or focus from one snapshot, within content budgets, without inference.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      getContextSchema,
-		Method:      horizonServiceMethods.ByName("GetContext"),
-		NewRequest:  func() proto.Message { return new(v1.GetContextRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetContextResponse) },
+		Name:          "get_context",
+		Title:         "Get context",
+		Description:   "GetContext assembles stored facts and interpretations for a scope or focus from one snapshot, within content budgets, without inference.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        getContextSchema,
+		ResultSchema:  getContextResultSchema,
+		Method:        horizonServiceMethods.ByName("GetContext"),
+		RequestSchema: getContextRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetContextRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetContextResponse) },
 	},
 	{
-		Name:        "get_roadmap",
-		Description: "GetRoadmap projects a scope's outcomes and strategies with their effective placements: exact scope, then global fallback, then unscheduled.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      getRoadmapSchema,
-		Method:      horizonServiceMethods.ByName("GetRoadmap"),
-		NewRequest:  func() proto.Message { return new(v1.GetRoadmapRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetRoadmapResponse) },
+		Name:          "get_roadmap",
+		Title:         "Get roadmap",
+		Description:   "GetRoadmap projects a scope's outcomes and strategies with their effective placements: exact scope, then global fallback, then unscheduled.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        getRoadmapSchema,
+		ResultSchema:  getRoadmapResultSchema,
+		Method:        horizonServiceMethods.ByName("GetRoadmap"),
+		RequestSchema: getRoadmapRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetRoadmapRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetRoadmapResponse) },
 	},
 	{
-		Name:        "get_portfolio",
-		Description: "GetPortfolio projects distinct commitments in a scope and their declared allocations, totalled by resource, unit, intent, state, and effective period.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      getPortfolioSchema,
-		Method:      horizonServiceMethods.ByName("GetPortfolio"),
-		NewRequest:  func() proto.Message { return new(v1.GetPortfolioRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetPortfolioResponse) },
+		Name:          "get_portfolio",
+		Title:         "Get portfolio",
+		Description:   "GetPortfolio projects distinct commitments in a scope and their declared allocations, totalled by resource, unit, intent, state, and effective period.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        getPortfolioSchema,
+		ResultSchema:  getPortfolioResultSchema,
+		Method:        horizonServiceMethods.ByName("GetPortfolio"),
+		RequestSchema: getPortfolioRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetPortfolioRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetPortfolioResponse) },
 	},
 	{
-		Name:        "get_resource_history",
-		Description: "GetResourceHistory pages through a resource's revisions with their before and after states and ChangeSet attribution.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      getResourceHistorySchema,
-		Method:      horizonServiceMethods.ByName("GetResourceHistory"),
-		NewRequest:  func() proto.Message { return new(v1.GetResourceHistoryRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetResourceHistoryResponse) },
+		Name:          "get_resource_history",
+		Title:         "Get resource history",
+		Description:   "GetResourceHistory pages through a resource's revisions with their before and after states and ChangeSet attribution.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        getResourceHistorySchema,
+		ResultSchema:  getResourceHistoryResultSchema,
+		Method:        horizonServiceMethods.ByName("GetResourceHistory"),
+		RequestSchema: getResourceHistoryRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetResourceHistoryRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetResourceHistoryResponse) },
 	},
 	{
-		Name:        "get_change_set",
-		Description: "GetChangeSet returns one committed ChangeSet.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      getChangeSetSchema,
-		Method:      horizonServiceMethods.ByName("GetChangeSet"),
-		NewRequest:  func() proto.Message { return new(v1.GetChangeSetRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetChangeSetResponse) },
+		Name:          "get_change_set",
+		Title:         "Get change set",
+		Description:   "GetChangeSet returns one committed ChangeSet.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        getChangeSetSchema,
+		ResultSchema:  getChangeSetResultSchema,
+		Method:        horizonServiceMethods.ByName("GetChangeSet"),
+		RequestSchema: getChangeSetRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetChangeSetRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetChangeSetResponse) },
 	},
 	{
-		Name:        "get_change_head",
-		Description: "GetChangeHead returns the current change cursor, or the cursor as it stood at an earlier time.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      getChangeHeadSchema,
-		Method:      horizonServiceMethods.ByName("GetChangeHead"),
-		NewRequest:  func() proto.Message { return new(v1.GetChangeHeadRequest) },
-		NewResponse: func() proto.Message { return new(v1.GetChangeHeadResponse) },
+		Name:          "get_change_head",
+		Title:         "Get change head",
+		Description:   "GetChangeHead returns the current change cursor, or the cursor as it stood at an earlier time.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        getChangeHeadSchema,
+		ResultSchema:  getChangeHeadResultSchema,
+		Method:        horizonServiceMethods.ByName("GetChangeHead"),
+		RequestSchema: getChangeHeadRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.GetChangeHeadRequest) },
+		NewResponse:   func() proto.Message { return new(v1.GetChangeHeadResponse) },
 	},
 	{
-		Name:        "list_changes",
-		Description: "ListChanges returns complete committed ChangeSets after a cursor, in commit order.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      listChangesSchema,
-		Method:      horizonServiceMethods.ByName("ListChanges"),
-		NewRequest:  func() proto.Message { return new(v1.ListChangesRequest) },
-		NewResponse: func() proto.Message { return new(v1.ListChangesResponse) },
+		Name:          "list_changes",
+		Title:         "List changes",
+		Description:   "ListChanges returns complete committed ChangeSets after a cursor, in commit order.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        listChangesSchema,
+		ResultSchema:  listChangesResultSchema,
+		Method:        horizonServiceMethods.ByName("ListChanges"),
+		RequestSchema: listChangesRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ListChangesRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ListChangesResponse) },
 	},
 	{
-		Name:        "create_area",
-		Description: "CreateArea creates an area, appended after its siblings unless a position says otherwise.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      createAreaSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("CreateArea"),
-		NewRequest:  func() proto.Message { return new(v1.CreateAreaRequest) },
-		NewResponse: func() proto.Message { return new(v1.CreateAreaResponse) },
+		Name:          "create_area",
+		Title:         "Create area",
+		Description:   "CreateArea creates an area, appended after its siblings unless a position says otherwise.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        createAreaSchema,
+		ResultSchema:  createAreaResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("CreateArea"),
+		RequestSchema: createAreaRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.CreateAreaRequest) },
+		NewResponse:   func() proto.Message { return new(v1.CreateAreaResponse) },
 	},
 	{
-		Name:        "update_area",
-		Description: "UpdateArea edits an area's name or description under its expected revision.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      updateAreaSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("UpdateArea"),
-		NewRequest:  func() proto.Message { return new(v1.UpdateAreaRequest) },
-		NewResponse: func() proto.Message { return new(v1.UpdateAreaResponse) },
+		Name:          "update_area",
+		Title:         "Update area",
+		Description:   "UpdateArea edits an area's name or description under its expected revision.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        updateAreaSchema,
+		ResultSchema:  updateAreaResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("UpdateArea"),
+		RequestSchema: updateAreaRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.UpdateAreaRequest) },
+		NewResponse:   func() proto.Message { return new(v1.UpdateAreaResponse) },
 	},
 	{
-		Name:        "move_area",
-		Description: "MoveArea reparents an area, or makes it a root. Cycles, invalid anchors, and stranded placements reject the whole move.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      moveAreaSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("MoveArea"),
-		NewRequest:  func() proto.Message { return new(v1.MoveAreaRequest) },
-		NewResponse: func() proto.Message { return new(v1.MoveAreaResponse) },
+		Name:          "move_area",
+		Title:         "Move area",
+		Description:   "MoveArea reparents an area, or makes it a root. Cycles, invalid anchors, and stranded placements reject the whole move.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        moveAreaSchema,
+		ResultSchema:  moveAreaResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("MoveArea"),
+		RequestSchema: moveAreaRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.MoveAreaRequest) },
+		NewResponse:   func() proto.Message { return new(v1.MoveAreaResponse) },
 	},
 	{
-		Name:        "reorder_area",
-		Description: "ReorderArea moves an area before or after a sibling, or to the end. The server assigns the rank.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      reorderAreaSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("ReorderArea"),
-		NewRequest:  func() proto.Message { return new(v1.ReorderAreaRequest) },
-		NewResponse: func() proto.Message { return new(v1.ReorderAreaResponse) },
+		Name:          "reorder_area",
+		Title:         "Reorder area",
+		Description:   "ReorderArea moves an area before or after a sibling, or to the end. The server assigns the rank.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        reorderAreaSchema,
+		ResultSchema:  reorderAreaResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("ReorderArea"),
+		RequestSchema: reorderAreaRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ReorderAreaRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ReorderAreaResponse) },
 	},
 	{
-		Name:        "archive_area",
-		Description: "ArchiveArea hides an area from default navigation; its children and records are untouched.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      archiveAreaSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("ArchiveArea"),
-		NewRequest:  func() proto.Message { return new(v1.ArchiveAreaRequest) },
-		NewResponse: func() proto.Message { return new(v1.ArchiveAreaResponse) },
+		Name:          "archive_area",
+		Title:         "Archive area",
+		Description:   "ArchiveArea hides an area from default navigation; its children and records are untouched.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        archiveAreaSchema,
+		ResultSchema:  archiveAreaResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("ArchiveArea"),
+		RequestSchema: archiveAreaRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ArchiveAreaRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ArchiveAreaResponse) },
 	},
 	{
-		Name:        "restore_area",
-		Description: "RestoreArea reverses ArchiveArea.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      restoreAreaSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("RestoreArea"),
-		NewRequest:  func() proto.Message { return new(v1.RestoreAreaRequest) },
-		NewResponse: func() proto.Message { return new(v1.RestoreAreaResponse) },
+		Name:          "restore_area",
+		Title:         "Restore area",
+		Description:   "RestoreArea reverses ArchiveArea.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        restoreAreaSchema,
+		ResultSchema:  restoreAreaResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("RestoreArea"),
+		RequestSchema: restoreAreaRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.RestoreAreaRequest) },
+		NewResponse:   func() proto.Message { return new(v1.RestoreAreaResponse) },
 	},
 	{
-		Name:        "create_record",
-		Description: "CreateRecord creates a record of any kind with only its minimum content, returning every effective default. It never activates investment or claims achievement by default.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried. It never activates a commitment unless the request names the active state, and activating or resuming one needs an authority basis citing a decision or reference.",
-		Schema:      createRecordSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("CreateRecord"),
-		NewRequest:  func() proto.Message { return new(v1.CreateRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.CreateRecordResponse) },
+		Name:          "create_record",
+		Title:         "Create record",
+		Description:   "CreateRecord creates a record of any kind with only its minimum content, returning every effective default. It never activates investment or claims achievement by default.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key. It never activates a commitment unless the request names the active state, and activating or resuming one needs an authority basis citing a decision or reference.",
+		Inline:        "mutation",
+		Schema:        createRecordSchema,
+		ResultSchema:  createRecordResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("CreateRecord"),
+		RequestSchema: createRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.CreateRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.CreateRecordResponse) },
 	},
 	{
-		Name:        "update_record",
-		Description: "UpdateRecord edits a record's content through update and clear masks. Fields outside the masks are unchanged.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried. It never activates a commitment unless the request names the active state, and activating or resuming one needs an authority basis citing a decision or reference.",
-		Schema:      updateRecordSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("UpdateRecord"),
-		NewRequest:  func() proto.Message { return new(v1.UpdateRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.UpdateRecordResponse) },
+		Name:          "update_record",
+		Title:         "Update record",
+		Description:   "UpdateRecord edits a record's content through update and clear masks. Fields outside the masks are unchanged.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key. It never activates a commitment unless the request names the active state, and activating or resuming one needs an authority basis citing a decision or reference.",
+		Inline:        "mutation",
+		Schema:        updateRecordSchema,
+		ResultSchema:  updateRecordResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("UpdateRecord"),
+		RequestSchema: updateRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.UpdateRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.UpdateRecordResponse) },
 	},
 	{
-		Name:        "transition_record",
-		Description: "TransitionRecord moves a record to another permitted state. Nothing cascades. Activating a commitment requires an authority basis and decision-maker.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried. It never activates a commitment unless the request names the active state, and activating or resuming one needs an authority basis citing a decision or reference.",
-		Schema:      transitionRecordSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("TransitionRecord"),
-		NewRequest:  func() proto.Message { return new(v1.TransitionRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.TransitionRecordResponse) },
+		Name:          "transition_record",
+		Title:         "Transition record",
+		Description:   "TransitionRecord moves a record to another permitted state. Nothing cascades. Activating a commitment requires an authority basis and decision-maker.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key. It never activates a commitment unless the request names the active state, and activating or resuming one needs an authority basis citing a decision or reference.",
+		Inline:        "mutation",
+		Schema:        transitionRecordSchema,
+		ResultSchema:  transitionRecordResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("TransitionRecord"),
+		RequestSchema: transitionRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.TransitionRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.TransitionRecordResponse) },
 	},
 	{
-		Name:        "archive_record",
-		Description: "ArchiveRecord hides a record from default navigation without changing its state.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      archiveRecordSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("ArchiveRecord"),
-		NewRequest:  func() proto.Message { return new(v1.ArchiveRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.ArchiveRecordResponse) },
+		Name:          "archive_record",
+		Title:         "Archive record",
+		Description:   "ArchiveRecord hides a record from default navigation without changing its state.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        archiveRecordSchema,
+		ResultSchema:  archiveRecordResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("ArchiveRecord"),
+		RequestSchema: archiveRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ArchiveRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ArchiveRecordResponse) },
 	},
 	{
-		Name:        "restore_record",
-		Description: "RestoreRecord reverses ArchiveRecord.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      restoreRecordSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("RestoreRecord"),
-		NewRequest:  func() proto.Message { return new(v1.RestoreRecordRequest) },
-		NewResponse: func() proto.Message { return new(v1.RestoreRecordResponse) },
+		Name:          "restore_record",
+		Title:         "Restore record",
+		Description:   "RestoreRecord reverses ArchiveRecord.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        restoreRecordSchema,
+		ResultSchema:  restoreRecordResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("RestoreRecord"),
+		RequestSchema: restoreRecordRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.RestoreRecordRequest) },
+		NewResponse:   func() proto.Message { return new(v1.RestoreRecordResponse) },
 	},
 	{
-		Name:        "set_record_areas",
-		Description: "SetRecordAreas replaces a record's area memberships. A placement the change would strand rejects it unless the same ChangeSet resolves the placement.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      setRecordAreasSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("SetRecordAreas"),
-		NewRequest:  func() proto.Message { return new(v1.SetRecordAreasRequest) },
-		NewResponse: func() proto.Message { return new(v1.SetRecordAreasResponse) },
+		Name:          "set_record_areas",
+		Title:         "Set record areas",
+		Description:   "SetRecordAreas replaces a record's area memberships. A placement the change would strand rejects it unless the same ChangeSet resolves the placement.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        setRecordAreasSchema,
+		ResultSchema:  setRecordAreasResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("SetRecordAreas"),
+		RequestSchema: setRecordAreasRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.SetRecordAreasRequest) },
+		NewResponse:   func() proto.Message { return new(v1.SetRecordAreasResponse) },
 	},
 	{
-		Name:        "adopt_possibility",
-		Description: "AdoptPossibility links a possibility to the records it becomes and marks it adopted. It creates no commitment or work.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      adoptPossibilitySchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("AdoptPossibility"),
-		NewRequest:  func() proto.Message { return new(v1.AdoptPossibilityRequest) },
-		NewResponse: func() proto.Message { return new(v1.AdoptPossibilityResponse) },
+		Name:          "adopt_possibility",
+		Title:         "Adopt possibility",
+		Description:   "AdoptPossibility links a possibility to the records it becomes and marks it adopted. It creates no commitment or work.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        adoptPossibilitySchema,
+		ResultSchema:  adoptPossibilityResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("AdoptPossibility"),
+		RequestSchema: adoptPossibilityRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.AdoptPossibilityRequest) },
+		NewResponse:   func() proto.Message { return new(v1.AdoptPossibilityResponse) },
 	},
 	{
-		Name:        "create_reference",
-		Description: "CreateReference records an external source by URI. Nothing is fetched.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      createReferenceSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("CreateReference"),
-		NewRequest:  func() proto.Message { return new(v1.CreateReferenceRequest) },
-		NewResponse: func() proto.Message { return new(v1.CreateReferenceResponse) },
+		Name:          "create_reference",
+		Title:         "Create reference",
+		Description:   "CreateReference records an external source by URI. Nothing is fetched.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        createReferenceSchema,
+		ResultSchema:  createReferenceResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("CreateReference"),
+		RequestSchema: createReferenceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.CreateReferenceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.CreateReferenceResponse) },
 	},
 	{
-		Name:        "update_reference",
-		Description: "UpdateReference edits a reference's descriptive fields; its URI and locator never change.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      updateReferenceSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("UpdateReference"),
-		NewRequest:  func() proto.Message { return new(v1.UpdateReferenceRequest) },
-		NewResponse: func() proto.Message { return new(v1.UpdateReferenceResponse) },
+		Name:          "update_reference",
+		Title:         "Update reference",
+		Description:   "UpdateReference edits a reference's descriptive fields; its URI and locator never change.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        updateReferenceSchema,
+		ResultSchema:  updateReferenceResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("UpdateReference"),
+		RequestSchema: updateReferenceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.UpdateReferenceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.UpdateReferenceResponse) },
 	},
 	{
-		Name:        "archive_reference",
-		Description: "ArchiveReference hides a reference from default lists.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      archiveReferenceSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("ArchiveReference"),
-		NewRequest:  func() proto.Message { return new(v1.ArchiveReferenceRequest) },
-		NewResponse: func() proto.Message { return new(v1.ArchiveReferenceResponse) },
+		Name:          "archive_reference",
+		Title:         "Archive reference",
+		Description:   "ArchiveReference hides a reference from default lists.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        archiveReferenceSchema,
+		ResultSchema:  archiveReferenceResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("ArchiveReference"),
+		RequestSchema: archiveReferenceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ArchiveReferenceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ArchiveReferenceResponse) },
 	},
 	{
-		Name:        "restore_reference",
-		Description: "RestoreReference reverses ArchiveReference.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      restoreReferenceSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("RestoreReference"),
-		NewRequest:  func() proto.Message { return new(v1.RestoreReferenceRequest) },
-		NewResponse: func() proto.Message { return new(v1.RestoreReferenceResponse) },
+		Name:          "restore_reference",
+		Title:         "Restore reference",
+		Description:   "RestoreReference reverses ArchiveReference.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        restoreReferenceSchema,
+		ResultSchema:  restoreReferenceResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("RestoreReference"),
+		RequestSchema: restoreReferenceRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.RestoreReferenceRequest) },
+		NewResponse:   func() proto.Message { return new(v1.RestoreReferenceResponse) },
 	},
 	{
-		Name:        "create_relation",
-		Description: "CreateRelation connects two resources with a typed relation. A duplicate of an active relation is rejected with its identity.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      createRelationSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("CreateRelation"),
-		NewRequest:  func() proto.Message { return new(v1.CreateRelationRequest) },
-		NewResponse: func() proto.Message { return new(v1.CreateRelationResponse) },
+		Name:          "create_relation",
+		Title:         "Create relation",
+		Description:   "CreateRelation connects two resources with a typed relation. A duplicate of an active relation is rejected with its identity.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        createRelationSchema,
+		ResultSchema:  createRelationResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("CreateRelation"),
+		RequestSchema: createRelationRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.CreateRelationRequest) },
+		NewResponse:   func() proto.Message { return new(v1.CreateRelationResponse) },
 	},
 	{
-		Name:        "update_relation",
-		Description: "UpdateRelation edits a relation's rationale or provenance; kind and endpoints are immutable.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      updateRelationSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("UpdateRelation"),
-		NewRequest:  func() proto.Message { return new(v1.UpdateRelationRequest) },
-		NewResponse: func() proto.Message { return new(v1.UpdateRelationResponse) },
+		Name:          "update_relation",
+		Title:         "Update relation",
+		Description:   "UpdateRelation edits a relation's rationale or provenance; kind and endpoints are immutable.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        updateRelationSchema,
+		ResultSchema:  updateRelationResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("UpdateRelation"),
+		RequestSchema: updateRelationRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.UpdateRelationRequest) },
+		NewResponse:   func() proto.Message { return new(v1.UpdateRelationResponse) },
 	},
 	{
-		Name:        "remove_relation",
-		Description: "RemoveRelation retracts a relation, keeping it in history.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      removeRelationSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("RemoveRelation"),
-		NewRequest:  func() proto.Message { return new(v1.RemoveRelationRequest) },
-		NewResponse: func() proto.Message { return new(v1.RemoveRelationResponse) },
+		Name:          "remove_relation",
+		Title:         "Remove relation",
+		Description:   "RemoveRelation retracts a relation, keeping it in history.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        removeRelationSchema,
+		ResultSchema:  removeRelationResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("RemoveRelation"),
+		RequestSchema: removeRelationRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.RemoveRelationRequest) },
+		NewResponse:   func() proto.Message { return new(v1.RemoveRelationResponse) },
 	},
 	{
-		Name:        "add_contribution",
-		Description: "AddContribution appends a finding, observation, question, reflection, or synthesis to a record without conflicting with edits of its body.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      addContributionSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("AddContribution"),
-		NewRequest:  func() proto.Message { return new(v1.AddContributionRequest) },
-		NewResponse: func() proto.Message { return new(v1.AddContributionResponse) },
+		Name:          "add_contribution",
+		Title:         "Add contribution",
+		Description:   "AddContribution appends a finding, observation, question, reflection, or synthesis to a record without conflicting with edits of its body.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        addContributionSchema,
+		ResultSchema:  addContributionResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("AddContribution"),
+		RequestSchema: addContributionRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.AddContributionRequest) },
+		NewResponse:   func() proto.Message { return new(v1.AddContributionResponse) },
 	},
 	{
-		Name:        "supersede_contribution",
-		Description: "SupersedeContribution corrects a contribution by appending its replacement; the original stays inspectable.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      supersedeContributionSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("SupersedeContribution"),
-		NewRequest:  func() proto.Message { return new(v1.SupersedeContributionRequest) },
-		NewResponse: func() proto.Message { return new(v1.SupersedeContributionResponse) },
+		Name:          "supersede_contribution",
+		Title:         "Supersede contribution",
+		Description:   "SupersedeContribution corrects a contribution by appending its replacement; the original stays inspectable.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        supersedeContributionSchema,
+		ResultSchema:  supersedeContributionResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("SupersedeContribution"),
+		RequestSchema: supersedeContributionRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.SupersedeContributionRequest) },
+		NewResponse:   func() proto.Message { return new(v1.SupersedeContributionResponse) },
 	},
 	{
-		Name:        "record_decision",
-		Description: "RecordDecision records an attributable choice, its rationale, and its affected records. No approval is asked for.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      recordDecisionSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("RecordDecision"),
-		NewRequest:  func() proto.Message { return new(v1.RecordDecisionRequest) },
-		NewResponse: func() proto.Message { return new(v1.RecordDecisionResponse) },
+		Name:          "record_decision",
+		Title:         "Record decision",
+		Description:   "RecordDecision records an attributable choice, its rationale, and its affected records. No approval is asked for.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        recordDecisionSchema,
+		ResultSchema:  recordDecisionResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("RecordDecision"),
+		RequestSchema: recordDecisionRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.RecordDecisionRequest) },
+		NewResponse:   func() proto.Message { return new(v1.RecordDecisionResponse) },
 	},
 	{
-		Name:        "supersede_decision",
-		Description: "SupersedeDecision records a decision that replaces an earlier one, which stays inspectable.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      supersedeDecisionSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("SupersedeDecision"),
-		NewRequest:  func() proto.Message { return new(v1.SupersedeDecisionRequest) },
-		NewResponse: func() proto.Message { return new(v1.SupersedeDecisionResponse) },
+		Name:          "supersede_decision",
+		Title:         "Supersede decision",
+		Description:   "SupersedeDecision records a decision that replaces an earlier one, which stays inspectable.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        supersedeDecisionSchema,
+		ResultSchema:  supersedeDecisionResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("SupersedeDecision"),
+		RequestSchema: supersedeDecisionRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.SupersedeDecisionRequest) },
+		NewResponse:   func() proto.Message { return new(v1.SupersedeDecisionResponse) },
 	},
 	{
-		Name:        "record_assessment",
-		Description: "RecordAssessment records a dated judgment of an outcome revision with its evidence. It changes no state.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      recordAssessmentSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("RecordAssessment"),
-		NewRequest:  func() proto.Message { return new(v1.RecordAssessmentRequest) },
-		NewResponse: func() proto.Message { return new(v1.RecordAssessmentResponse) },
+		Name:          "record_assessment",
+		Title:         "Record assessment",
+		Description:   "RecordAssessment records a dated judgment of an outcome revision with its evidence. It changes no state.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        recordAssessmentSchema,
+		ResultSchema:  recordAssessmentResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("RecordAssessment"),
+		RequestSchema: recordAssessmentRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.RecordAssessmentRequest) },
+		NewResponse:   func() proto.Message { return new(v1.RecordAssessmentResponse) },
 	},
 	{
-		Name:        "supersede_assessment",
-		Description: "SupersedeAssessment corrects an assessment by appending its replacement; the original stays inspectable.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      supersedeAssessmentSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("SupersedeAssessment"),
-		NewRequest:  func() proto.Message { return new(v1.SupersedeAssessmentRequest) },
-		NewResponse: func() proto.Message { return new(v1.SupersedeAssessmentResponse) },
+		Name:          "supersede_assessment",
+		Title:         "Supersede assessment",
+		Description:   "SupersedeAssessment corrects an assessment by appending its replacement; the original stays inspectable.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        supersedeAssessmentSchema,
+		ResultSchema:  supersedeAssessmentResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("SupersedeAssessment"),
+		RequestSchema: supersedeAssessmentRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.SupersedeAssessmentRequest) },
+		NewResponse:   func() proto.Message { return new(v1.SupersedeAssessmentResponse) },
 	},
 	{
-		Name:        "set_planning_placement",
-		Description: "SetPlanningPlacement creates or edits one subject's placement in one scope, under its revision or create_if_absent.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      setPlanningPlacementSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("SetPlanningPlacement"),
-		NewRequest:  func() proto.Message { return new(v1.SetPlanningPlacementRequest) },
-		NewResponse: func() proto.Message { return new(v1.SetPlanningPlacementResponse) },
+		Name:          "set_planning_placement",
+		Title:         "Set planning placement",
+		Description:   "SetPlanningPlacement creates or edits one subject's placement in one scope, under its revision or create_if_absent.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        setPlanningPlacementSchema,
+		ResultSchema:  setPlanningPlacementResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("SetPlanningPlacement"),
+		RequestSchema: setPlanningPlacementRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.SetPlanningPlacementRequest) },
+		NewResponse:   func() proto.Message { return new(v1.SetPlanningPlacementResponse) },
 	},
 	{
-		Name:        "remove_planning_placement",
-		Description: "RemovePlanningPlacement removes a placement; in an area, the global placement becomes the fallback again.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.",
-		Schema:      removePlanningPlacementSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("RemovePlanningPlacement"),
-		NewRequest:  func() proto.Message { return new(v1.RemovePlanningPlacementRequest) },
-		NewResponse: func() proto.Message { return new(v1.RemovePlanningPlacementResponse) },
+		Name:          "remove_planning_placement",
+		Title:         "Remove planning placement",
+		Description:   "RemovePlanningPlacement removes a placement; in an area, the global placement becomes the fallback again.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key.",
+		Inline:        "mutation",
+		Schema:        removePlanningPlacementSchema,
+		ResultSchema:  removePlanningPlacementResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("RemovePlanningPlacement"),
+		RequestSchema: removePlanningPlacementRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.RemovePlanningPlacementRequest) },
+		NewResponse:   func() proto.Message { return new(v1.RemovePlanningPlacementResponse) },
 	},
 	{
-		Name:        "apply_change_set",
-		Description: "ApplyChangeSet applies up to 100 typed mutations atomically: every one commits, or none does and nothing is recorded.\n\nThis writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried. It never activates a commitment unless the request names the active state, and activating or resuming one needs an authority basis citing a decision or reference.",
-		Schema:      applyChangeSetSchema,
-		KeyField:    "idempotency_key",
-		Method:      horizonServiceMethods.ByName("ApplyChangeSet"),
-		NewRequest:  func() proto.Message { return new(v1.ApplyChangeSetRequest) },
-		NewResponse: func() proto.Message { return new(v1.ApplyChangeSetResponse) },
+		Name:          "apply_change_set",
+		Title:         "Apply change set",
+		Description:   "ApplyChangeSet applies up to 100 typed mutations atomically: every one commits, or none does and nothing is recorded.\n\nThis writes one atomic, revision-checked ChangeSet, idempotent under its key. It never activates a commitment unless the request names the active state, and activating or resuming one needs an authority basis citing a decision or reference.",
+		Schema:        applyChangeSetSchema,
+		ResultSchema:  applyChangeSetResultSchema,
+		KeyField:      "idempotency_key",
+		Method:        horizonServiceMethods.ByName("ApplyChangeSet"),
+		RequestSchema: applyChangeSetRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ApplyChangeSetRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ApplyChangeSetResponse) },
 	},
 	{
-		Name:        "validate_change_set",
-		Description: "ValidateChangeSet checks a proposed ChangeSet without writing anything or reserving state.\n\nThis reads; it changes nothing.",
-		ReadOnly:    true,
-		Schema:      validateChangeSetSchema,
-		Method:      horizonServiceMethods.ByName("ValidateChangeSet"),
-		NewRequest:  func() proto.Message { return new(v1.ValidateChangeSetRequest) },
-		NewResponse: func() proto.Message { return new(v1.ValidateChangeSetResponse) },
+		Name:          "validate_change_set",
+		Title:         "Validate change set",
+		Description:   "ValidateChangeSet checks a proposed ChangeSet without writing anything or reserving state.\n\nThis reads; it changes nothing.",
+		ReadOnly:      true,
+		Schema:        validateChangeSetSchema,
+		ResultSchema:  validateChangeSetResultSchema,
+		Method:        horizonServiceMethods.ByName("ValidateChangeSet"),
+		RequestSchema: validateChangeSetRequestSchema,
+		NewRequest:    func() proto.Message { return new(v1.ValidateChangeSetRequest) },
+		NewResponse:   func() proto.Message { return new(v1.ValidateChangeSetResponse) },
 	},
 }

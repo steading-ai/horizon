@@ -1,178 +1,149 @@
 {
   "$defs": {
-    "horizon.v1.Actor": {
+    "SourceAssociation": {
       "additionalProperties": false,
-      "description": "Actor is an asserted actor: whom a statement, decision, or ownership is attributed to.",
-      "properties": {
-        "kind": {
-          "description": "kind is a person, an agent, or unknown.",
-          "enum": [
-            "agent",
-            "person",
-            "unknown"
-          ],
-          "type": "string"
-        },
-        "name": {
-          "description": "name is how the actor is named, such as a person's name or an agent's label.",
-          "type": "string"
-        },
-        "uri": {
-          "description": "uri optionally identifies the actor elsewhere.",
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "horizon.v1.Provenance": {
-      "additionalProperties": false,
-      "description": "Provenance is a caller's assertion about where content came from and whom it is attributed to.",
-      "properties": {
-        "attributed_to": {
-          "$ref": "#/$defs/horizon.v1.Actor",
-          "description": "attributed_to is whose thought or decision the content represents, when known."
-        },
-        "explanation": {
-          "description": "explanation says how the content was derived.",
-          "type": "string"
-        },
-        "origin": {
-          "description": "origin is a direct statement, an agent interpretation, an import, or unspecified for unknown.",
-          "enum": [
-            "agent_interpretation",
-            "direct_statement",
-            "import"
-          ],
-          "type": "string"
-        },
-        "sources": {
-          "description": "sources are the references the content was taken from.",
-          "items": {
-            "$ref": "#/$defs/horizon.v1.SourceAssociation"
-          },
-          "type": "array"
-        }
-      },
-      "type": "object"
-    },
-    "horizon.v1.ReferencePatch": {
-      "additionalProperties": false,
-      "description": "ReferencePatch holds a reference's editable descriptive fields.",
-      "properties": {
-        "excerpt": {
-          "description": "excerpt is a bounded quotation.",
-          "type": "string"
-        },
-        "label": {
-          "description": "label is the human-readable name.",
-          "type": "string"
-        },
-        "pinned_version": {
-          "description": "pinned_version pins the source.",
-          "type": "string"
-        },
-        "provenance": {
-          "$ref": "#/$defs/horizon.v1.Provenance",
-          "description": "provenance replaces the reference's provenance."
-        },
-        "source_time": {
-          "description": "source_time is when the source was produced.",
-          "format": "date-time",
-          "type": "string"
-        },
-        "type_hint": {
-          "description": "type_hint suggests what the source is.",
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "horizon.v1.SourceAssociation": {
-      "additionalProperties": false,
-      "description": "SourceAssociation cites a Reference as the basis for some content, with the part of it that was used.",
+      "description": "Cites a Reference as the basis for some content, with the part of it that was used.",
       "properties": {
         "locator": {
-          "description": "locator identifies the relevant part of the source, such as a line range or a timestamp within a conversation.",
+          "description": "Identifies the relevant part of the source, such as a line range or a timestamp within a conversation.",
           "type": "string"
         },
         "reference_id": {
-          "description": "reference_id is the cited Reference's ID, or an alias inside a ChangeSet.",
+          "description": "The cited Reference's ID, or an alias inside a ChangeSet.",
           "type": "string"
         },
         "source_time": {
-          "description": "source_time is when the cited material was said, written, or observed, as distinct from when it was recorded here.",
+          "description": "When the cited material was said, written, or observed, as distinct from when it was recorded here.",
           "format": "date-time",
           "type": "string"
         }
       },
-      "type": "object"
-    },
-    "horizon.v1.UpdateReferenceMutation": {
-      "additionalProperties": false,
-      "description": "UpdateReferenceMutation edits a reference's descriptive fields.",
-      "properties": {
-        "clear_mask": {
-          "description": "clear_mask names the patch's optional fields to clear, as paths like update_mask's, which it may not overlap.",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "expected_revision": {
-          "description": "expected_revision is the reference's revision as last read, or 0 for one created by alias in the same ChangeSet.",
-          "type": [
-            "integer",
-            "string"
-          ]
-        },
-        "patch": {
-          "$ref": "#/$defs/horizon.v1.ReferencePatch",
-          "description": "patch holds the new values. Required."
-        },
-        "reference_id": {
-          "description": "reference_id is the reference to edit. Required.",
-          "type": "string"
-        },
-        "update_mask": {
-          "description": "update_mask names the patch fields to assign, as paths relative to the patch, such as \"label\" or \"excerpt\"; each takes the patch's value, even an empty one, and a repeated field is replaced whole.",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        }
-      },
-      "required": [
-        "reference_id",
-        "patch"
-      ],
       "type": "object"
     }
   },
   "additionalProperties": false,
-  "description": "UpdateReferenceRequest is the request of UpdateReference.",
+  "description": "The request of UpdateReference.",
   "properties": {
+    "clear_mask": {
+      "description": "Names the patch's optional fields to clear, as paths like update_mask's, which it may not overlap.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "expected_revision": {
+      "description": "The reference's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+      "type": "integer"
+    },
     "idempotency_key": {
-      "description": "Identifies this intended action. Omit it and the tool mints one, returned as idempotency_key; retry an unanswered or failed call with that same key, never a new one.",
+      "description": "Names this action. Omit it to have one minted and returned; retry an unanswered or failed call with the same key.",
       "type": "string"
     },
-    "mutation": {
-      "$ref": "#/$defs/horizon.v1.UpdateReferenceMutation",
-      "description": "mutation is the operation. Required."
+    "patch": {
+      "additionalProperties": false,
+      "description": "Holds the new values. Required.",
+      "properties": {
+        "excerpt": {
+          "description": "A bounded quotation.",
+          "type": "string"
+        },
+        "label": {
+          "description": "The human-readable name.",
+          "type": "string"
+        },
+        "pinned_version": {
+          "description": "Pins the source.",
+          "type": "string"
+        },
+        "provenance": {
+          "additionalProperties": false,
+          "description": "Replaces the reference's provenance.",
+          "properties": {
+            "attributed_to": {
+              "additionalProperties": false,
+              "description": "Whose thought or decision the content represents, when known.",
+              "properties": {
+                "kind": {
+                  "description": "A person, an agent, or unknown.",
+                  "enum": [
+                    "agent",
+                    "person",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                "name": {
+                  "description": "How the actor is named, such as a person's name or an agent's label.",
+                  "type": "string"
+                },
+                "uri": {
+                  "description": "Optionally identifies the actor elsewhere.",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "explanation": {
+              "description": "Says how the content was derived.",
+              "type": "string"
+            },
+            "origin": {
+              "description": "A direct statement, an agent interpretation, an import, or unspecified for unknown.",
+              "enum": [
+                "agent_interpretation",
+                "direct_statement",
+                "import"
+              ],
+              "type": "string"
+            },
+            "sources": {
+              "description": "The references the content was taken from.",
+              "items": {
+                "$ref": "#/$defs/SourceAssociation"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "source_time": {
+          "description": "When the source was produced.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "type_hint": {
+          "description": "Suggests what the source is.",
+          "type": "string"
+        }
+      },
+      "type": "object"
     },
     "rationale": {
-      "description": "rationale optionally says why, and is recorded on the ChangeSet.",
+      "description": "Optionally says why, and is recorded on the ChangeSet.",
+      "type": "string"
+    },
+    "reference_id": {
+      "description": "The reference to edit. Required.",
       "type": "string"
     },
     "sources": {
-      "description": "sources optionally cite the change's basis, recorded on the ChangeSet.",
+      "description": "Optionally cite the change's basis, recorded on the ChangeSet.",
       "items": {
-        "$ref": "#/$defs/horizon.v1.SourceAssociation"
+        "$ref": "#/$defs/SourceAssociation"
+      },
+      "type": "array"
+    },
+    "update_mask": {
+      "description": "Names the patch fields to assign, as paths relative to the patch, such as \"label\" or \"excerpt\"; each takes the patch's value, even an empty one, and a repeated field is replaced whole. Omit it, and every field patch gives is assigned: each of its fields, and each field of a section it gives, such as outcome.criteria.",
+      "items": {
+        "type": "string"
       },
       "type": "array"
     }
   },
   "required": [
-    "mutation"
+    "reference_id",
+    "patch"
   ],
   "type": "object"
 }

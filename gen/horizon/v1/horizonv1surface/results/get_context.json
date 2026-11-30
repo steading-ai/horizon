@@ -1,0 +1,1043 @@
+{
+  "$defs": {
+    "Actor": {
+      "properties": {
+        "kind": {
+          "enum": [
+            "agent",
+            "person",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "uri": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Allocation": {
+      "properties": {
+        "amount": {
+          "type": "string"
+        },
+        "commitment_id": {
+          "type": "string"
+        },
+        "external_keys": {
+          "items": {
+            "$ref": "#/$defs/ExternalKey"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "intent": {
+          "enum": [
+            "limit",
+            "target"
+          ],
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/Period"
+        },
+        "resource": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ChangeSet": {
+      "properties": {
+        "client": {
+          "properties": {
+            "kind": {
+              "enum": [
+                "cli",
+                "mcp",
+                "seed",
+                "ui"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "committed_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "entries": {
+          "items": {
+            "properties": {
+              "mutation": {
+                "type": "string"
+              },
+              "mutation_index": {
+                "type": "integer"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "resource": {
+                "$ref": "#/$defs/ResourceRef"
+              },
+              "revision": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "identity_scheme": {
+          "type": "string"
+        },
+        "procedure": {
+          "type": "string"
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/SourceAssociation"
+          },
+          "type": "array"
+        },
+        "writer": {
+          "$ref": "#/$defs/Principal"
+        }
+      },
+      "type": "object"
+    },
+    "ExternalKey": {
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Period": {
+      "properties": {
+        "end": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "start": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Principal": {
+      "properties": {
+        "display_name": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "agent",
+            "service",
+            "user"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Provenance": {
+      "properties": {
+        "attributed_to": {
+          "$ref": "#/$defs/Actor"
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "agent_interpretation",
+            "direct_statement",
+            "import"
+          ],
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/SourceAssociation"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "Resource": {
+      "properties": {
+        "allocation": {
+          "$ref": "#/$defs/Allocation"
+        },
+        "area": {
+          "properties": {
+            "archived": {
+              "type": "boolean"
+            },
+            "description": {
+              "type": "string"
+            },
+            "external_keys": {
+              "items": {
+                "$ref": "#/$defs/ExternalKey"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "meta": {
+              "$ref": "#/$defs/ResourceMeta"
+            },
+            "name": {
+              "type": "string"
+            },
+            "parent_id": {
+              "type": "string"
+            },
+            "rank": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "assessment": {
+          "properties": {
+            "as_of": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "external_keys": {
+              "items": {
+                "$ref": "#/$defs/ExternalKey"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "judgment": {
+              "enum": [
+                "met",
+                "not_met",
+                "partly_met",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            "meta": {
+              "$ref": "#/$defs/ResourceMeta"
+            },
+            "observations": {
+              "items": {
+                "properties": {
+                  "criterion_id": {
+                    "type": "string"
+                  },
+                  "decimal_value": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "outcome_id": {
+              "type": "string"
+            },
+            "outcome_revision": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            "provenance": {
+              "$ref": "#/$defs/Provenance"
+            },
+            "superseded_by_id": {
+              "type": "string"
+            },
+            "supersedes_id": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "changeset": {
+          "$ref": "#/$defs/ChangeSet"
+        },
+        "contribution": {
+          "properties": {
+            "body": {
+              "type": "string"
+            },
+            "external_keys": {
+              "items": {
+                "$ref": "#/$defs/ExternalKey"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "finding",
+                "observation",
+                "question",
+                "reflection",
+                "synthesis"
+              ],
+              "type": "string"
+            },
+            "meta": {
+              "$ref": "#/$defs/ResourceMeta"
+            },
+            "provenance": {
+              "$ref": "#/$defs/Provenance"
+            },
+            "record_id": {
+              "type": "string"
+            },
+            "superseded_by_id": {
+              "type": "string"
+            },
+            "supersedes_id": {
+              "type": "string"
+            },
+            "tags": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "decision": {
+          "properties": {
+            "affected_record_ids": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "choice": {
+              "type": "string"
+            },
+            "decided_at": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "decision_maker": {
+              "$ref": "#/$defs/Actor"
+            },
+            "external_keys": {
+              "items": {
+                "$ref": "#/$defs/ExternalKey"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "meta": {
+              "$ref": "#/$defs/ResourceMeta"
+            },
+            "provenance": {
+              "$ref": "#/$defs/Provenance"
+            },
+            "rationale": {
+              "type": "string"
+            },
+            "superseded_by_id": {
+              "type": "string"
+            },
+            "supersedes_id": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "placement": {
+          "properties": {
+            "external_keys": {
+              "items": {
+                "$ref": "#/$defs/ExternalKey"
+              },
+              "type": "array"
+            },
+            "horizon": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "meta": {
+              "$ref": "#/$defs/ResourceMeta"
+            },
+            "pinned": {
+              "type": "boolean"
+            },
+            "rank": {
+              "type": "string"
+            },
+            "removed": {
+              "type": "boolean"
+            },
+            "scope": {
+              "properties": {
+                "area_id": {
+                  "type": "string"
+                },
+                "global": {
+                  "$ref": "#/$defs/Unit"
+                }
+              },
+              "type": "object"
+            },
+            "subject_id": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "record": {
+          "properties": {
+            "archived": {
+              "type": "boolean"
+            },
+            "area_ids": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "body": {
+              "type": "string"
+            },
+            "commitment": {
+              "properties": {
+                "allocations": {
+                  "items": {
+                    "$ref": "#/$defs/Allocation"
+                  },
+                  "type": "array"
+                },
+                "authority_basis": {
+                  "properties": {
+                    "decision_ids": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "explanation": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "enum": [
+                        "direct_decision",
+                        "existing_delegation"
+                      ],
+                      "type": "string"
+                    },
+                    "reference_ids": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                },
+                "decision_maker": {
+                  "$ref": "#/$defs/Actor"
+                },
+                "owner": {
+                  "$ref": "#/$defs/Actor"
+                },
+                "period": {
+                  "$ref": "#/$defs/Period"
+                },
+                "review_condition": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string"
+                },
+                "state": {
+                  "enum": [
+                    "active",
+                    "fulfilled",
+                    "paused",
+                    "proposed",
+                    "withdrawn"
+                  ],
+                  "type": "string"
+                },
+                "target_id": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "external_keys": {
+              "items": {
+                "$ref": "#/$defs/ExternalKey"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "inquiry": {
+              "properties": {
+                "open_questions": {
+                  "items": {
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "question": {
+                        "type": "string"
+                      },
+                      "resolved": {
+                        "type": "boolean"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "question": {
+                  "type": "string"
+                },
+                "state": {
+                  "enum": [
+                    "answered",
+                    "closed",
+                    "open",
+                    "paused"
+                  ],
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "interest": {
+              "properties": {
+                "focus": {
+                  "type": "string"
+                },
+                "state": {
+                  "enum": [
+                    "active",
+                    "dormant",
+                    "retired"
+                  ],
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "kind": {
+              "enum": [
+                "commitment",
+                "inquiry",
+                "interest",
+                "outcome",
+                "possibility",
+                "strategy"
+              ],
+              "type": "string"
+            },
+            "meta": {
+              "$ref": "#/$defs/ResourceMeta"
+            },
+            "outcome": {
+              "properties": {
+                "criteria": {
+                  "items": {
+                    "properties": {
+                      "description": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "target": {
+                        "properties": {
+                          "decimal_value": {
+                            "type": "string"
+                          },
+                          "operator": {
+                            "enum": [
+                              "eq",
+                              "gt",
+                              "gte",
+                              "lt",
+                              "lte"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "unit": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "desired_condition": {
+                  "type": "string"
+                },
+                "mode": {
+                  "enum": [
+                    "achieve",
+                    "maintain"
+                  ],
+                  "type": "string"
+                },
+                "review_condition": {
+                  "type": "string"
+                },
+                "scale": {
+                  "enum": [
+                    "ambition",
+                    "goal",
+                    "objective"
+                  ],
+                  "type": "string"
+                },
+                "state": {
+                  "enum": [
+                    "achieved",
+                    "paused",
+                    "proposed",
+                    "pursuing",
+                    "retired"
+                  ],
+                  "type": "string"
+                },
+                "target_date": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "possibility": {
+              "properties": {
+                "adoption_target_ids": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "state": {
+                  "enum": [
+                    "adopted",
+                    "open",
+                    "rejected",
+                    "set_aside"
+                  ],
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "provenance": {
+              "$ref": "#/$defs/Provenance"
+            },
+            "strategy": {
+              "properties": {
+                "approach": {
+                  "type": "string"
+                },
+                "assumptions": {
+                  "items": {
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "statement": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "review_conditions": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "state": {
+                  "enum": [
+                    "proposed",
+                    "retired",
+                    "selected",
+                    "superseded"
+                  ],
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "summarized": {
+              "type": "boolean"
+            },
+            "tags": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "reference": {
+          "properties": {
+            "archived": {
+              "type": "boolean"
+            },
+            "excerpt": {
+              "type": "string"
+            },
+            "external_keys": {
+              "items": {
+                "$ref": "#/$defs/ExternalKey"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "locator": {
+              "type": "string"
+            },
+            "meta": {
+              "$ref": "#/$defs/ResourceMeta"
+            },
+            "pinned_version": {
+              "type": "string"
+            },
+            "provenance": {
+              "$ref": "#/$defs/Provenance"
+            },
+            "source_time": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "type_hint": {
+              "type": "string"
+            },
+            "uri": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "relation": {
+          "properties": {
+            "external_keys": {
+              "items": {
+                "$ref": "#/$defs/ExternalKey"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "advances",
+                "challenges",
+                "informs",
+                "inspires",
+                "precedes",
+                "relates_to",
+                "supersedes",
+                "supports"
+              ],
+              "type": "string"
+            },
+            "meta": {
+              "$ref": "#/$defs/ResourceMeta"
+            },
+            "provenance": {
+              "$ref": "#/$defs/Provenance"
+            },
+            "rationale": {
+              "type": "string"
+            },
+            "removed": {
+              "type": "boolean"
+            },
+            "source": {
+              "$ref": "#/$defs/ResourceRef"
+            },
+            "target": {
+              "$ref": "#/$defs/ResourceRef"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "ResourceMeta": {
+      "properties": {
+        "changeset_id": {
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "revision": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "updated_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "writer": {
+          "$ref": "#/$defs/Principal"
+        }
+      },
+      "type": "object"
+    },
+    "ResourceRef": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "allocation",
+            "area",
+            "assessment",
+            "changeset",
+            "contribution",
+            "decision",
+            "placement",
+            "record",
+            "reference",
+            "relation"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SourceAssociation": {
+      "properties": {
+        "locator": {
+          "type": "string"
+        },
+        "reference_id": {
+          "type": "string"
+        },
+        "reference_revision": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "source_time": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Unit": {
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "properties": {
+    "changes": {
+      "items": {
+        "$ref": "#/$defs/ChangeSet"
+      },
+      "type": "array"
+    },
+    "focus": {
+      "items": {
+        "$ref": "#/$defs/Resource"
+      },
+      "type": "array"
+    },
+    "scope": {
+      "properties": {
+        "area": {
+          "properties": {
+            "area_id": {
+              "type": "string"
+            },
+            "include_descendants": {
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        "global": {
+          "$ref": "#/$defs/Unit"
+        },
+        "unassigned": {
+          "$ref": "#/$defs/Unit"
+        }
+      },
+      "type": "object"
+    },
+    "sections": {
+      "items": {
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "clipped": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "resource": {
+                  "$ref": "#/$defs/Resource"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "omitted": {
+            "type": "integer"
+          },
+          "section": {
+            "enum": [
+              "assessments",
+              "changes",
+              "commitments",
+              "decisions",
+              "inquiries",
+              "interests",
+              "outcomes",
+              "possibilities",
+              "references",
+              "strategies",
+              "syntheses"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "snapshot": {
+      "properties": {
+        "observed_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "watermark": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "truncation": {
+      "properties": {
+        "boundary_excluded": {
+          "type": "integer"
+        },
+        "excluded_neighbors": {
+          "type": "integer"
+        },
+        "frontier": {
+          "items": {
+            "$ref": "#/$defs/ResourceRef"
+          },
+          "type": "array"
+        },
+        "limits_reached": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "type": "object"
+}

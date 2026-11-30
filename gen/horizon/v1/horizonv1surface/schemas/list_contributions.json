@@ -1,55 +1,21 @@
 {
   "$defs": {
-    "horizon.v1.AreaScope": {
+    "Unit": {
       "additionalProperties": false,
-      "description": "AreaScope is one area, with or without its descendants.",
-      "properties": {
-        "area_id": {
-          "description": "area_id is the area.",
-          "type": "string"
-        },
-        "include_descendants": {
-          "description": "include_descendants also selects records in the area's descendants, each once.",
-          "type": "boolean"
-        }
-      },
-      "type": "object"
-    },
-    "horizon.v1.Scope": {
-      "additionalProperties": false,
-      "description": "Scope selects records by membership: globally, in one area, or with no area at all. Give at most one of global, area, unassigned.",
-      "properties": {
-        "area": {
-          "$ref": "#/$defs/horizon.v1.AreaScope",
-          "description": "area selects an area's records."
-        },
-        "global": {
-          "$ref": "#/$defs/horizon.v1.Unit",
-          "description": "global selects every record."
-        },
-        "unassigned": {
-          "$ref": "#/$defs/horizon.v1.Unit",
-          "description": "unassigned selects records with no area."
-        }
-      },
-      "type": "object"
-    },
-    "horizon.v1.Unit": {
-      "additionalProperties": false,
-      "description": "Unit marks a choice that carries no value, such as the global scope or the end of a list.",
+      "description": "Marks a choice that carries no value, such as the global scope or the end of a list.",
       "properties": {},
       "type": "object"
     }
   },
   "additionalProperties": false,
-  "description": "ListContributionsRequest is the request of ListContributions.",
+  "description": "The request of ListContributions.",
   "properties": {
     "include_superseded": {
-      "description": "include_superseded also lists contributions that were replaced.",
+      "description": "Also lists contributions that were replaced.",
       "type": "boolean"
     },
     "kinds": {
-      "description": "kinds keeps contributions of these kinds.",
+      "description": "Keeps contributions of these kinds.",
       "items": {
         "enum": [
           "finding",
@@ -63,33 +29,60 @@
       "type": "array"
     },
     "page_size": {
-      "description": "page_size is the most contributions to return.",
+      "description": "The most contributions to return.",
       "type": "integer"
     },
     "page_token": {
-      "description": "page_token continues a previous list.",
+      "description": "Continues a previous list.",
       "type": "string"
     },
     "record_id": {
-      "description": "record_id keeps contributions to this record.",
+      "description": "Keeps contributions to this record.",
       "type": "string"
     },
     "scope": {
-      "$ref": "#/$defs/horizon.v1.Scope",
-      "description": "scope keeps contributions whose record is in the scope."
+      "additionalProperties": false,
+      "description": "Keeps contributions whose record is in the scope.",
+      "maxProperties": 1,
+      "properties": {
+        "area": {
+          "additionalProperties": false,
+          "description": "Selects an area's records.",
+          "properties": {
+            "area_id": {
+              "description": "The area.",
+              "type": "string"
+            },
+            "include_descendants": {
+              "description": "Also selects records in the area's descendants, each once.",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        "global": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects every record."
+        },
+        "unassigned": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects records with no area."
+        }
+      },
+      "type": "object"
     },
     "source_after": {
-      "description": "source_after keeps contributions citing a source dated at or after this instant: by the citation's source time, or, when the citation gives none, by the cited reference's own, as of the revision cited.",
+      "description": "Keeps contributions citing a source dated at or after this instant: by the citation's source time, or, when the citation gives none, by the cited reference's own, as of the revision cited.",
       "format": "date-time",
       "type": "string"
     },
     "source_before": {
-      "description": "source_before keeps contributions citing a source dated before this instant, by the same time.",
+      "description": "Keeps contributions citing a source dated before this instant, by the same time.",
       "format": "date-time",
       "type": "string"
     },
     "tags": {
-      "description": "tags keeps contributions carrying every one of these tags.",
+      "description": "Keeps contributions carrying every one of these tags.",
       "items": {
         "type": "string"
       },

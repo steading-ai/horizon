@@ -1,0 +1,68 @@
+{
+  "$defs": {
+    "Unit": {
+      "additionalProperties": false,
+      "description": "Marks a choice that carries no value, such as the global scope or the end of a list.",
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The request of GetPortfolio.",
+  "properties": {
+    "page_size": {
+      "description": "The most commitments to return.",
+      "type": "integer"
+    },
+    "page_token": {
+      "description": "Continues a previous portfolio read.",
+      "type": "string"
+    },
+    "scope": {
+      "additionalProperties": false,
+      "description": "Selects commitments by membership; global when absent.",
+      "maxProperties": 1,
+      "properties": {
+        "area": {
+          "additionalProperties": false,
+          "description": "Selects an area's records.",
+          "properties": {
+            "area_id": {
+              "description": "The area.",
+              "type": "string"
+            },
+            "include_descendants": {
+              "description": "Also selects records in the area's descendants, each once.",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        "global": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects every record."
+        },
+        "unassigned": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects records with no area."
+        }
+      },
+      "type": "object"
+    },
+    "states": {
+      "description": "Keeps commitments in these states; proposed, active, and paused when empty.",
+      "items": {
+        "enum": [
+          "active",
+          "fulfilled",
+          "paused",
+          "proposed",
+          "withdrawn"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "type": "object"
+}

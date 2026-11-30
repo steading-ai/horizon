@@ -1,0 +1,40 @@
+{
+  "additionalProperties": false,
+  "description": "The request of ListReferences.",
+  "properties": {
+    "archive": {
+      "description": "Says whether archived references are listed.",
+      "enum": [
+        "exclude",
+        "include",
+        "only"
+      ],
+      "type": "string"
+    },
+    "locator": {
+      "description": "Keeps references with exactly this locator.",
+      "type": "string"
+    },
+    "page_size": {
+      "description": "The most references to return.",
+      "type": "integer"
+    },
+    "page_token": {
+      "description": "Continues a previous list.",
+      "type": "string"
+    },
+    "type_hint": {
+      "description": "Keeps references with this type hint.",
+      "type": "string"
+    },
+    "uri": {
+      "description": "Keeps references with exactly this URI.",
+      "type": "string"
+    },
+    "uri_prefix": {
+      "description": "Keeps references whose URI starts with this.",
+      "type": "string"
+    }
+  },
+  "type": "object"
+}

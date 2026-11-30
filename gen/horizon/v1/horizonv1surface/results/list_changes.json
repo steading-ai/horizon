@@ -1,0 +1,150 @@
+{
+  "properties": {
+    "changesets": {
+      "items": {
+        "properties": {
+          "client": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "cli",
+                  "mcp",
+                  "seed",
+                  "ui"
+                ],
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "committed_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "entries": {
+            "items": {
+              "properties": {
+                "mutation": {
+                  "type": "string"
+                },
+                "mutation_index": {
+                  "type": "integer"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "resource": {
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "enum": [
+                        "allocation",
+                        "area",
+                        "assessment",
+                        "changeset",
+                        "contribution",
+                        "decision",
+                        "placement",
+                        "record",
+                        "reference",
+                        "relation"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "revision": {
+                  "type": [
+                    "integer",
+                    "string"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "identity_scheme": {
+            "type": "string"
+          },
+          "procedure": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "sources": {
+            "items": {
+              "properties": {
+                "locator": {
+                  "type": "string"
+                },
+                "reference_id": {
+                  "type": "string"
+                },
+                "reference_revision": {
+                  "type": [
+                    "integer",
+                    "string"
+                  ]
+                },
+                "source_time": {
+                  "format": "date-time",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "writer": {
+            "properties": {
+              "display_name": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "agent",
+                  "service",
+                  "user"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "has_more": {
+      "type": "boolean"
+    },
+    "next_cursor": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    }
+  },
+  "type": "object"
+}

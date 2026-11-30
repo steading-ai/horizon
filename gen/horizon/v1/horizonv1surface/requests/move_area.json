@@ -1,0 +1,112 @@
+{
+  "$defs": {
+    "Unit": {
+      "additionalProperties": false,
+      "description": "Marks a choice that carries no value, such as the global scope or the end of a list.",
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The request of MoveArea.",
+  "properties": {
+    "idempotency_key": {
+      "description": "Identifies this intended action. Required; reuse it to retry.",
+      "type": "string"
+    },
+    "mutation": {
+      "additionalProperties": false,
+      "description": "The operation. Required.",
+      "oneOf": [
+        {
+          "required": [
+            "parent_id"
+          ]
+        },
+        {
+          "required": [
+            "root"
+          ]
+        }
+      ],
+      "properties": {
+        "area_id": {
+          "description": "The area to move. Required.",
+          "type": "string"
+        },
+        "expected_revision": {
+          "description": "The area's revision as last read, or 0 for one created by alias in the same ChangeSet.",
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "parent_id": {
+          "description": "Makes the area a child of this area.",
+          "type": "string"
+        },
+        "position": {
+          "additionalProperties": false,
+          "description": "Where the area goes among its new siblings; the end by default.",
+          "maxProperties": 1,
+          "properties": {
+            "after_id": {
+              "description": "Places the resource immediately after this sibling.",
+              "type": "string"
+            },
+            "before_id": {
+              "description": "Places the resource immediately before this sibling.",
+              "type": "string"
+            },
+            "end": {
+              "$ref": "#/$defs/Unit",
+              "description": "Places the resource after every sibling."
+            }
+          },
+          "type": "object"
+        },
+        "root": {
+          "$ref": "#/$defs/Unit",
+          "description": "Makes the area a root area."
+        }
+      },
+      "required": [
+        "area_id"
+      ],
+      "type": "object"
+    },
+    "rationale": {
+      "description": "Optionally says why, and is recorded on the ChangeSet.",
+      "type": "string"
+    },
+    "sources": {
+      "description": "Optionally cite the change's basis, recorded on the ChangeSet.",
+      "items": {
+        "additionalProperties": false,
+        "description": "Cites a Reference as the basis for some content, with the part of it that was used.",
+        "properties": {
+          "locator": {
+            "description": "Identifies the relevant part of the source, such as a line range or a timestamp within a conversation.",
+            "type": "string"
+          },
+          "reference_id": {
+            "description": "The cited Reference's ID, or an alias inside a ChangeSet.",
+            "type": "string"
+          },
+          "source_time": {
+            "description": "When the cited material was said, written, or observed, as distinct from when it was recorded here.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "idempotency_key",
+    "mutation"
+  ],
+  "type": "object"
+}

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -43,6 +44,8 @@ var horizonConfig = func() config {
 		surface:        param("surface"),
 		serviceSurface: param("service_surface"),
 		fieldBehavior:  param("field_behavior"),
+		maskOf:         param("mask_of"),
+		oneofRequired:  param("oneof_required"),
 		runtime:        param("runtime"),
 		reserved:       map[string]bool{},
 	}
@@ -77,6 +80,12 @@ func serviceRequest(edit func(s *horizonv1.ServiceSurface)) *pluginpb.CodeGenera
 
 func requestWith(edit func(method string, s *horizonv1.MethodSurface), editFile func(*descriptorpb.FileDescriptorProto)) *pluginpb.CodeGeneratorRequest {
 	GinkgoHelper()
+	return requestEditing(edit, map[string]func(*descriptorpb.FileDescriptorProto){"horizon/v1/service.proto": editFile})
+}
+
+// requestEditing is the request with each file's edit applied to it.
+func requestEditing(edit func(method string, s *horizonv1.MethodSurface), editFiles map[string]func(*descriptorpb.FileDescriptorProto)) *pluginpb.CodeGeneratorRequest {
+	GinkgoHelper()
 	req := &pluginpb.CodeGeneratorRequest{Parameter: proto.String("paths=source_relative")}
 	seen := map[string]bool{}
 	var add func(fd protoreflect.FileDescriptor)
@@ -89,7 +98,7 @@ func requestWith(edit func(method string, s *horizonv1.MethodSurface), editFile 
 			add(fd.Imports().Get(i).FileDescriptor)
 		}
 		fdp := protodesc.ToFileDescriptorProto(fd)
-		if fd.Path() == "horizon/v1/service.proto" && editFile != nil {
+		if editFile := editFiles[fd.Path()]; editFile != nil {
 			editFile(fdp)
 		}
 		if fd.Path() == "horizon/v1/service.proto" && edit != nil {
@@ -154,7 +163,7 @@ var _ = Describe("Generating horizon's surface", func() {
 		Expect(files).To(HaveKey("horizon/v1/horizonv1surface/service.surface.go"))
 		committed, err := filepath.Glob("../../gen/horizon/v1/horizonv1surface/*/*.json")
 		Expect(err).NotTo(HaveOccurred())
-		Expect(files).To(HaveLen(len(committed)+1), "one Go file and a schema per tool")
+		Expect(files).To(HaveLen(len(committed)+1), "one Go file, a request schema per procedure, and an argument and a result schema per tool")
 		for name, content := range files {
 			onDisk, err := os.ReadFile(filepath.Join("../../gen", name))
 			Expect(err).NotTo(HaveOccurred(), name)
@@ -241,6 +250,98 @@ var _ = Describe("Generating horizon's surface", func() {
 			s.Cli = append(s.Cli, &horizonv1.CliCommand{Path: "record"})
 		}, `"record"`),
 	)
+
+	It("writes the request's schema as the request, and the tool's with the mutation's fields beside the request's own", func() {
+		files, err := run(request(nil), horizonConfig)
+		Expect(err).NotTo(HaveOccurred())
+		schema := func(name string) map[string]any {
+			var s map[string]any
+			Expect(json.Unmarshal([]byte(files["horizon/v1/horizonv1surface/"+name]), &s)).To(Succeed(), name)
+			return s
+		}
+		request, tool := schema("requests/update_record.json"), schema("schemas/update_record.json")
+		Expect(request["properties"]).To(HaveKey("mutation"))
+		Expect(request["required"]).To(ContainElements("idempotency_key", "mutation"))
+		Expect(tool["properties"]).NotTo(HaveKey("mutation"))
+		Expect(tool["properties"]).To(HaveKey("record_id"))
+		Expect(tool["properties"]).To(HaveKey("rationale"))
+		Expect(tool["required"]).To(ConsistOf("record_id", "patch"), "the key is minted, and the mask derived")
+
+		By("a 64-bit integer is a number to a tool, and either a number or a string to Connect")
+		revision := func(s map[string]any) any {
+			if p, ok := s["properties"].(map[string]any)["expected_revision"]; ok {
+				return p.(map[string]any)["type"]
+			}
+			return s["properties"].(map[string]any)["mutation"].(map[string]any)["properties"].(map[string]any)["expected_revision"].(map[string]any)["type"]
+		}
+		Expect(revision(tool)).To(Equal("integer"))
+		Expect(revision(request)).To(ConsistOf("integer", "string"))
+
+		By("the derived mask says how it is derived, in the tool's schema alone")
+		mask := func(s map[string]any) string {
+			props := s["properties"].(map[string]any)
+			if m, ok := props["mutation"]; ok {
+				props = m.(map[string]any)["properties"].(map[string]any)
+			}
+			return props["update_mask"].(map[string]any)["description"].(string)
+		}
+		Expect(mask(tool)).To(ContainSubstring("Omit it"))
+		Expect(mask(request)).NotTo(ContainSubstring("Omit it"))
+
+		By("a ChangeSet names each mutation's tool rather than restating it")
+		apply := schema("schemas/apply_change_set.json")
+		item := apply["properties"].(map[string]any)["mutations"].(map[string]any)["items"].(map[string]any)
+		Expect(item["description"]).To(ContainSubstring("the arguments of the tool of its name"))
+		Expect(item["maxProperties"]).To(BeNumerically("==", 1))
+		Expect(item["minProperties"]).To(BeNumerically("==", 1))
+		Expect(item["properties"].(map[string]any)["update_record"]).NotTo(HaveKey("properties"))
+		By("a required choice inside the inlined mutation is stated on the arguments")
+		move := schema("schemas/move_area.json")
+		Expect(move["oneOf"]).To(ConsistOf(
+			map[string]any{"required": []any{"parent_id"}},
+			map[string]any{"required": []any{"root"}},
+		))
+		Expect(move["description"]).To(ContainSubstring("Give exactly one of parent_id, root."))
+
+		By("a result's 64-bit integer may be a string, when a double cannot hold it")
+		result := schema("results/update_record.json")
+		cursor := result["properties"].(map[string]any)["result"].(map[string]any)["properties"].(map[string]any)["cursor"].(map[string]any)
+		Expect(cursor["type"]).To(ConsistOf("integer", "string"))
+
+		full := schema("requests/apply_change_set.json")
+		Expect(full).To(HaveKey("$defs"), "the request's own schema states every mutation in full")
+	})
+
+	It("fails when a mutation's field would share an argument name with its request's", func() {
+		_, err := run(requestWith(nil, func(fdp *descriptorpb.FileDescriptorProto) {
+			for _, m := range fdp.GetMessageType() {
+				if m.GetName() == "UpdateRecordRequest" {
+					m.Field = append(m.Field, &descriptorpb.FieldDescriptorProto{Name: proto.String("record_id"), JsonName: proto.String("recordId"), Number: proto.Int32(99),
+						Type: descriptorpb.FieldDescriptorProto_TYPE_STRING.Enum(), Label: descriptorpb.FieldDescriptorProto_LABEL_OPTIONAL.Enum()})
+				}
+			}
+		}), horizonConfig)
+		Expect(err).To(MatchError(SatisfyAll(ContainSubstring("horizon.v1.HorizonService.UpdateRecord"), ContainSubstring("share one argument name"))))
+	})
+
+	It("fails when mask_of is on a field that is no mask", func() {
+		_, err := run(requestEditing(nil, map[string]func(*descriptorpb.FileDescriptorProto){"horizon/v1/mutations.proto": func(fdp *descriptorpb.FileDescriptorProto) {
+			for _, m := range fdp.GetMessageType() {
+				if m.GetName() != "UpdateAreaMutation" {
+					continue
+				}
+				for _, f := range m.GetField() {
+					if f.GetName() == "expected_revision" {
+						if f.Options == nil {
+							f.Options = &descriptorpb.FieldOptions{}
+						}
+						proto.SetExtension(f.Options, horizonv1.E_MaskOf, "patch")
+					}
+				}
+			}
+		}}), horizonConfig)
+		Expect(err).To(MatchError(ContainSubstring("horizon.v1.UpdateAreaMutation.expected_revision names the field its paths address, but is no field mask")))
+	})
 
 	It("fails when a file declares more than one service", func() {
 		_, err := run(requestWith(nil, func(fdp *descriptorpb.FileDescriptorProto) {

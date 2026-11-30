@@ -47,6 +47,22 @@ func Marshal(m proto.Message) ([]byte, error) {
 	return rewriteMessage(compact.Bytes(), m.ProtoReflect().Descriptor(), toShort)
 }
 
+// MarshalNumeric is Marshal with each 64-bit integer a JSON number rather
+// than proto JSON's string, wherever a double holds it exactly, as a
+// reader that is not a proto library expects an integer to be. A larger
+// one stays a string. Unmarshal reads either.
+func MarshalNumeric(m proto.Message) ([]byte, error) {
+	raw, err := protojson.MarshalOptions{UseProtoNames: true}.Marshal(m)
+	if err != nil {
+		return nil, err
+	}
+	var compact bytes.Buffer
+	if err := json.Compact(&compact, raw); err != nil {
+		return nil, err
+	}
+	return rewriteMessage(compact.Bytes(), m.ProtoReflect().Descriptor(), toNumeric)
+}
+
 // MarshalIndent is Marshal laid out over several lines, for a person.
 func MarshalIndent(m proto.Message) ([]byte, error) {
 	raw, err := Marshal(m)

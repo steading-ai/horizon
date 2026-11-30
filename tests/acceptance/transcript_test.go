@@ -94,14 +94,12 @@ var _ = Describe("AC08 Give a transcript to an external agent", Label(testsuppor
 				map[string]any{"update_record": map[string]any{"record_id": outcome["id"], "expected_revision": revisionOf(outcome),
 					"patch": map[string]any{"outcome": map[string]any{"criteria": []any{map[string]any{"id": "criterion-deployments",
 						"description": "Independently operated deployments, set up without the creator.", "unit": "deployments",
-						"target": map[string]any{"operator": "gte", "decimal_value": "3"}}}}},
-					"update_mask": []any{"outcome.criteria"}}},
+						"target": map[string]any{"operator": "gte", "decimal_value": "3"}}}}}}},
 				map[string]any{"transition_record": map[string]any{"record_id": selfhost["id"], "expected_revision": revisionOf(selfhost), "to": map[string]any{"strategy": "selected"}}},
 				map[string]any{"transition_record": map[string]any{"record_id": hosted["id"], "expected_revision": revisionOf(hosted), "to": map[string]any{"strategy": "proposed"}}},
 				map[string]any{"update_record": map[string]any{"record_id": commitment["id"], "expected_revision": revisionOf(commitment),
 					"patch": map[string]any{"commitment": map[string]any{"target_id": selfhost["id"], "authority_basis": map[string]any{
-						"kind": "direct_decision", "explanation": "The person's direction in the conversation.", "decision_ids": []any{"revision"}}}},
-					"update_mask": []any{"commitment.target_id", "commitment.authority_basis"}}},
+						"kind": "direct_decision", "explanation": "The person's direction in the conversation.", "decision_ids": []any{"revision"}}}}}},
 				map[string]any{"add_contribution": map[string]any{"record_id": inquiry["id"], "contribution": map[string]any{"kind": "observation",
 					"body":       "A large overview with every idea on it makes it harder to see what one is currently trying to achieve; an area-scoped view of current outcomes serves that moment better. That is no reason to delete the ideas.",
 					"provenance": source("A5")}}},
@@ -193,9 +191,9 @@ var _ = Describe("AC08 Give a transcript to an external agent", Label(testsuppor
 		Expect(sourcedObservations(ctx, agent, fmt.Sprint(inquiry["id"]), reference)).To(HaveLen(1), "the first pass's observation is discoverable by its source")
 		// Writing the same observation again under a new key is a new
 		// request: it is recorded again, not merged into the first.
-		ok(ctx, agent, "add_contribution", map[string]any{"idempotency_key": "transcript-second-pass", "mutation": map[string]any{"record_id": inquiry["id"], "contribution": map[string]any{
+		ok(ctx, agent, "add_contribution", map[string]any{"idempotency_key": "transcript-second-pass", "record_id": inquiry["id"], "contribution": map[string]any{
 			"kind": "observation", "body": "A large overview makes it harder to see current direction.",
-			"provenance": map[string]any{"origin": "direct_statement", "sources": []any{map[string]any{"reference_id": reference, "locator": "A5"}}}}}})
+			"provenance": map[string]any{"origin": "direct_statement", "sources": []any{map[string]any{"reference_id": reference, "locator": "A5"}}}}})
 		Expect(sourcedObservations(ctx, agent, fmt.Sprint(inquiry["id"]), reference)).To(HaveLen(2))
 		Expect(ok(ctx, agent, "list_references", map[string]any{"uri": conversation})["references"]).To(HaveLen(1))
 	})

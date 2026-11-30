@@ -1,0 +1,202 @@
+{
+  "properties": {
+    "assessments": {
+      "items": {
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "external_keys": {
+            "items": {
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "namespace": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "judgment": {
+            "enum": [
+              "met",
+              "not_met",
+              "partly_met",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "meta": {
+            "properties": {
+              "changeset_id": {
+                "type": "string"
+              },
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "revision": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "updated_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "uri": {
+                "type": "string"
+              },
+              "writer": {
+                "properties": {
+                  "display_name": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "agent",
+                      "service",
+                      "user"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "observations": {
+            "items": {
+              "properties": {
+                "criterion_id": {
+                  "type": "string"
+                },
+                "decimal_value": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "outcome_id": {
+            "type": "string"
+          },
+          "outcome_revision": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "provenance": {
+            "properties": {
+              "attributed_to": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "agent",
+                      "person",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "uri": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "explanation": {
+                "type": "string"
+              },
+              "origin": {
+                "enum": [
+                  "agent_interpretation",
+                  "direct_statement",
+                  "import"
+                ],
+                "type": "string"
+              },
+              "sources": {
+                "items": {
+                  "properties": {
+                    "locator": {
+                      "type": "string"
+                    },
+                    "reference_id": {
+                      "type": "string"
+                    },
+                    "reference_revision": {
+                      "type": [
+                        "integer",
+                        "string"
+                      ]
+                    },
+                    "source_time": {
+                      "format": "date-time",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "superseded_by_id": {
+            "type": "string"
+          },
+          "supersedes_id": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "next_page_token": {
+      "type": "string"
+    },
+    "snapshot": {
+      "properties": {
+        "observed_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "watermark": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "superseded_excluded": {
+      "type": "boolean"
+    }
+  },
+  "type": "object"
+}

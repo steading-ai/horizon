@@ -13,6 +13,8 @@
 //	surface=<method option>, a message of CLI commands and an MCP exclusion
 //	service_surface=<service option>, the notes and request conventions
 //	field_behavior=<field option>, an enum with required and output-only
+//	mask_of=<field option>, optional: the field a field mask's paths address
+//	oneof_required=<oneof option>, optional: a oneof that needs a member
 //	runtime=<Go import path of the runtime package>
 //	reserved_flags=<flags the CLI root owns, separated by colons>
 package main
@@ -31,6 +33,8 @@ func main() {
 	flags.StringVar(&cfg.surface, "surface", "", "full name of the method option naming each procedure's surface")
 	flags.StringVar(&cfg.serviceSurface, "service_surface", "", "full name of the service option holding what every procedure's surface says")
 	flags.StringVar(&cfg.fieldBehavior, "field_behavior", "", "full name of the field option marking required and output-only fields")
+	flags.StringVar(&cfg.maskOf, "mask_of", "", "full name of the field option naming the field a mask's paths address")
+	flags.StringVar(&cfg.oneofRequired, "oneof_required", "", "full name of the oneof option marking a oneof that needs a member")
 	flags.StringVar(&cfg.runtime, "runtime", "", "Go import path of the runtime package the generated code calls")
 	reserved := flags.String("reserved_flags", "", "CLI root flags no request field shadows, separated by colons")
 	protogen.Options{ParamFunc: flags.Set}.Run(func(gen *protogen.Plugin) error {

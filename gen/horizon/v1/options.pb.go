@@ -242,13 +242,18 @@ type ServiceSurface struct {
 	// holds, at any depth, a field of the named message.
 	ReachNotes []*ReachNote `protobuf:"bytes,5,rep,name=reach_notes,json=reachNotes,proto3" json:"reach_notes,omitempty"`
 	// mutation_field names a request field whose message's plain fields
-	// also become CLI flags.
+	// also become CLI flags, and whose fields an MCP tool takes beside the
+	// request's own rather than nested under it.
 	MutationField string `protobuf:"bytes,6,opt,name=mutation_field,json=mutationField,proto3" json:"mutation_field,omitempty"`
 	// presence_message is the full name of the empty message a CLI flag sets
 	// by being given, such as a scope's global choice.
 	PresenceMessage string `protobuf:"bytes,7,opt,name=presence_message,json=presenceMessage,proto3" json:"presence_message,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// instructions are what the MCP server tells a client once, on
+	// connecting: what the service holds, how to start, and the rules every
+	// write follows, which the write_note then only names.
+	Instructions  string `protobuf:"bytes,8,opt,name=instructions,proto3" json:"instructions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ServiceSurface) Reset() {
@@ -330,6 +335,13 @@ func (x *ServiceSurface) GetPresenceMessage() string {
 	return ""
 }
 
+func (x *ServiceSurface) GetInstructions() string {
+	if x != nil {
+		return x.Instructions
+	}
+	return ""
+}
+
 // ReachNote is a sentence for the tools whose requests reach a message.
 type ReachNote struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -404,6 +416,22 @@ var file_horizon_v1_options_proto_extTypes = []protoimpl.ExtensionInfo{
 		Filename:      "horizon/v1/options.proto",
 	},
 	{
+		ExtendedType:  (*descriptorpb.FieldOptions)(nil),
+		ExtensionType: (*string)(nil),
+		Field:         50704,
+		Name:          "horizon.v1.mask_of",
+		Tag:           "bytes,50704,opt,name=mask_of",
+		Filename:      "horizon/v1/options.proto",
+	},
+	{
+		ExtendedType:  (*descriptorpb.OneofOptions)(nil),
+		ExtensionType: (*bool)(nil),
+		Field:         50705,
+		Name:          "horizon.v1.oneof_required",
+		Tag:           "varint,50705,opt,name=oneof_required",
+		Filename:      "horizon/v1/options.proto",
+	},
+	{
 		ExtendedType:  (*descriptorpb.ServiceOptions)(nil),
 		ExtensionType: (*ServiceSurface)(nil),
 		Field:         50703,
@@ -427,6 +455,25 @@ var (
 	//
 	// optional horizon.v1.FieldBehavior field_behavior = 50702;
 	E_FieldBehavior = &file_horizon_v1_options_proto_extTypes[1]
+	// mask_of, on a google.protobuf.FieldMask field, names the sibling field
+	// whose message the mask's paths address, such as "patch". A path names a
+	// field of that message, and a field in one of its oneofs is a section
+	// whose own fields are named beneath it, as "outcome.criteria". A
+	// derived client may then accept the request without the mask and derive
+	// it from the fields the message gives.
+	//
+	// optional string mask_of = 50704;
+	E_MaskOf = &file_horizon_v1_options_proto_extTypes[2]
+)
+
+// Extension fields to descriptorpb.OneofOptions.
+var (
+	// oneof_required means a request that holds the oneof's message must set
+	// exactly one of its members; the server rejects it otherwise. Without it,
+	// a oneof takes at most one.
+	//
+	// optional bool oneof_required = 50705;
+	E_OneofRequired = &file_horizon_v1_options_proto_extTypes[3]
 )
 
 // Extension fields to descriptorpb.ServiceOptions.
@@ -435,7 +482,7 @@ var (
 	// every procedure.
 	//
 	// optional horizon.v1.ServiceSurface service_surface = 50703;
-	E_ServiceSurface = &file_horizon_v1_options_proto_extTypes[2]
+	E_ServiceSurface = &file_horizon_v1_options_proto_extTypes[4]
 )
 
 var File_horizon_v1_options_proto protoreflect.FileDescriptor
@@ -461,7 +508,7 @@ const file_horizon_v1_options_proto_rawDesc = "" +
 	"\rMethodSurface\x12(\n" +
 	"\x03cli\x18\x01 \x03(\v2\x16.horizon.v1.CliCommandR\x03cli\x12\x1f\n" +
 	"\vmcp_exclude\x18\x02 \x01(\bR\n" +
-	"mcpExclude\"\xb3\x02\n" +
+	"mcpExclude\"\xd7\x02\n" +
 	"\x0eServiceSurface\x122\n" +
 	"\x15idempotency_key_field\x18\x01 \x01(\tR\x13idempotencyKeyField\x12'\n" +
 	"\x0fkey_description\x18\x02 \x01(\tR\x0ekeyDescription\x12\x1d\n" +
@@ -471,7 +518,8 @@ const file_horizon_v1_options_proto_rawDesc = "" +
 	"\vreach_notes\x18\x05 \x03(\v2\x15.horizon.v1.ReachNoteR\n" +
 	"reachNotes\x12%\n" +
 	"\x0emutation_field\x18\x06 \x01(\tR\rmutationField\x12)\n" +
-	"\x10presence_message\x18\a \x01(\tR\x0fpresenceMessage\"9\n" +
+	"\x10presence_message\x18\a \x01(\tR\x0fpresenceMessage\x12\"\n" +
+	"\finstructions\x18\b \x01(\tR\finstructions\"9\n" +
 	"\tReachNote\x12\x18\n" +
 	"\amessage\x18\x01 \x01(\tR\amessage\x12\x12\n" +
 	"\x04note\x18\x02 \x01(\tR\x04note*l\n" +
@@ -480,7 +528,9 @@ const file_horizon_v1_options_proto_rawDesc = "" +
 	"\x17FIELD_BEHAVIOR_REQUIRED\x10\x01\x12\x1e\n" +
 	"\x1aFIELD_BEHAVIOR_OUTPUT_ONLY\x10\x02:U\n" +
 	"\asurface\x12\x1e.google.protobuf.MethodOptions\x18\x8d\x8c\x03 \x01(\v2\x19.horizon.v1.MethodSurfaceR\asurface:a\n" +
-	"\x0efield_behavior\x12\x1d.google.protobuf.FieldOptions\x18\x8e\x8c\x03 \x01(\x0e2\x19.horizon.v1.FieldBehaviorR\rfieldBehavior:f\n" +
+	"\x0efield_behavior\x12\x1d.google.protobuf.FieldOptions\x18\x8e\x8c\x03 \x01(\x0e2\x19.horizon.v1.FieldBehaviorR\rfieldBehavior:8\n" +
+	"\amask_of\x12\x1d.google.protobuf.FieldOptions\x18\x90\x8c\x03 \x01(\tR\x06maskOf:F\n" +
+	"\x0eoneof_required\x12\x1d.google.protobuf.OneofOptions\x18\x91\x8c\x03 \x01(\bR\roneofRequired:f\n" +
 	"\x0fservice_surface\x12\x1f.google.protobuf.ServiceOptions\x18\x8f\x8c\x03 \x01(\v2\x1a.horizon.v1.ServiceSurfaceR\x0eserviceSurfaceB9Z7github.com/steading-ai/horizon/gen/horizon/v1;horizonv1b\x06proto3"
 
 var (
@@ -507,7 +557,8 @@ var file_horizon_v1_options_proto_goTypes = []any{
 	nil,                                 // 6: horizon.v1.CliCommand.FixedEntry
 	(*descriptorpb.MethodOptions)(nil),  // 7: google.protobuf.MethodOptions
 	(*descriptorpb.FieldOptions)(nil),   // 8: google.protobuf.FieldOptions
-	(*descriptorpb.ServiceOptions)(nil), // 9: google.protobuf.ServiceOptions
+	(*descriptorpb.OneofOptions)(nil),   // 9: google.protobuf.OneofOptions
+	(*descriptorpb.ServiceOptions)(nil), // 10: google.protobuf.ServiceOptions
 }
 var file_horizon_v1_options_proto_depIdxs = []int32{
 	5,  // 0: horizon.v1.CliCommand.flags:type_name -> horizon.v1.CliCommand.FlagsEntry
@@ -516,14 +567,16 @@ var file_horizon_v1_options_proto_depIdxs = []int32{
 	4,  // 3: horizon.v1.ServiceSurface.reach_notes:type_name -> horizon.v1.ReachNote
 	7,  // 4: horizon.v1.surface:extendee -> google.protobuf.MethodOptions
 	8,  // 5: horizon.v1.field_behavior:extendee -> google.protobuf.FieldOptions
-	9,  // 6: horizon.v1.service_surface:extendee -> google.protobuf.ServiceOptions
-	2,  // 7: horizon.v1.surface:type_name -> horizon.v1.MethodSurface
-	0,  // 8: horizon.v1.field_behavior:type_name -> horizon.v1.FieldBehavior
-	3,  // 9: horizon.v1.service_surface:type_name -> horizon.v1.ServiceSurface
-	10, // [10:10] is the sub-list for method output_type
-	10, // [10:10] is the sub-list for method input_type
-	7,  // [7:10] is the sub-list for extension type_name
-	4,  // [4:7] is the sub-list for extension extendee
+	8,  // 6: horizon.v1.mask_of:extendee -> google.protobuf.FieldOptions
+	9,  // 7: horizon.v1.oneof_required:extendee -> google.protobuf.OneofOptions
+	10, // 8: horizon.v1.service_surface:extendee -> google.protobuf.ServiceOptions
+	2,  // 9: horizon.v1.surface:type_name -> horizon.v1.MethodSurface
+	0,  // 10: horizon.v1.field_behavior:type_name -> horizon.v1.FieldBehavior
+	3,  // 11: horizon.v1.service_surface:type_name -> horizon.v1.ServiceSurface
+	12, // [12:12] is the sub-list for method output_type
+	12, // [12:12] is the sub-list for method input_type
+	9,  // [9:12] is the sub-list for extension type_name
+	4,  // [4:9] is the sub-list for extension extendee
 	0,  // [0:4] is the sub-list for field type_name
 }
 
@@ -539,7 +592,7 @@ func file_horizon_v1_options_proto_init() {
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_horizon_v1_options_proto_rawDesc), len(file_horizon_v1_options_proto_rawDesc)),
 			NumEnums:      1,
 			NumMessages:   6,
-			NumExtensions: 3,
+			NumExtensions: 5,
 			NumServices:   0,
 		},
 		GoTypes:           file_horizon_v1_options_proto_goTypes,

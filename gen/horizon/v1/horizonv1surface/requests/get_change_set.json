@@ -1,0 +1,11 @@
+{
+  "additionalProperties": false,
+  "description": "The request of GetChangeSet.",
+  "properties": {
+    "id": {
+      "description": "The ChangeSet's ULID.",
+      "type": "string"
+    }
+  },
+  "type": "object"
+}

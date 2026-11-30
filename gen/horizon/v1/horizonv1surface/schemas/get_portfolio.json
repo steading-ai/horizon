@@ -1,63 +1,56 @@
 {
   "$defs": {
-    "horizon.v1.AreaScope": {
+    "Unit": {
       "additionalProperties": false,
-      "description": "AreaScope is one area, with or without its descendants.",
-      "properties": {
-        "area_id": {
-          "description": "area_id is the area.",
-          "type": "string"
-        },
-        "include_descendants": {
-          "description": "include_descendants also selects records in the area's descendants, each once.",
-          "type": "boolean"
-        }
-      },
-      "type": "object"
-    },
-    "horizon.v1.Scope": {
-      "additionalProperties": false,
-      "description": "Scope selects records by membership: globally, in one area, or with no area at all. Give at most one of global, area, unassigned.",
-      "properties": {
-        "area": {
-          "$ref": "#/$defs/horizon.v1.AreaScope",
-          "description": "area selects an area's records."
-        },
-        "global": {
-          "$ref": "#/$defs/horizon.v1.Unit",
-          "description": "global selects every record."
-        },
-        "unassigned": {
-          "$ref": "#/$defs/horizon.v1.Unit",
-          "description": "unassigned selects records with no area."
-        }
-      },
-      "type": "object"
-    },
-    "horizon.v1.Unit": {
-      "additionalProperties": false,
-      "description": "Unit marks a choice that carries no value, such as the global scope or the end of a list.",
+      "description": "Marks a choice that carries no value, such as the global scope or the end of a list.",
       "properties": {},
       "type": "object"
     }
   },
   "additionalProperties": false,
-  "description": "GetPortfolioRequest is the request of GetPortfolio.",
+  "description": "The request of GetPortfolio.",
   "properties": {
     "page_size": {
-      "description": "page_size is the most commitments to return.",
+      "description": "The most commitments to return.",
       "type": "integer"
     },
     "page_token": {
-      "description": "page_token continues a previous portfolio read.",
+      "description": "Continues a previous portfolio read.",
       "type": "string"
     },
     "scope": {
-      "$ref": "#/$defs/horizon.v1.Scope",
-      "description": "scope selects commitments by membership; global when absent."
+      "additionalProperties": false,
+      "description": "Selects commitments by membership; global when absent.",
+      "maxProperties": 1,
+      "properties": {
+        "area": {
+          "additionalProperties": false,
+          "description": "Selects an area's records.",
+          "properties": {
+            "area_id": {
+              "description": "The area.",
+              "type": "string"
+            },
+            "include_descendants": {
+              "description": "Also selects records in the area's descendants, each once.",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        "global": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects every record."
+        },
+        "unassigned": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects records with no area."
+        }
+      },
+      "type": "object"
     },
     "states": {
-      "description": "states keeps commitments in these states; proposed, active, and paused when empty.",
+      "description": "Keeps commitments in these states; proposed, active, and paused when empty.",
       "items": {
         "enum": [
           "active",

@@ -33,8 +33,8 @@ option go_package = "github.com/steading-ai/horizon/gen/horizon/v1;horizonv1";
 service HorizonService {
   option (horizon.v1.service_surface) = {
     idempotency_key_field: "idempotency_key"
-    key_description: "Identifies this intended action. Omit it and the tool mints one, returned as idempotency_key; retry an unanswered or failed call with that same key, never a new one."
-    write_note: "This writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried."
+    key_description: "Names this action. Omit it to have one minted and returned; retry an unanswered or failed call with the same key."
+    write_note: "This writes one atomic, revision-checked ChangeSet, idempotent under its key."
     read_note: "This reads; it changes nothing."
     reach_notes: {
       message: "horizon.v1.AuthorityBasis"
@@ -42,6 +42,7 @@ service HorizonService {
     }
     mutation_field: "mutation"
     presence_message: "horizon.v1.Unit"
+    instructions: "horizon holds what a person is exploring, what they want to achieve or maintain, and where they have chosen to invest. Read with get_context, search, traverse, and the list and get tools; write with the mutation tools, or apply_change_set for several changes at once, checked first with validate_change_set. Every write is one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A change to an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread and reconcile before sending it again. A write returns its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so retry an unanswered or failed call with the same key, and give a new action a new one."
   };
 
   // GetCapabilities returns the API and build versions, the instance, the
@@ -1714,8 +1715,9 @@ message RelationRule {
 
 // GetResourceRequest is the request of GetResource.
 message GetResourceRequest {
-  // selector names the resource.
+  // selector names the resource. Required.
   oneof selector {
+    option (horizon.v1.oneof_required) = true;
     // ref is the resource's type and ID.
     ResourceRef ref = 1;
     // uri is the resource's URI; one naming another instance is refused.

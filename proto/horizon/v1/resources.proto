@@ -740,8 +740,9 @@ message Record {
 
 // RecordState is one lifecycle state of a record, typed by kind.
 message RecordState {
-  // state is the state, in the enum of the record's kind.
+  // state is the state, in the enum of the record's kind. Required.
   oneof state {
+    option (horizon.v1.oneof_required) = true;
     // interest is an interest state.
     InterestState interest = 1;
     // inquiry is an inquiry state.

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -28,12 +29,36 @@ const wellKnown = "google.protobuf."
 type rewrite struct {
 	enum func(protoreflect.EnumDescriptor, string) (string, error)
 	mask func(json.RawMessage) (json.RawMessage, error)
+	// int64, when set, rewrites the value of a 64-bit integer field.
+	int64 func(json.RawMessage) (json.RawMessage, error)
 }
 
 var (
 	toShort     = rewrite{enum: shortEnum, mask: maskToPaths}
 	toCanonical = rewrite{enum: canonicalEnum, mask: pathsToMask}
+	toNumeric   = rewrite{enum: shortEnum, mask: maskToPaths, int64: int64Number}
 )
+
+// maxExact is the largest integer a JSON number carries exactly to every
+// reader, since most decode a number as a double.
+const maxExact = 1<<53 - 1
+
+// int64Number turns protojson's "42" into 42, leaving a value beyond what a
+// double holds exactly as the string it was.
+func int64Number(raw json.RawMessage) (json.RawMessage, error) {
+	if opening(raw) != '"' {
+		return raw, nil
+	}
+	var text string
+	if err := json.Unmarshal(raw, &text); err != nil {
+		return nil, err
+	}
+	n, err := strconv.ParseInt(text, 10, 64)
+	if err != nil || n > maxExact || n < -maxExact {
+		return raw, nil
+	}
+	return json.RawMessage(strconv.FormatInt(n, 10)), nil
+}
 
 // shortEnum spells a value the way horizon emits it.
 func shortEnum(ed protoreflect.EnumDescriptor, name string) (string, error) {
@@ -223,6 +248,12 @@ func rewriteSingular(raw json.RawMessage, fd protoreflect.FieldDescriptor, rw re
 		return value, nil
 	case protoreflect.MessageKind, protoreflect.GroupKind:
 		return rewriteMessage(raw, fd.Message(), rw)
+	case protoreflect.Int64Kind, protoreflect.Sint64Kind, protoreflect.Sfixed64Kind,
+		protoreflect.Uint64Kind, protoreflect.Fixed64Kind:
+		if rw.int64 != nil {
+			return rw.int64(raw)
+		}
+		return raw, nil
 	default:
 		return raw, nil
 	}

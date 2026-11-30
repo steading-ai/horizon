@@ -4,6 +4,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
+	horizonv1 "github.com/steading-ai/horizon/gen/horizon/v1"
 	"github.com/steading-ai/horizon/internal/testsupport"
 )
 
@@ -40,7 +41,8 @@ var _ = Describe("AC01 Run a complete local instance", Label(testsupport.DBLabel
 		id := created(host.json("", "interest", "create", "--title", "A record made on this instance"), "record")
 		viaCLI := dig(host.json("", "record", "get", id), "resource", "record")
 		viaMCP := dig(ok(ctx, agent, "get_resource", map[string]any{"ref": map[string]any{"type": "record", "id": id}}), "resource", "record")
-		Expect(viaMCP).To(Equal(viaCLI))
+		Expect(sameMessage(viaMCP, viaCLI, &horizonv1.Record{})).To(BeTrue(), "the same record through both clients")
+		Expect(dig(viaMCP, "meta", "revision")).To(BeNumerically("==", 1), "MCP writes an integer as a number")
 		Expect(dig(viaCLI, "meta", "revision")).To(Equal("1"))
 
 		By("restarting the service, and reading everything again")
@@ -48,7 +50,7 @@ var _ = Describe("AC01 Run a complete local instance", Label(testsupport.DBLabel
 		agent = d.mcpAgent(ctx, "acceptance-agent", "")
 		Expect(dig(host.json("", "capabilities"), "instance_id")).To(Equal(instance))
 		Expect(dig(host.json("", "record", "get", id), "resource", "record")).To(Equal(viaCLI))
-		Expect(dig(ok(ctx, agent, "get_resource", map[string]any{"ref": map[string]any{"type": "record", "id": id}}), "resource", "record")).To(Equal(viaCLI))
+		Expect(sameMessage(dig(ok(ctx, agent, "get_resource", map[string]any{"ref": map[string]any{"type": "record", "id": id}}), "resource", "record"), viaCLI, &horizonv1.Record{})).To(BeTrue())
 		Expect(host.json("", "demo", "seed")["created"]).To(BeEmpty(), "the demo is still whole")
 		Expect(dig(host.json("", "changes", "head"), "cursor")).NotTo(Equal(head), "the record's ChangeSet is still there")
 	})

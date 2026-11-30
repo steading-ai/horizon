@@ -1,81 +1,68 @@
 {
   "$defs": {
-    "horizon.v1.AreaScope": {
+    "Unit": {
       "additionalProperties": false,
-      "description": "AreaScope is one area, with or without its descendants.",
-      "properties": {
-        "area_id": {
-          "description": "area_id is the area.",
-          "type": "string"
-        },
-        "include_descendants": {
-          "description": "include_descendants also selects records in the area's descendants, each once.",
-          "type": "boolean"
-        }
-      },
-      "type": "object"
-    },
-    "horizon.v1.Scope": {
-      "additionalProperties": false,
-      "description": "Scope selects records by membership: globally, in one area, or with no area at all. Give at most one of global, area, unassigned.",
-      "properties": {
-        "area": {
-          "$ref": "#/$defs/horizon.v1.AreaScope",
-          "description": "area selects an area's records."
-        },
-        "global": {
-          "$ref": "#/$defs/horizon.v1.Unit",
-          "description": "global selects every record."
-        },
-        "unassigned": {
-          "$ref": "#/$defs/horizon.v1.Unit",
-          "description": "unassigned selects records with no area."
-        }
-      },
-      "type": "object"
-    },
-    "horizon.v1.Unit": {
-      "additionalProperties": false,
-      "description": "Unit marks a choice that carries no value, such as the global scope or the end of a list.",
+      "description": "Marks a choice that carries no value, such as the global scope or the end of a list.",
       "properties": {},
       "type": "object"
     }
   },
   "additionalProperties": false,
-  "description": "ListChangesRequest is the request of ListChanges.",
+  "description": "The request of ListChanges.",
   "properties": {
     "after_cursor": {
-      "description": "after_cursor returns ChangeSets with a greater sequence.",
-      "type": [
-        "integer",
-        "string"
-      ]
+      "description": "Returns ChangeSets with a greater sequence.",
+      "type": "integer"
     },
     "before_cursor": {
-      "description": "before_cursor returns ChangeSets with a lesser sequence; with newest_first it continues a list from its next_cursor.",
-      "type": [
-        "integer",
-        "string"
-      ]
+      "description": "Returns ChangeSets with a lesser sequence; with newest_first it continues a list from its next_cursor.",
+      "type": "integer"
     },
     "contribution_tags": {
-      "description": "contribution_tags keeps ChangeSets that wrote a contribution carrying every one of these tags.",
+      "description": "Keeps ChangeSets that wrote a contribution carrying every one of these tags.",
       "items": {
         "type": "string"
       },
       "type": "array"
     },
     "newest_first": {
-      "description": "newest_first lists ChangeSets newest first, and next_cursor then continues below the last one returned, through before_cursor.",
+      "description": "Lists ChangeSets newest first, and next_cursor then continues below the last one returned, through before_cursor.",
       "type": "boolean"
     },
     "page_size": {
-      "description": "page_size is the most ChangeSets to return.",
+      "description": "The most ChangeSets to return.",
       "type": "integer"
     },
     "scope": {
-      "$ref": "#/$defs/horizon.v1.Scope",
-      "description": "scope keeps ChangeSets with an entry that concerns it, judged as of that ChangeSet: a record in the scope then; a contribution or assessment of one; a decision affecting one; a relation with one at either end; a placement of one, or on an area in the scope; or an area in the scope. Global, or absent, keeps every ChangeSet."
+      "additionalProperties": false,
+      "description": "Keeps ChangeSets with an entry that concerns it, judged as of that ChangeSet: a record in the scope then; a contribution or assessment of one; a decision affecting one; a relation with one at either end; a placement of one, or on an area in the scope; or an area in the scope. Global, or absent, keeps every ChangeSet.",
+      "maxProperties": 1,
+      "properties": {
+        "area": {
+          "additionalProperties": false,
+          "description": "Selects an area's records.",
+          "properties": {
+            "area_id": {
+              "description": "The area.",
+              "type": "string"
+            },
+            "include_descendants": {
+              "description": "Also selects records in the area's descendants, each once.",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        "global": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects every record."
+        },
+        "unassigned": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects records with no area."
+        }
+      },
+      "type": "object"
     }
   },
   "type": "object"

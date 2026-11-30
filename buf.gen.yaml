@@ -26,6 +26,8 @@ plugins:
       - surface=horizon.v1.surface
       - service_surface=horizon.v1.service_surface
       - field_behavior=horizon.v1.field_behavior
+      - mask_of=horizon.v1.mask_of
+      - oneof_required=horizon.v1.oneof_required
       - runtime=github.com/steading-ai/horizon/internal/surface
       - reserved_flags=config:address:socket:output:help
     strategy: all

@@ -1,9 +1,9 @@
 {
   "additionalProperties": false,
-  "description": "ListReferencesRequest is the request of ListReferences.",
+  "description": "The request of ListReferences.",
   "properties": {
     "archive": {
-      "description": "archive says whether archived references are listed.",
+      "description": "Says whether archived references are listed.",
       "enum": [
         "exclude",
         "include",
@@ -12,27 +12,27 @@
       "type": "string"
     },
     "locator": {
-      "description": "locator keeps references with exactly this locator.",
+      "description": "Keeps references with exactly this locator.",
       "type": "string"
     },
     "page_size": {
-      "description": "page_size is the most references to return.",
+      "description": "The most references to return.",
       "type": "integer"
     },
     "page_token": {
-      "description": "page_token continues a previous list.",
+      "description": "Continues a previous list.",
       "type": "string"
     },
     "type_hint": {
-      "description": "type_hint keeps references with this type hint.",
+      "description": "Keeps references with this type hint.",
       "type": "string"
     },
     "uri": {
-      "description": "uri keeps references with exactly this URI.",
+      "description": "Keeps references with exactly this URI.",
       "type": "string"
     },
     "uri_prefix": {
-      "description": "uri_prefix keeps references whose URI starts with this.",
+      "description": "Keeps references whose URI starts with this.",
       "type": "string"
     }
   },

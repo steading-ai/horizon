@@ -1,0 +1,156 @@
+{
+  "$defs": {
+    "Unit": {
+      "additionalProperties": false,
+      "description": "Marks a choice that carries no value, such as the global scope or the end of a list.",
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The request of SetPlanningPlacement.",
+  "properties": {
+    "idempotency_key": {
+      "description": "Identifies this intended action. Required; reuse it to retry.",
+      "type": "string"
+    },
+    "mutation": {
+      "additionalProperties": false,
+      "description": "The operation. Required.",
+      "oneOf": [
+        {
+          "required": [
+            "expected_revision"
+          ]
+        },
+        {
+          "required": [
+            "create_if_absent"
+          ]
+        }
+      ],
+      "properties": {
+        "alias": {
+          "description": "An optional request-local name for a created placement.",
+          "type": "string"
+        },
+        "create_if_absent": {
+          "$ref": "#/$defs/Unit",
+          "description": "Creates the placement, and fails with duplicate_placement if a current one exists. A removed placement does not count: a new one has a new ID."
+        },
+        "expected_revision": {
+          "description": "The existing placement's revision as last read.",
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "external_keys": {
+          "description": "Namespaced keys for a created placement; setting an existing placement keeps its keys and ignores these.",
+          "items": {
+            "additionalProperties": false,
+            "description": "A namespaced key an importer or agent attaches to find a resource it created before.",
+            "properties": {
+              "key": {
+                "description": "Unique within the namespace and resource type.",
+                "type": "string"
+              },
+              "namespace": {
+                "description": "Groups keys from one source, such as horizon.demo.v1.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "horizon": {
+          "description": "The label to show the subject under; absent means unscheduled. Setting an existing placement replaces its horizon with this one, so leaving it out unschedules the subject.",
+          "type": "string"
+        },
+        "pinned": {
+          "description": "Keeps the subject prominent. Setting an existing placement replaces its pin with this one, so leaving it out unpins the subject.",
+          "type": "boolean"
+        },
+        "position": {
+          "additionalProperties": false,
+          "description": "Where the subject goes among the scope's placements; its before_id or after_id is another current placement's ID in the same scope. Absent, a new placement goes at the end and an existing one keeps its place.",
+          "maxProperties": 1,
+          "properties": {
+            "after_id": {
+              "description": "Places the resource immediately after this sibling.",
+              "type": "string"
+            },
+            "before_id": {
+              "description": "Places the resource immediately before this sibling.",
+              "type": "string"
+            },
+            "end": {
+              "$ref": "#/$defs/Unit",
+              "description": "Places the resource after every sibling."
+            }
+          },
+          "type": "object"
+        },
+        "scope": {
+          "additionalProperties": false,
+          "description": "The roadmap to place it on. Required.",
+          "maxProperties": 1,
+          "properties": {
+            "area_id": {
+              "description": "One area's roadmap.",
+              "type": "string"
+            },
+            "global": {
+              "$ref": "#/$defs/Unit",
+              "description": "The global roadmap, which also supplies the fallback for areas with no override."
+            }
+          },
+          "type": "object"
+        },
+        "subject_id": {
+          "description": "The outcome or strategy placed. Required.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject_id",
+        "scope"
+      ],
+      "type": "object"
+    },
+    "rationale": {
+      "description": "Optionally says why, and is recorded on the ChangeSet.",
+      "type": "string"
+    },
+    "sources": {
+      "description": "Optionally cite the change's basis, recorded on the ChangeSet.",
+      "items": {
+        "additionalProperties": false,
+        "description": "Cites a Reference as the basis for some content, with the part of it that was used.",
+        "properties": {
+          "locator": {
+            "description": "Identifies the relevant part of the source, such as a line range or a timestamp within a conversation.",
+            "type": "string"
+          },
+          "reference_id": {
+            "description": "The cited Reference's ID, or an alias inside a ChangeSet.",
+            "type": "string"
+          },
+          "source_time": {
+            "description": "When the cited material was said, written, or observed, as distinct from when it was recorded here.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "idempotency_key",
+    "mutation"
+  ],
+  "type": "object"
+}

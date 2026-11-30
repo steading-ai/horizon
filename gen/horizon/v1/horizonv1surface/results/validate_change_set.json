@@ -1,0 +1,114 @@
+{
+  "$defs": {
+    "ResourceRef": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "allocation",
+            "area",
+            "assessment",
+            "changeset",
+            "contribution",
+            "decision",
+            "placement",
+            "record",
+            "reference",
+            "relation"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "properties": {
+    "valid": {
+      "type": "boolean"
+    },
+    "violation": {
+      "properties": {
+        "affected": {
+          "items": {
+            "$ref": "#/$defs/ResourceRef"
+          },
+          "type": "array"
+        },
+        "allowed": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "current_revision": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "expected_revision": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "field_path": {
+          "type": "string"
+        },
+        "limit": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "limit_name": {
+          "type": "string"
+        },
+        "mutation_index": {
+          "type": "integer"
+        },
+        "reason": {
+          "enum": [
+            "already_superseded",
+            "archived",
+            "conflicting_mutations",
+            "cursor_expired",
+            "cycle",
+            "duplicate_external_key",
+            "duplicate_placement",
+            "duplicate_relation",
+            "foreign_instance",
+            "idempotency_key_reused",
+            "invalid_alias",
+            "invalid_anchor",
+            "invalid_endpoint",
+            "invalid_field",
+            "invalid_mask",
+            "invalid_page_token",
+            "invalid_placement",
+            "invalid_transition",
+            "invariant_violated",
+            "limit_exceeded",
+            "local_id_reused",
+            "missing_adoption_target",
+            "missing_authority_basis",
+            "missing_replacement",
+            "not_found",
+            "permission_denied",
+            "revision_conflict",
+            "unauthenticated",
+            "unavailable"
+          ],
+          "type": "string"
+        },
+        "resource": {
+          "$ref": "#/$defs/ResourceRef"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "type": "object"
+}

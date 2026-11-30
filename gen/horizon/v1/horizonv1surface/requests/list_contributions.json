@@ -1,0 +1,93 @@
+{
+  "$defs": {
+    "Unit": {
+      "additionalProperties": false,
+      "description": "Marks a choice that carries no value, such as the global scope or the end of a list.",
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The request of ListContributions.",
+  "properties": {
+    "include_superseded": {
+      "description": "Also lists contributions that were replaced.",
+      "type": "boolean"
+    },
+    "kinds": {
+      "description": "Keeps contributions of these kinds.",
+      "items": {
+        "enum": [
+          "finding",
+          "observation",
+          "question",
+          "reflection",
+          "synthesis"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "page_size": {
+      "description": "The most contributions to return.",
+      "type": "integer"
+    },
+    "page_token": {
+      "description": "Continues a previous list.",
+      "type": "string"
+    },
+    "record_id": {
+      "description": "Keeps contributions to this record.",
+      "type": "string"
+    },
+    "scope": {
+      "additionalProperties": false,
+      "description": "Keeps contributions whose record is in the scope.",
+      "maxProperties": 1,
+      "properties": {
+        "area": {
+          "additionalProperties": false,
+          "description": "Selects an area's records.",
+          "properties": {
+            "area_id": {
+              "description": "The area.",
+              "type": "string"
+            },
+            "include_descendants": {
+              "description": "Also selects records in the area's descendants, each once.",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        "global": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects every record."
+        },
+        "unassigned": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects records with no area."
+        }
+      },
+      "type": "object"
+    },
+    "source_after": {
+      "description": "Keeps contributions citing a source dated at or after this instant: by the citation's source time, or, when the citation gives none, by the cited reference's own, as of the revision cited.",
+      "format": "date-time",
+      "type": "string"
+    },
+    "source_before": {
+      "description": "Keeps contributions citing a source dated before this instant, by the same time.",
+      "format": "date-time",
+      "type": "string"
+    },
+    "tags": {
+      "description": "Keeps contributions carrying every one of these tags.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "type": "object"
+}

@@ -1,0 +1,76 @@
+{
+  "additionalProperties": false,
+  "description": "The request of ListRelations.",
+  "properties": {
+    "direction": {
+      "description": "Which way to look from the endpoint.",
+      "enum": [
+        "both",
+        "incoming",
+        "outgoing"
+      ],
+      "type": "string"
+    },
+    "endpoint": {
+      "additionalProperties": false,
+      "description": "The resource whose relations to list.",
+      "properties": {
+        "id": {
+          "description": "The resource's ULID or, inside a ChangeSet, a declared alias.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The resource's type.",
+          "enum": [
+            "allocation",
+            "area",
+            "assessment",
+            "changeset",
+            "contribution",
+            "decision",
+            "placement",
+            "record",
+            "reference",
+            "relation"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "include_removed": {
+      "description": "Also lists retracted relations.",
+      "type": "boolean"
+    },
+    "include_structural": {
+      "description": "Also returns the endpoint's structural links.",
+      "type": "boolean"
+    },
+    "kinds": {
+      "description": "Restricts the list to these relation kinds.",
+      "items": {
+        "enum": [
+          "advances",
+          "challenges",
+          "informs",
+          "inspires",
+          "precedes",
+          "relates_to",
+          "supersedes",
+          "supports"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "page_size": {
+      "description": "The most relations to return.",
+      "type": "integer"
+    },
+    "page_token": {
+      "description": "Continues a previous list.",
+      "type": "string"
+    }
+  },
+  "type": "object"
+}

@@ -66,6 +66,21 @@ enum FieldBehavior {
 extend google.protobuf.FieldOptions {
   // field_behavior is what a request does with the field.
   FieldBehavior field_behavior = 50702;
+  // mask_of, on a google.protobuf.FieldMask field, names the sibling field
+  // whose message the mask's paths address, such as "patch". A path names a
+  // field of that message, and a field in one of its oneofs is a section
+  // whose own fields are named beneath it, as "outcome.criteria". A
+  // derived client may then accept the request without the mask and derive
+  // it from the fields the message gives.
+  string mask_of = 50704;
+}
+
+// Extends a oneof with whether a request must choose a member.
+extend google.protobuf.OneofOptions {
+  // oneof_required means a request that holds the oneof's message must set
+  // exactly one of its members; the server rejects it otherwise. Without it,
+  // a oneof takes at most one.
+  bool oneof_required = 50705;
 }
 
 // ServiceSurface is what a service's generated clients say about every
@@ -86,11 +101,16 @@ message ServiceSurface {
   // holds, at any depth, a field of the named message.
   repeated ReachNote reach_notes = 5;
   // mutation_field names a request field whose message's plain fields
-  // also become CLI flags.
+  // also become CLI flags, and whose fields an MCP tool takes beside the
+  // request's own rather than nested under it.
   string mutation_field = 6;
   // presence_message is the full name of the empty message a CLI flag sets
   // by being given, such as a scope's global choice.
   string presence_message = 7;
+  // instructions are what the MCP server tells a client once, on
+  // connecting: what the service holds, how to start, and the rules every
+  // write follows, which the write_note then only names.
+  string instructions = 8;
 }
 
 // ReachNote is a sentence for the tools whose requests reach a message.

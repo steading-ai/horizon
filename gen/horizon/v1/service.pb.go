@@ -4353,7 +4353,7 @@ func (x *RelationRule) GetAcyclic() bool {
 // GetResourceRequest is the request of GetResource.
 type GetResourceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// selector names the resource.
+	// selector names the resource. Required.
 	//
 	// Types that are valid to be assigned to Selector:
 	//
@@ -9168,14 +9168,13 @@ const file_horizon_v1_service_proto_rawDesc = "" +
 	"\asources\x18\x02 \x03(\tR\asources\x12\x18\n" +
 	"\atargets\x18\x03 \x03(\tR\atargets\x12\x1b\n" +
 	"\tsame_kind\x18\x04 \x01(\bR\bsameKind\x12\x18\n" +
-	"\aacyclic\x18\x05 \x01(\bR\aacyclic\"\xbd\x01\n" +
+	"\aacyclic\x18\x05 \x01(\bR\aacyclic\"\xc3\x01\n" +
 	"\x12GetResourceRequest\x12+\n" +
 	"\x03ref\x18\x01 \x01(\v2\x17.horizon.v1.ResourceRefH\x00R\x03ref\x12\x12\n" +
 	"\x03uri\x18\x02 \x01(\tH\x00R\x03uri\x12\x1f\n" +
 	"\brevision\x18\x03 \x01(\x03H\x01R\brevision\x88\x01\x01\x12\x1f\n" +
-	"\bsnapshot\x18\x04 \x01(\x03H\x02R\bsnapshot\x88\x01\x01B\n" +
-	"\n" +
-	"\bselectorB\v\n" +
+	"\bsnapshot\x18\x04 \x01(\x03H\x02R\bsnapshot\x88\x01\x01B\x10\n" +
+	"\bselector\x12\x04\x88\xe1\x18\x01B\v\n" +
 	"\t_revisionB\v\n" +
 	"\t_snapshot\"\x85\x02\n" +
 	"\x13GetResourceResponse\x120\n" +
@@ -9575,7 +9574,7 @@ const file_horizon_v1_service_proto_rawDesc = "" +
 	"\x19CONTEXT_SECTION_SYNTHESES\x10\t\x12\x1e\n" +
 	"\x1aCONTEXT_SECTION_REFERENCES\x10\n" +
 	"\x12\x1b\n" +
-	"\x17CONTEXT_SECTION_CHANGES\x10\v2\xd6T\n" +
+	"\x17CONTEXT_SECTION_CHANGES\x10\v2\xd4W\n" +
 	"\x0eHorizonService\x12s\n" +
 	"\x0fGetCapabilities\x12\".horizon.v1.GetCapabilitiesRequest\x1a#.horizon.v1.GetCapabilitiesResponse\"\x17\xea\xe0\x18\x10\n" +
 	"\x0e\n" +
@@ -9875,9 +9874,11 @@ const file_horizon_v1_service_proto_rawDesc = "" +
 	"\rchanges apply\x12}\n" +
 	"\x11ValidateChangeSet\x12$.horizon.v1.ValidateChangeSetRequest\x1a%.horizon.v1.ValidateChangeSetResponse\"\x1b\xea\xe0\x18\x14\n" +
 	"\x12\n" +
-	"\x10changes validate\x90\x02\x01\x1a\x98\a\xfa\xe0\x18\x93\a\n" +
-	"\x0fidempotency_key\x12\xa5\x01Identifies this intended action. Omit it and the tool mints one, returned as idempotency_key; retry an unanswered or failed call with that same key, never a new one.\x1a\xd8\x03This writes one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A mutation of an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread before retrying. The result names its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so give a key of your own when a lost response must be retried.\"\x1fThis reads; it changes nothing.*\xc0\x01\n" +
-	"\x19horizon.v1.AuthorityBasis\x12\xa2\x01It never activates a commitment unless the request names the active state, and activating or resuming one needs an authority basis citing a decision or reference.2\bmutation:\x0fhorizon.v1.UnitB9Z7github.com/steading-ai/horizon/gen/horizon/v1;horizonv1b\x06proto3"
+	"\x10changes validate\x90\x02\x01\x1a\x96\n" +
+	"\xfa\xe0\x18\x91\n" +
+	"\n" +
+	"\x0fidempotency_key\x12qNames this action. Omit it to have one minted and returned; retry an unanswered or failed call with the same key.\x1aMThis writes one atomic, revision-checked ChangeSet, idempotent under its key.\"\x1fThis reads; it changes nothing.*\xc0\x01\n" +
+	"\x19horizon.v1.AuthorityBasis\x12\xa2\x01It never activates a commitment unless the request names the active state, and activating or resuming one needs an authority basis citing a decision or reference.2\bmutation:\x0fhorizon.v1.UnitB\xbc\x06horizon holds what a person is exploring, what they want to achieve or maintain, and where they have chosen to invest. Read with get_context, search, traverse, and the list and get tools; write with the mutation tools, or apply_change_set for several changes at once, checked first with validate_change_set. Every write is one atomic ChangeSet: every resource it names changes, or none does, and nothing it does not name changes. A change to an existing resource gives expected_revision as last read; a stale one fails with the current revision, so reread and reconcile before sending it again. A write returns its idempotency_key, minted when the call gives none; retrying with that key returns the original result without writing again, so retry an unanswered or failed call with the same key, and give a new action a new one.B9Z7github.com/steading-ai/horizon/gen/horizon/v1;horizonv1b\x06proto3"
 
 var (
 	file_horizon_v1_service_proto_rawDescOnce sync.Once

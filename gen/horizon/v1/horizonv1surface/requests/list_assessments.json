@@ -1,0 +1,33 @@
+{
+  "additionalProperties": false,
+  "description": "The request of ListAssessments.",
+  "properties": {
+    "as_of_after": {
+      "description": "Keeps assessments as of this instant or later.",
+      "format": "date-time",
+      "type": "string"
+    },
+    "as_of_before": {
+      "description": "Keeps assessments as of before this instant.",
+      "format": "date-time",
+      "type": "string"
+    },
+    "include_superseded": {
+      "description": "Also lists assessments that were replaced.",
+      "type": "boolean"
+    },
+    "outcome_id": {
+      "description": "The outcome whose assessments to list.",
+      "type": "string"
+    },
+    "page_size": {
+      "description": "The most assessments to return.",
+      "type": "integer"
+    },
+    "page_token": {
+      "description": "Continues a previous list.",
+      "type": "string"
+    }
+  },
+  "type": "object"
+}

@@ -1,0 +1,144 @@
+{
+  "$defs": {
+    "Unit": {
+      "additionalProperties": false,
+      "description": "Marks a choice that carries no value, such as the global scope or the end of a list.",
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The request of Traverse.",
+  "properties": {
+    "area_boundary": {
+      "additionalProperties": false,
+      "description": "Keeps the walk to records in this scope, reporting what it excluded.",
+      "maxProperties": 1,
+      "properties": {
+        "area": {
+          "additionalProperties": false,
+          "description": "Selects an area's records.",
+          "properties": {
+            "area_id": {
+              "description": "The area.",
+              "type": "string"
+            },
+            "include_descendants": {
+              "description": "Also selects records in the area's descendants, each once.",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        "global": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects every record."
+        },
+        "unassigned": {
+          "$ref": "#/$defs/Unit",
+          "description": "Selects records with no area."
+        }
+      },
+      "type": "object"
+    },
+    "direction": {
+      "description": "Which way along links to walk.",
+      "enum": [
+        "both",
+        "incoming",
+        "outgoing"
+      ],
+      "type": "string"
+    },
+    "include_removed": {
+      "description": "Also follows retracted relations.",
+      "type": "boolean"
+    },
+    "max_depth": {
+      "description": "The deepest level, 2 by default.",
+      "type": "integer"
+    },
+    "max_links": {
+      "description": "The most links to return.",
+      "type": "integer"
+    },
+    "max_nodes": {
+      "description": "The most resources to return.",
+      "type": "integer"
+    },
+    "relation_kinds": {
+      "description": "The semantic relations to follow; all when both kinds lists are empty.",
+      "items": {
+        "enum": [
+          "advances",
+          "challenges",
+          "informs",
+          "inspires",
+          "precedes",
+          "relates_to",
+          "supersedes",
+          "supports"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "snapshot": {
+      "description": "Walks the graph as of a watermark; the latest when absent.",
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "start": {
+      "description": "The resources to walk from; at least one.",
+      "items": {
+        "additionalProperties": false,
+        "description": "A typed reference to one resource by its ID.",
+        "properties": {
+          "id": {
+            "description": "The resource's ULID or, inside a ChangeSet, a declared alias.",
+            "type": "string"
+          },
+          "type": {
+            "description": "The resource's type.",
+            "enum": [
+              "allocation",
+              "area",
+              "assessment",
+              "changeset",
+              "contribution",
+              "decision",
+              "placement",
+              "record",
+              "reference",
+              "relation"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "structural_kinds": {
+      "description": "The structural links to follow.",
+      "items": {
+        "enum": [
+          "adoption_target",
+          "area_membership",
+          "area_parent",
+          "assessment_outcome",
+          "commitment_target",
+          "contribution_record",
+          "decision_affects",
+          "source",
+          "supersedes"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "type": "object"
+}
