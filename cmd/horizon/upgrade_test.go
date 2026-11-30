@@ -32,7 +32,12 @@ func releases() []string {
 func buildRelease(tag string) string {
 	GinkgoHelper()
 	dir := GinkgoT().TempDir()
+	// git archive run in a subdirectory, as a spec of this package is,
+	// archives only that subdirectory, so it runs from the top.
+	top, err := exec.Command("git", "rev-parse", "--show-toplevel").Output()
+	Expect(err).NotTo(HaveOccurred())
 	archive := exec.Command("sh", "-c", `git archive "$1" | tar -x -C "$2"`, "sh", tag, dir)
+	archive.Dir = strings.TrimSpace(string(top))
 	out, err := archive.CombinedOutput()
 	Expect(err).NotTo(HaveOccurred(), string(out))
 	bin := filepath.Join(GinkgoT().TempDir(), "horizon-"+tag)

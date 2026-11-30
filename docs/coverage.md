@@ -41,7 +41,7 @@ Further checks were run once, earlier, as their work orders required, and are no
 | R12 Contract and safe mutations | Typed contract, revision preconditions, idempotency, atomic ChangeSets, structured errors, the same rules for every client | `proto/horizon/v1/contract_test.go`; `internal/domain/changeset_test.go`; `internal/server/mutations_test.go`; AC14 and AC16 in `tests/acceptance` | Met |
 | R13 CLI and MCP consumers | A generated CLI with text and JSON output, exit codes, request schemas, and conveniences; MCP tools over stdio from the same contract | `internal/cli`, `cmd/horizon/output_test.go`, `mcp_test.go`; `internal/mcptools`; the root suite's `docs_commands_test.go`; AC01, AC08, and AC16 in `tests/acceptance` | Met |
 | R14 Interoperation with skift | URI references to skift and anything else; no skift code, call, or synchronization | `tests/acceptance/safety_test.go` (AC11); `internal/domain/relations_test.go`; `lint_test.go` (the domain reaches no network) | Met; the two-tool agent run is not done here |
-| R15 Durable operation and portability | Migrations with a compatibility floor, `doctor`, export, snapshot, restore, an upgrade harness, transport identity, isolated tests | `cmd/horizon/recovery_test.go`, `upgrade_test.go`, `migrate_test.go`; `internal/domain/snapshot_export_test.go`; `internal/server`, `transport`; `lint_test.go`; the operator guide run | Met, apart from the blocked checks below |
+| R15 Durable operation and portability | Migrations with a compatibility floor, `doctor`, export, snapshot, restore, an upgrade from every release tag, transport identity, isolated tests | `cmd/horizon/recovery_test.go`, `upgrade_test.go`, `migrate_test.go`; `internal/domain/snapshot_export_test.go`; `internal/server`, `transport`; `lint_test.go`; the operator guide run | Met, apart from the blocked checks below |
 | R16 Fixture and complete trial | An opt-in, repeatable fictional demo; an empty-instance path; the acceptance scenarios; the transcript scenario by real agents | `fixtures/seed_test.go`; `cmd/horizon/demo_test.go`; `tests/acceptance`; [the trial](trials/transcript-scenario.md) | Met; a person's lived use is still to come |
 
 ## Scenarios
@@ -66,7 +66,7 @@ Further checks were run once, earlier, as their work orders required, and are no
 | AC14 Keep concurrent and repeated edits safe | `tests/acceptance` AC14 (through a restart); `internal/domain/changeset_test.go` | Met |
 | AC15 Retrieve context within explicit bounds | domain search, traversal, filter, and paging specs; `web/e2e/history.spec.ts` | Met |
 | AC16 Operate through every supported client | `tests/acceptance` AC16 (socket, faked tailnet, the binary's loopback listener, CLI, MCP, Connect-RPC) | Met; a real tailnet blocked |
-| AC17 Recover the data and upgrade safely | `cmd/horizon/recovery_test.go`, `upgrade_test.go`; `internal/domain/snapshot_export_test.go` | Met; an upgrade from a released schema blocked |
+| AC17 Recover the data and upgrade safely | `cmd/horizon/recovery_test.go`, `upgrade_test.go`, which builds v0.1.0 from its tag and upgrades its populated schema; `internal/domain/snapshot_export_test.go` | Met |
 | AC18 Use an accessible and honest interface | `web/e2e/a11y.spec.ts`; `web/e2e/acceptance.spec.ts` AC18; `shell.spec.ts` | Met; a tester's judgement not automated |
 
 ## Checks this environment blocked
@@ -75,7 +75,6 @@ These were not run, and are not claimed:
 
 - **macOS.** Every check ran on Linux. The operator guide covers macOS's missing `XDG_RUNTIME_DIR`, but no macOS host was available.
 - **A real tailnet.** Joining one needs a coordination server and an auth key. The tailnet listener's guard and identity resolution are specced in `internal/server/transport` and `internal/server`, and the remote path end to end runs over a faked tailnet and the binary's own loopback listener.
-- **An upgrade from a released schema.** Nothing is released yet. The upgrade spec builds each release tag and, until there is one, upgrades this build to itself, which proves its harness fills every table.
 - **Installing the Claude Code plugin.** Installing it would change the machine's own agent configuration, so it was validated with `claude plugin validate` instead.
 - **A two-tool agent run with a live skift**, and a trial by an agent of the person's own choosing: the transcript trial's agents were of the same model family as the builder, and had no skift.
 
