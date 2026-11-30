@@ -115,6 +115,10 @@ var _ = Describe("Configuration precedence", func() {
 			read: func(s config.Settings) any { return s.CORSOrigins }}),
 		Entry("tailnet_hostname", keyCase{key: config.TailnetHostname, def: "", file: "file-node", env: "env-node", envText: "env-node", flagArg: "flag-node", flagResult: "flag-node",
 			read: func(s config.Settings) any { return s.TailnetHostname }}),
+		Entry("tailnet_tags", keyCase{key: config.TailnetTags, def: []string(nil), file: []string{"tag:file"},
+			env: []string{"tag:service", "tag:env"}, envText: "tag:service,tag:env",
+			flagArg: "tag:flag", flagResult: []string{"tag:flag"},
+			read: func(s config.Settings) any { return s.TailnetTags }}),
 		Entry("tailnet_state_dir", keyCase{key: config.TailnetStateDir, def: func(dir string) any { return filepath.Join(dir, "state", "horizon", "tailnet") },
 			file: "/file/state", env: "/env/state", envText: "/env/state", flagArg: "/flag/state", flagResult: "/flag/state",
 			read: func(s config.Settings) any { return s.TailnetStateDir }}),
@@ -125,7 +129,7 @@ var _ = Describe("Configuration precedence", func() {
 	)
 
 	It("covers every key", func() {
-		Expect(config.Keys).To(HaveLen(11), "a key added to config.Keys needs an entry in the precedence table above")
+		Expect(config.Keys).To(HaveLen(12), "a key added to config.Keys needs an entry in the precedence table above")
 	})
 
 	It("reads the config file --config names over HORIZON_CONFIG, over the default location", func() {

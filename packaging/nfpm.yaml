@@ -1,0 +1,65 @@
+# The rpm, the one definition of it. `make package` runs nfpm over this
+# once per GOARCH with VERSION set to the rpm's spelling of the version, on
+# the binary it cross-compiles. SOURCE_DATE_EPOCH is the commit's time,
+# which nfpm gives every file and the header's build time, so one commit and
+# one binary make the same rpm.
+#
+# The package installs and does not start: the unit is enabled by hand once
+# /etc/horizon/env names a database.
+name: horizon
+arch: ${GOARCH}
+platform: linux
+version: ${VERSION}
+section: default
+priority: optional
+maintainer: Steading
+vendor: Steading
+description: |
+  Exploration, direction, and investment for people and agents.
+  horizon is one binary with four faces: the service with its web UI, an
+  MCP server, the CLI, and the operator's admin commands.
+homepage: https://github.com/steading-ai/horizon
+license: ISC
+# The source files' modes are the checkout's, which depend on the umask
+# of whoever cloned it; this one makes them the same everywhere.
+umask: 0022
+depends:
+  - systemd
+contents:
+  - src: dist/horizon-linux-${GOARCH}
+    dst: /usr/bin/horizon
+    expand: true
+    file_info:
+      mode: 0755
+  - src: packaging/systemd/horizon.service
+    dst: /usr/lib/systemd/system/horizon.service
+  - src: packaging/sysusers.d/horizon.conf
+    dst: /usr/lib/sysusers.d/horizon.conf
+  - src: packaging/tmpfiles.d/horizon.conf
+    dst: /usr/lib/tmpfiles.d/horizon.conf
+  # The directory of the settings file, /etc/horizon/env, which the package
+  # does not own: postinstall.sh writes it on a first install and rpm never
+  # touches it after, so no upgrade changes it or leaves an env.rpmnew, and
+  # removing the package leaves it in place.
+  - dst: /etc/horizon
+    type: dir
+    file_info:
+      mode: 0755
+  # The commented template the settings file points at. Not type: doc, so
+  # an install that leaves documentation out still carries it.
+  - src: packaging/env
+    dst: /usr/share/doc/horizon/env.example
+    file_info:
+      mode: 0644
+  - src: LICENSE.md
+    dst: /usr/share/licenses/horizon/LICENSE.md
+    file_info:
+      mode: 0644
+scripts:
+  postinstall: packaging/scripts/postinstall.sh
+  preremove: packaging/scripts/preremove.sh
+  postremove: packaging/scripts/postremove.sh
+rpm:
+  # Unset, the header would name the machine that built the rpm. A fixed
+  # name keeps it the same wherever it is built.
+  buildhost: reproducible

@@ -32,11 +32,12 @@ The config file is JSON, with the keys in the table below. horizon reads the fil
 | `http_trusted` | `--http-trusted` | `HORIZON_HTTP_TRUSTED` | `false` | Act on loopback HTTP requests as the principal mapped to the server's own uid. |
 | `cors_origins` | `--cors-origin`, repeatable | `HORIZON_CORS_ORIGINS`, comma-separated | none | Browser origins the tailnet listener admits besides its own, for a separately hosted UI. Each is exactly `scheme://host[:port]`, lower case. |
 | `tailnet_hostname` | `--tailnet-hostname` | `HORIZON_TAILNET_HOSTNAME` | empty | Join the tailnet as this node and serve there too. Empty stays off the tailnet. |
+| `tailnet_tags` | `--tailnet-tag`, repeatable | `HORIZON_TAILNET_TAGS`, comma-separated | none | ACL tags the tailnet node advertises, such as `tag:service`. An OAuth client secret in `TS_AUTHKEY` enrols only a tagged node. |
 | `tailnet_state_dir` | `--tailnet-state-dir` | `HORIZON_TAILNET_STATE_DIR` | `$XDG_STATE_HOME/horizon/tailnet` | Where the tailnet node keeps its state between runs. |
 | `log_level` | `--log-level` | `HORIZON_LOG_LEVEL` | `info` | Least severe log level `serve` writes: `debug`, `info`, `warn`, or `error`. |
 | `shutdown_timeout` | `--shutdown-timeout` | `HORIZON_SHUTDOWN_TIMEOUT` | `30s` | How long a stopping server waits for requests in flight. |
 
-`TS_AUTHKEY` holds the tailnet auth key that enrols the node the first time; it is read only from the environment, so it never appears in a config file or a process listing.
+`TS_AUTHKEY` holds the tailnet auth key that enrols the node the first time; it is read only from the environment, so it never appears in a config file or a process listing. It may be an OAuth client secret, `tskey-client-…`, which enrols only a node that advertises `tailnet_tags`.
 
 ## Listeners and identity
 
@@ -46,7 +47,7 @@ The config file is JSON, with the keys in the table below. horizon reads the fil
 
 `tailnet_hostname` joins the tailnet as its own node. Callers there are identified by their node's stable ID through WhoIs, which an operator maps with `horizon admin bootstrap --tailnet-node ID`. `Host` must name the node, and `Origin` must be the node's own or one of `cors_origins`.
 
-`serve` refuses settings that contradict each other: `http_trusted` without `http_address`, and `cors_origins` without `tailnet_hostname`.
+`serve` refuses settings that contradict each other: `http_trusted` without `http_address`, `cors_origins` or `tailnet_tags` without `tailnet_hostname`, and an OAuth client secret in `TS_AUTHKEY` with no `tailnet_tags`. A tag is `tag:` and a name of letters, digits, and hyphens that starts with a letter.
 
 ## Exit status and errors
 

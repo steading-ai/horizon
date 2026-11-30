@@ -1,0 +1,20 @@
+# Settings for horizon.service, which reads them from /etc/horizon/env, one
+# KEY=value per line. Only root reads that file, mode 0600: the database
+# URL carries a password. docs/configuration.md lists every setting.
+#
+# The database must exist, and its role own it, before the service can
+# become active; the unit migrates its schema at every start.
+#HORIZON_DATABASE_URL=postgres://horizon:password@127.0.0.1:5432/horizon
+
+# Serving the tailnet as well as the socket, as a node named by
+# HORIZON_TAILNET_HOSTNAME, at http://<hostname>.<tailnet>.ts.net/.
+# TS_AUTHKEY enrols the node on its first start and may be an auth key or
+# an OAuth client secret; an OAuth secret enrols only a tagged node, so
+# HORIZON_TAILNET_TAGS names the ACL tags it advertises, comma-separated,
+# which the secret must be allowed to assign. Leave HORIZON_TAILNET_HOSTNAME
+# unset to serve the socket alone.
+#HORIZON_TAILNET_HOSTNAME=horizon
+#HORIZON_TAILNET_TAGS=tag:service
+#TS_AUTHKEY=tskey-client-...
+
+#HORIZON_LOG_LEVEL=info

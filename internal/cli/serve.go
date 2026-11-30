@@ -4,9 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
+	"net"
+	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"sync/atomic"
 	"syscall"
 	"time"
@@ -17,6 +21,7 @@ import (
 	"github.com/steading-ai/horizon/internal/admin"
 	"github.com/steading-ai/horizon/internal/config"
 	"github.com/steading-ai/horizon/internal/domain"
+	"github.com/steading-ai/horizon/internal/sdnotify"
 	"github.com/steading-ai/horizon/internal/server"
 	"github.com/steading-ai/horizon/internal/server/interceptor"
 	"github.com/steading-ai/horizon/internal/server/transport"
@@ -52,7 +57,7 @@ drains in-flight requests and exits.`,
 		},
 	}
 	config.AddFlags(cmd.Flags(), config.DatabaseURL, config.HTTPAddress, config.HTTPTrusted, config.CORSOrigins,
-		config.TailnetHostname, config.TailnetStateDir, config.LogLevel, config.ShutdownTimeout)
+		config.TailnetHostname, config.TailnetTags, config.TailnetStateDir, config.LogLevel, config.ShutdownTimeout)
 	return cmd
 }
 
@@ -84,6 +89,9 @@ func serve(ctx context.Context, s config.Settings, logOut interface{ Write([]byt
 	if len(s.CORSOrigins) > 0 && s.TailnetHostname == "" {
 		return usageError{errors.New("--cors-origin applies to the tailnet listener only, and --tailnet-hostname is not set")}
 	}
+	if len(s.TailnetTags) > 0 && s.TailnetHostname == "" {
+		return usageError{errors.New("--tailnet-tag applies to the tailnet node only, and --tailnet-hostname is not set")}
+	}
 	if s.HTTPAddress != "" {
 		lb, err := transport.NewLoopback(s.HTTPAddress, s.HTTPTrusted)
 		if err != nil {
@@ -94,19 +102,22 @@ func serve(ctx context.Context, s config.Settings, logOut interface{ Write([]byt
 			resolvers = append(resolvers, interceptor.LoopbackResolver{UID: os.Getuid()})
 		}
 	}
+	var tailnet *transport.Tailnet
 	if s.TailnetHostname != "" {
 		tn, err := transport.NewTailnet(transport.TailnetConfig{
-			Hostname: s.TailnetHostname, AuthKey: os.Getenv("TS_AUTHKEY"), StateDir: s.TailnetStateDir,
+			Hostname: s.TailnetHostname, AuthKey: os.Getenv("TS_AUTHKEY"), Tags: s.TailnetTags, StateDir: s.TailnetStateDir,
 			CORSOrigins: s.CORSOrigins, Logger: log,
 		})
 		if err != nil {
 			return usageError{err}
 		}
+		tailnet = tn
 		transports = append(transports, tn)
 		resolvers = append(resolvers, tn.Resolver())
 	}
 
-	ready := newReadiness(s.DatabaseURL, log)
+	notifier := sdnotify.FromEnvironment()
+	ready := newReadiness(s.DatabaseURL, log, notifier)
 	srv := server.New(server.Config{
 		SocketPath:      s.Socket,
 		ShutdownTimeout: s.ShutdownTimeout,
@@ -119,6 +130,7 @@ func serve(ctx context.Context, s config.Settings, logOut interface{ Write([]byt
 		Ready:      ready.check,
 		Assets:     webui.Handler(),
 	}, server.NewService(d), d)
+	_ = notifier.Notify(sdnotify.Status("joining the tailnet and binding the socket"))
 	if err := srv.Listen(); err != nil {
 		return err
 	}
@@ -127,6 +139,19 @@ func serve(ctx context.Context, s config.Settings, logOut interface{ Write([]byt
 	defer stop()
 	refused := make(chan error, 1)
 	go ready.watch(ctx, refused)
+	var status atomic.Pointer[string]
+	go announce(ctx, ready, tailnet, notifier, &status, log)
+	if interval, ok := sdnotify.WatchdogInterval(); ok && notifier.Enabled() {
+		checks := []func(context.Context) error{answers(s.Socket)}
+		if tailnet != nil {
+			checks = append(checks, tailnet.Healthy)
+		}
+		go watchdog(ctx, interval, checks, notifier, &status, log)
+	}
+	go func() {
+		<-ctx.Done()
+		_ = notifier.Notify(sdnotify.Stopping, sdnotify.Status("stopping: finishing requests in flight"))
+	}()
 	served := make(chan error, 1)
 	go func() { served <- srv.Serve(ctx) }()
 	select {
@@ -138,19 +163,138 @@ func serve(ctx context.Context, s config.Settings, logOut interface{ Write([]byt
 	}
 }
 
+// probePoll is how often a server whose tailnet probe failed tries again.
+const probePoll = 2 * time.Second
+
 // readiness tracks whether the database answers and its schema is current.
 type readiness struct {
-	url string
-	log *slog.Logger
+	url    string
+	log    *slog.Logger
+	notify *sdnotify.Notifier
 	// state holds nil once ready, and otherwise why not.
 	state atomic.Pointer[error]
+	// current is closed once the schema is current, with the schema's
+	// version in schema.
+	current chan struct{}
+	schema  int64
 }
 
-func newReadiness(url string, log *slog.Logger) *readiness {
-	r := &readiness{url: url, log: log}
+func newReadiness(url string, log *slog.Logger, notify *sdnotify.Notifier) *readiness {
+	r := &readiness{url: url, log: log, notify: notify, current: make(chan struct{})}
 	notYet := errors.New("checking the database")
 	r.state.Store(&notYet)
 	return r
+}
+
+// announce tells systemd the service is ready once every caller can use
+// it: the socket and every listener are bound, which Listen did, the
+// database answers with a current schema, and a caller on the tailnet would
+// reach the service and be identified. Until then its status says what it
+// waits for.
+func announce(ctx context.Context, r *readiness, tailnet *transport.Tailnet, notify *sdnotify.Notifier, serving *atomic.Pointer[string], log *slog.Logger) {
+	select {
+	case <-ctx.Done():
+		return
+	case <-r.current:
+	}
+	status := fmt.Sprintf("serving; schema %d", r.schema)
+	if tailnet != nil {
+		var last string
+		for {
+			pctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+			err := tailnet.Probe(pctx, server.HealthPath)
+			cancel()
+			if err == nil {
+				break
+			}
+			if err.Error() != last {
+				log.Warn("not ready", "reason", err.Error())
+				_ = notify.Notify(sdnotify.Status("waiting for the tailnet: " + err.Error()))
+				last = err.Error()
+			}
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(probePoll):
+			}
+		}
+		status += "; tailnet " + strings.Join(tailnet.Names(), ", ")
+	}
+	serving.Store(&status)
+	log.Info("serving", "status", status)
+	_ = notify.Notify(sdnotify.Ready, sdnotify.Status(status))
+}
+
+// watchdog tells systemd the service is alive as often as the unit's
+// WatchdogSec= asks, while every check passes: each is something a restart
+// would mend, such as the server no longer answering on its socket or the
+// node having left the tailnet. A database that stops answering is no
+// reason to restart, which would not bring it back; readiness reports it
+// instead. A failed check says so in the status, and the status says what
+// the service is doing again once every check passes.
+func watchdog(ctx context.Context, interval time.Duration, checks []func(context.Context) error, notify *sdnotify.Notifier, status *atomic.Pointer[string], log *slog.Logger) {
+	tick := time.NewTicker(interval / 3)
+	defer tick.Stop()
+	var last string
+	for {
+		var failed error
+		for _, check := range checks {
+			cctx, cancel := context.WithTimeout(ctx, interval/3)
+			failed = check(cctx)
+			cancel()
+			if failed != nil {
+				break
+			}
+		}
+		switch {
+		case failed == nil:
+			if last != "" {
+				log.Info("healthy")
+				if current := status.Load(); current != nil {
+					_ = notify.Notify(sdnotify.Watchdog, sdnotify.Status(*current))
+				} else {
+					_ = notify.Notify(sdnotify.Watchdog)
+				}
+			} else {
+				_ = notify.Notify(sdnotify.Watchdog)
+			}
+			last = ""
+		case failed.Error() != last:
+			log.Warn("unhealthy", "reason", failed.Error())
+			_ = notify.Notify(sdnotify.Status("unhealthy: " + failed.Error()))
+			last = failed.Error()
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+		}
+	}
+}
+
+// answers is a check that the server still answers its health check on
+// the unix socket at path, whatever it says: only a server that has stopped
+// serving fails it.
+func answers(path string) func(context.Context) error {
+	client := &http.Client{Transport: &http.Transport{
+		DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+			var d net.Dialer
+			return d.DialContext(ctx, "unix", path)
+		},
+		DisableKeepAlives: true,
+	}}
+	return func(ctx context.Context) error {
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://horizon"+server.HealthPath, nil)
+		if err != nil {
+			return err
+		}
+		res, err := client.Do(req)
+		if err != nil {
+			return fmt.Errorf("the server does not answer on its socket: %w", err)
+		}
+		_, _ = io.Copy(io.Discard, res.Body)
+		return res.Body.Close()
+	}
 }
 
 func (r *readiness) check(context.Context) error {
@@ -175,6 +319,8 @@ func (r *readiness) watch(ctx context.Context, refused chan<- error) {
 		switch {
 		case err == nil:
 			r.state.Store(nil)
+			r.schema = status.Current
+			close(r.current)
 			r.log.Info("ready", "schema", status.Current)
 			return
 		case errors.As(err, &floor):
@@ -192,6 +338,7 @@ func (r *readiness) watch(ctx context.Context, refused chan<- error) {
 		r.state.Store(&public)
 		if err.Error() != last {
 			r.log.Warn("not ready", "reason", err.Error())
+			_ = r.notify.Notify(sdnotify.Status("waiting for the database: " + public.Error()))
 			last = err.Error()
 		}
 		select {

@@ -2,6 +2,7 @@ package main_test
 
 import (
 	"encoding/json"
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -114,6 +115,90 @@ var _ = Describe("horizon serve and the capabilities command", Label(testsupport
 		Expect(caps.Limits.MaxPageSize).To(Equal(200))
 		Expect(caps.Limits.MaxTraverseNodes).To(Equal(500))
 		Expect(caps.Limits.MaxChangesetMutations).To(Equal(100))
+	})
+
+	It("tells systemd it is ready only once the schema is current, says why while it waits, and that it is stopping", func(ctx SpecContext) {
+		url := pg.EmptyDatabase(ctx)
+		in := newInstance(url)
+		dir, err := os.MkdirTemp("", "hzn")
+		Expect(err).NotTo(HaveOccurred())
+		DeferCleanup(os.RemoveAll, dir)
+		notify := filepath.Join(dir, "notify.sock")
+		conn, err := net.ListenUnixgram("unixgram", &net.UnixAddr{Name: notify, Net: "unixgram"})
+		Expect(err).NotTo(HaveOccurred())
+		DeferCleanup(conn.Close)
+		// systemd sets WATCHDOG_PID to the service's own pid; left unset,
+		// the interval is the process's whichever pid it gets.
+		in.env = append(in.env, "NOTIFY_SOCKET="+notify, "WATCHDOG_USEC=600000")
+		var notes []string
+		read := func() []string {
+			buf := make([]byte, 1024)
+			for {
+				_ = conn.SetReadDeadline(time.Now().Add(100 * time.Millisecond))
+				n, err := conn.Read(buf)
+				if err != nil {
+					return notes
+				}
+				notes = append(notes, string(buf[:n]))
+			}
+		}
+
+		cmd := exec.Command(binary, "serve")
+		cmd.Env = in.env
+		session, err := gexec.Start(cmd, GinkgoWriter, GinkgoWriter)
+		Expect(err).NotTo(HaveOccurred())
+		DeferCleanup(func() { session.Kill().Wait() })
+
+		By("waiting for the schema, and saying so")
+		Eventually(read, "30s").Should(ContainElement(ContainSubstring("STATUS=waiting for the database: schema 0 is behind")))
+		Consistently(read, "1s").ShouldNot(ContainElement(ContainSubstring("READY=1")))
+		Expect(read()).To(ContainElement("WATCHDOG=1"), "alive while it waits")
+
+		By("becoming ready once it is migrated")
+		Expect(in.run("admin", "migrate")).To(gexec.Exit(0))
+		Eventually(read, "30s").Should(ContainElement(MatchRegexp(`^READY=1\nSTATUS=serving; schema [0-9]+$`)))
+
+		By("saying it is stopping when told to stop")
+		session.Signal(syscall.SIGTERM)
+		Eventually(session, "30s").Should(gexec.Exit(0))
+		Expect(read()).To(ContainElement(HavePrefix("STOPPING=1")))
+	})
+
+	It("maps a uid and a tailnet node to one principal, idempotently, and refuses moving an identity between principals", func(ctx SpecContext) {
+		in := newInstance(pg.DatabaseURL(ctx))
+		person := jsonOut(in.run("admin", "bootstrap", "--uid", "4242", "--name", "A person"))
+		Expect(person["created"]).To(BeTrue())
+		id := person["principal_id"].(string)
+
+		laptop := jsonOut(in.run("admin", "bootstrap", "--principal", id, "--tailnet-node", "nEXAMPLELAPTOP"))
+		Expect(laptop).To(HaveKeyWithValue("principal_id", id))
+		Expect(laptop).To(HaveKeyWithValue("display_name", "A person"))
+		Expect(laptop).To(HaveKeyWithValue("scheme", "tailscale"))
+		Expect(laptop["created"]).To(BeTrue())
+		again := jsonOut(in.run("admin", "bootstrap", "--principal", id, "--tailnet-node", "nEXAMPLELAPTOP"))
+		Expect(again["created"]).To(BeFalse(), "mapping it again changes nothing")
+
+		By("refusing an identity already another principal's, an unknown principal, and a new name")
+		other := jsonOut(in.run("admin", "bootstrap", "--uid", "4343", "--name", "Someone else"))
+		moved := in.run("admin", "bootstrap", "--principal", other["principal_id"].(string), "--tailnet-node", "nEXAMPLELAPTOP")
+		Expect(moved).To(gexec.Exit(1))
+		Expect(string(moved.Err.Contents())).To(ContainSubstring("mapped to another principal"))
+		Expect(in.run("admin", "bootstrap", "--principal", "01JNOSUCHPRINCIPAL00000000", "--uid", "4444")).To(gexec.Exit(1))
+		Expect(in.run("admin", "bootstrap", "--principal", id, "--uid", "4545", "--name", "Renamed")).To(gexec.Exit(2))
+	})
+
+	It("refuses an OAuth client secret for a tailnet node with no tags, and tags without a node, as usage errors", func(ctx SpecContext) {
+		in := newInstance(pg.DatabaseURL(ctx))
+		in.env = append(in.env, "TS_AUTHKEY=tskey-client-example-secret")
+		untagged := in.run("serve", "--tailnet-hostname", "horizon")
+		Expect(untagged).To(gexec.Exit(2))
+		Expect(string(untagged.Err.Contents())).To(SatisfyAll(ContainSubstring("OAuth client secret"), ContainSubstring("--tailnet-tag or HORIZON_TAILNET_TAGS")))
+		nodeless := in.run("serve", "--tailnet-tag", "tag:service")
+		Expect(nodeless).To(gexec.Exit(2))
+		Expect(string(nodeless.Err.Contents())).To(ContainSubstring("--tailnet-hostname is not set"))
+		badTag := in.run("serve", "--tailnet-hostname", "horizon", "--tailnet-tag", "service")
+		Expect(badTag).To(gexec.Exit(2))
+		Expect(string(badTag.Err.Contents())).To(ContainSubstring(`tailnet tag \"service\" is not tag:`))
 	})
 
 	It("drains and exits cleanly on SIGTERM", func(ctx SpecContext) {

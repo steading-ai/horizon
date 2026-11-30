@@ -72,16 +72,20 @@ func newAdminBootstrapCommand() *cobra.Command {
 	var (
 		uid         int
 		tailnetNode string
+		principal   string
 		name, kind  string
 	)
 	cmd := &cobra.Command{
 		Use:   "bootstrap",
 		Short: "Map a uid or a tailnet node to a principal, so it can call the service",
 		Long: `Map a transport identity to a new principal: a uid, the invoking user's by
-default, or a tailnet node's stable ID with --tailnet-node. Mapping is an
-operator's act on the database, never an RPC. Mapping an identity that is
-already mapped changes nothing and prints the existing principal. Prints
-the principal as JSON.`,
+default, or a tailnet node's stable ID with --tailnet-node. With
+--principal, map it to that existing principal instead, so one person's
+uid and devices act as one principal. Mapping is an operator's act on the
+database, never an RPC. Mapping an identity that is already mapped changes
+nothing and prints the existing principal; mapping one that is another
+principal's than --principal names is refused. Prints the principal as
+JSON.`,
 		Args: noArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			databaseURL, err := requireDatabaseURL(cmd)
@@ -95,7 +99,12 @@ the principal as JSON.`,
 				}
 				m.Scheme, m.Value = "tailscale", tailnetNode
 			}
-			if m.DisplayName == "" {
+			if principal != "" {
+				if cmd.Flags().Changed("name") || cmd.Flags().Changed("kind") {
+					return usageError{errors.New("--principal maps to an existing principal, whose name and kind are its own; leave out --name and --kind")}
+				}
+				m.PrincipalID, m.Kind = principal, ""
+			} else if m.DisplayName == "" {
 				m.DisplayName = defaultDisplayName()
 			}
 			out, err := admin.Bootstrap(cmd.Context(), databaseURL, m)
@@ -108,6 +117,7 @@ the principal as JSON.`,
 	config.AddFlags(cmd.Flags(), config.DatabaseURL)
 	cmd.Flags().IntVar(&uid, "uid", os.Getuid(), "the uid to map (default the invoking user's)")
 	cmd.Flags().StringVar(&tailnetNode, "tailnet-node", "", "a tailnet node's stable ID to map instead of a uid")
+	cmd.Flags().StringVar(&principal, "principal", "", "an existing principal's ID to map the identity to, instead of a new principal")
 	cmd.Flags().StringVar(&name, "name", "", "the principal's display name (default the invoking user's login name)")
 	cmd.Flags().StringVar(&kind, "kind", "user", "the principal's kind: user, agent, or service")
 	return cmd

@@ -9,7 +9,7 @@ Each of these was run on Linux, with podman, at the commit that adds this report
 | Command | Result |
 | --- | --- |
 | `make lint` | Passed: hk's checks, golangci-lint with the package boundaries, ESLint with type-checked rules, TypeScript, and the Markdown, link, and documented-command checks. |
-| `make test` | Passed. Vitest: 66 tests in 13 files. Ginkgo: 502 specs in 23 suites, among them domain 182, development environment (the repository's hygiene) 52, CLI 27, horizon binary 26, surface generator 26, store 25, codec 23, contract 22, configuration 21, transport 13, server 12, interceptor 12, surface runtime 11, MCP tools 10, acceptance 6, and demo fixtures 6. |
+| `make test` | Passed. Vitest: 66 tests in 13 files. Ginkgo: 515 specs in 24 suites, among them domain 182, development environment (the repository's hygiene) 52, CLI 29, horizon binary 29, surface generator 26, store 25, codec 23, contract 22, configuration 22, transport 17, server 12, interceptor 12, surface runtime 11, MCP tools 10, acceptance 6, demo fixtures 6, and systemd notification 3. |
 | `make test-unit` | Passed: the specs that need no database, with Docker pointed nowhere. |
 | `make test-acceptance` | Passed: 6 of 6 scenarios against the built binary, through the CLI and MCP. |
 | `make test-web` | Passed: 92 Playwright tests against a real server, 1 skipped (the screenshots spec, which runs only for `make screenshots`). |
@@ -80,9 +80,9 @@ These were not run, and are not claimed:
 
 ## Remaining limitations
 
-- The first version leaves out what [ADR-008](adrs/008-what-the-first-version-leaves-out.md) lists: a policy engine, background jobs, MCP over HTTP, streaming change notifications, a logical import, packaging and release automation, and sign-in for hosted instances. The [vision](vision.md)'s boundaries, such as no built-in model and no synchronization with skift, are not deferrals.
+- The first version leaves out what [ADR-008](adrs/008-what-the-first-version-leaves-out.md) lists: a policy engine, background jobs, MCP over HTTP, streaming change notifications, a logical import, publishing and release automation, and sign-in for hosted instances. The [vision](vision.md)'s boundaries, such as no built-in model and no synchronization with skift, are not deferrals.
 - Every mapped principal may read and write the whole instance; there is no read-only principal and no limit on what an agent may do ([ADR-003](adrs/003-identity-and-local-trust.md)). A trusted loopback listener acts as the server's own principal for any process on the machine that reaches its port, so on a shared machine the tailnet is the safer route.
-- There is no package, release, or continuous integration yet, and the repository has no remote: every check here ran locally.
+- There is no signed or published package, release workflow, or continuous integration yet, and the repository has no remote: every check here ran locally. `make package` builds an unsigned rpm for an operator's own channel, whose unit was run under a user's systemd manager rather than as a system unit on a server.
 - A person's lived use, which [the requirements](requirements.md#what-the-real-use-trial-should-teach) name as the real test, has not happened. Outcome scales, maintenance mode, planning scope, and allocation semantics are the points it should judge.
 - Screenshots carry the time they were taken, so retaking them changes every image.
 - The change log's cursors can skip numbers, since a write draws its cursor before it knows whether it commits; clients read cursors and never compute them, as [the API](api.md) says.

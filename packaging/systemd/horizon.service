@@ -1,0 +1,92 @@
+# The horizon service, as a system unit: it runs as the horizon system user
+# and listens on /run/horizon/horizon.sock, and on the tailnet when
+# /etc/horizon/env names a node. Callers on the socket are identified by
+# the uid on their end of it, so a caller must be able to reach it: the
+# directory is group horizon and setgid (packaging/tmpfiles.d/horizon.conf),
+# the socket is born in that group, and its 0660 mode admits the group. Add
+# a caller to the horizon group, and map its uid with
+# `horizon admin bootstrap`.
+#
+# The rpm installs this unit and neither enables nor starts it:
+#
+#   systemctl enable --now horizon.service
+#
+# Settings come from /etc/horizon/env, one KEY=value per line, which only
+# root reads: the database URL carries a password. The package writes it
+# on a first install and never touches it again;
+# /usr/share/doc/horizon/env.example is a commented template.
+#
+# Readiness is sd_notify: the unit is active only once the socket is bound,
+# the tailnet node is up and listening, the database answers with a current
+# schema, and a caller on the tailnet would reach the service and be
+# identified. Until then `systemctl status` says what it waits for. While it
+# runs it pings the watchdog as long as the server answers its health check
+# on the socket and the tailnet backend is up; a database that stops
+# answering shows in the status instead, since a restart would not bring it
+# back.
+
+[Unit]
+Description=horizon: exploration, direction, and investment
+Documentation=https://github.com/steading-ai/horizon
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=horizon
+Group=horizon
+EnvironmentFile=-/etc/horizon/env
+# /var/lib/horizon: the tailnet node's keys, which a node that lost them
+# would enrol again to replace, and the backups an operator takes before
+# an upgrade.
+StateDirectory=horizon horizon/backups
+StateDirectoryMode=0700
+Environment=HORIZON_TAILNET_STATE_DIR=/var/lib/horizon/tailnet
+# The socket directory is systemd-tmpfiles' to create, not this unit's: a
+# RuntimeDirectory= would be removed with the unit and recreated in its own
+# mode, and the setgid bit on it is what admits callers.
+# Migrating is idempotent, so a start after an upgrade brings the schema up
+# to the new binary and any other start changes nothing.
+ExecStartPre=/usr/bin/horizon admin migrate
+ExecStart=/usr/bin/horizon serve
+# Joining the tailnet takes up to a minute; the rest is the database.
+TimeoutStartSec=120
+WatchdogSec=30
+# horizon serve drains in-flight requests for up to its shutdown timeout
+# (30s by default) before exiting; give it that and a margin, and raise this
+# before raising HORIZON_SHUTDOWN_TIMEOUT.
+TimeoutStopSec=45
+KillSignal=SIGTERM
+Restart=on-failure
+RestartSec=5
+# Log records go to stderr as JSON, which the journal keeps whole.
+StandardOutput=journal
+StandardError=journal
+
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ReadWritePaths=/run/horizon
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectClock=true
+ProtectHostname=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectProc=invisible
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

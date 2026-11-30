@@ -31,7 +31,7 @@ Chosen option: **leave them out**, because none of them is needed for the agreed
 | MCP over HTTP | MCP over stdio through the CLI, local or against `--address`. | A remote agent that cannot run the CLI. |
 | Streaming change notifications | Clients poll `ListChanges` from their cursor. | Polling latency or load that matters in use. |
 | A logical import | `ExportSnapshot` for inspection and interchange; `admin restore` for recovery. | Moving meaning between instances. |
-| Packaging and release automation | The binary builds and cross-compiles locally for Linux and macOS on amd64 and arm64; there is no rpm, image, release workflow, CI workflow, or listing on `pkgs.stead.ing`, and the repository has no remote yet. | A decision to publish and release. |
+| Publishing and release automation | `make package` builds an unsigned rpm for each Linux architecture from a checkout, with the systemd unit, its user, and its socket directory, for an operator's own channel ([operating](../operating.md#install-the-package)); there is no signed package, image, release workflow, CI workflow, or listing on `pkgs.stead.ing`, and the repository has no remote yet. | A decision to publish and release. |
 | Sign-in for hosted instances | Unix peer credentials, trusted loopback, and tailnet identity. | The suite's hosted identity. |
 
 The [vision](../vision.md) already excludes a built-in model, embeddings, transcript ingestion, automatic planning, and synchronization with skift; those are boundaries, not deferrals, and are not repeated here.

@@ -44,6 +44,12 @@ horizon admin bootstrap --name "Your name"
 
 Map an agent that runs under another uid with `--uid` and `--kind agent`, and a tailnet node with `--tailnet-node` and its stable node ID. Mapping an identity twice changes nothing.
 
+Each mapping makes a new principal unless `--principal` names an existing one, so give it when the identity is the same person or agent as one already mapped, such as your uid on the server and your laptop's node. It prints the principal it mapped to, and refuses an identity already mapped to another:
+
+```sh
+horizon admin bootstrap --principal 01EXAMPLEPRINCIPAL000000000 --tailnet-node nEXAMPLE
+```
+
 ## Serve it
 
 `horizon serve` always listens on a unix socket, by default `$XDG_RUNTIME_DIR/horizon/horizon.sock`, or `/run/horizon/horizon.sock` where `XDG_RUNTIME_DIR` is not set. macOS sets none, and an ordinary user cannot write `/run`, so there choose a socket first; the server and every client read it from the environment:
@@ -87,7 +93,16 @@ export TS_AUTHKEY="your tailnet auth key"
 horizon serve --tailnet-hostname horizon
 ```
 
-Map each device that may call it with `horizon admin bootstrap --tailnet-node` and that device's stable node ID. A device nobody mapped is refused, never served anonymously.
+Map each device that may call it with `horizon admin bootstrap --tailnet-node` and that device's stable node ID, with `--principal` when the device is yours and your uid is already mapped. A device nobody mapped is refused, never served anonymously.
+
+The key may be an OAuth client secret (`tskey-client-…`) rather than an auth key. An OAuth secret enrols only a node that advertises ACL tags, so name them, and allow your devices to reach those tags on port 80 in the tailnet's policy:
+
+```sh
+export TS_AUTHKEY="tskey-client-…"
+horizon serve --tailnet-hostname horizon --tailnet-tag tag:service
+```
+
+`serve` refuses an OAuth secret with no tags, rather than leave the tailnet to refuse it. The node serves the web UI and the API on one origin, at `http://horizon.example.ts.net/` for a tailnet whose domain is `example.ts.net`.
 
 ## Use the CLI
 
@@ -166,6 +181,40 @@ horizon admin restore --file horizon-snapshot.zip --database-url "postgres://hor
 ```
 
 The restored instance keeps every ID, its instance identity, its history, and its idempotency receipts, so a request retried after a restore returns its original answer.
+
+## Install the package
+
+On a Linux host with systemd, horizon runs as a system unit from an rpm that `make package` builds from the checkout, into a directory you serve as a local dnf channel. The package is unsigned, for your own channel, until horizon is published:
+
+```sh
+make package PACKAGE_ARCHES=amd64 DESTDIR=/path/to/channel
+```
+
+That leaves `horizon-<version>-1.x86_64.rpm` there (`aarch64` for arm64), where a build after a release carries rpm's post-release marker, such as `0.1.0^dev.3.g1a2b3c4`, which sorts after `0.1.0` and before `0.1.1`. It installs:
+
+- `/usr/bin/horizon`, and the unit `horizon.service`, which runs `horizon admin migrate` and then `horizon serve` as the system user `horizon`.
+- The socket at `/run/horizon/horizon.sock`, in a directory of group `horizon`: add a caller to that group, which takes effect at its next login, and map its uid with `horizon admin bootstrap`. A caller in a login session has `XDG_RUNTIME_DIR` set, so its CLI looks for its own socket unless told this one, with `HORIZON_SOCKET=/run/horizon/horizon.sock` or `--socket`.
+- `/var/lib/horizon`, the unit's state: the tailnet node's keys in `tailnet/`, and `backups/` for the snapshots you take before an upgrade.
+- `/etc/horizon/env`, the settings file, written on the first install, mode 0600 and owned by root, since the database URL carries a password. The package never touches it again; `/usr/share/doc/horizon/env.example` is a commented template.
+
+A first install enables and starts nothing. Create the database and a role that owns it, set `HORIZON_DATABASE_URL` in `/etc/horizon/env`, and the tailnet settings if the node should join one, then:
+
+```sh
+systemctl enable --now horizon.service
+```
+
+The unit is active only once the socket is bound, the tailnet node is up and listening, the database answers with a current schema, and a request to the node over the tailnet reaches the service and its caller is identified; `systemctl status horizon` says what it is waiting for until then. While it runs it pings systemd's watchdog as long as the server answers its health check on the socket and the tailnet backend is up, so a server that stopped serving, or a node that left the tailnet, is restarted. A database that stops answering is reported in its status and in the journal instead, since a restart would not bring the database back. A database that is down when the unit starts fails its migration, and systemd starts it again every five seconds until the database answers; a unit for the database on the same host can be ordered before it with a drop-in.
+
+The unit gives `horizon serve` 45 seconds to stop, enough for its default 30-second `HORIZON_SHUTDOWN_TIMEOUT`; raise the unit's `TimeoutStopSec=` with a drop-in before raising that.
+
+The `admin` commands read the same settings, so run them as the unit would:
+
+```sh
+systemd-run --uid=horizon -p EnvironmentFile=/etc/horizon/env --wait --pipe \
+  horizon admin snapshot --file /var/lib/horizon/backups/before-upgrade.zip
+```
+
+An upgrade or a downgrade through dnf restarts a running service onto the new binary, whose start migrates the schema; take the snapshot before it. Removing the package stops and disables the unit, and leaves `/etc/horizon/env` and `/var/lib/horizon` in place.
 
 ## Upgrade
 

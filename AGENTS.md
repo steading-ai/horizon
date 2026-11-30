@@ -47,10 +47,12 @@ internal/
   ulid/            the identifiers every resource carries
   tools/           build-time programs, such as the schema dump
   surface/         the runtime the generated CLI and MCP surface calls
+  sdnotify/        what the service tells systemd: ready, its status, the watchdog, stopping
   protodoc/        the contract's comments for specs, from a committed descriptor set
   testsupport/     the PostgreSQL harness for specs
 web/               the React application, built into the binary; web/e2e/ holds its Playwright specs
 fixtures/          the fictional demo seed and the example conversation
+packaging/         the rpm make package builds: nfpm.yaml, the systemd unit, sysusers, tmpfiles, scriptlets
 docs/              the design and the guides; docs/adrs/ holds the decisions
 tests/acceptance/  end-to-end scenarios against the built binary
 tests/browser/     runs web/e2e in its container against a real server, for make test-web
@@ -70,6 +72,7 @@ make test-db       # specs labelled db, through testcontainers and podman
 make test-acceptance # the acceptance scenarios against the built binary, through the CLI and MCP
 make test-web      # the browser specs: Playwright in a podman container, against a real server
 make screenshots   # the principal views from the demo, desktop and narrow, into docs/screenshots
+make package       # an unsigned rpm per PACKAGE_ARCHES into DESTDIR, for a local dnf channel
 make lint          # hk check --all
 make db-up         # a local PostgreSQL for interactive work, on DB_PORT from .env
 ```

@@ -33,7 +33,7 @@ COMPOSE := podman compose
 # Silence podman's "executing external compose provider" banner.
 export PODMAN_COMPOSE_WARNING_LOGS = false
 
-.PHONY: all build web-build version test test-unit test-db test-acceptance test-web screenshots web-unit lint check-generated generate web-deps clean db-up db-down
+.PHONY: all build web-build version package FORCE test test-unit test-db test-acceptance test-web screenshots web-unit lint check-generated generate web-deps clean db-up db-down
 
 all: build
 
@@ -51,6 +51,37 @@ web-build: web-deps
 # The version the next build would carry, as horizon version will report it.
 version:
 	@echo $(VERSION)
+
+# The commit's time, in seconds, which every timestamp in an rpm takes.
+# Empty outside a git checkout.
+COMMIT_EPOCH := $(shell git log -1 --format=%ct 2>/dev/null)
+
+# The version as rpm spells it: semver's build metadata, +dev.N.gSHA, is
+# rpm's ^, which sorts a build after the release it follows and before the
+# next one; + would sort the same but means nothing to rpm.
+RPM_VERSION := $(subst +,^,$(VERSION))
+
+# The rpm, for each architecture in PACKAGE_ARCHES: a cross-compiled
+# horizon with its web UI, and the unit, fragments, and scriptlets under
+# packaging/. The interface is skift's, so one deploy script builds either.
+PACKAGE_ARCHES ?= amd64 arm64
+# Where the finished rpms go, named horizon-<rpm version>-1.<rpm arch>.rpm;
+# staging stays under dist/ regardless.
+DESTDIR ?= dist
+
+package: $(foreach arch,$(PACKAGE_ARCHES),dist/horizon-linux-$(arch))
+	mkdir -p $(DESTDIR)
+	for arch in $(PACKAGE_ARCHES); do \
+	  GOARCH=$$arch VERSION='$(RPM_VERSION)' $(if $(COMMIT_EPOCH),SOURCE_DATE_EPOCH=$(COMMIT_EPOCH)) \
+	    nfpm package --config packaging/nfpm.yaml --packager rpm --target $(DESTDIR)/ || exit 1; \
+	done
+
+# The binary for one linux architecture, static, with the web UI built
+# once for all of them.
+dist/horizon-linux-%: web-build FORCE
+	CGO_ENABLED=0 GOOS=linux GOARCH=$* go build -trimpath -ldflags "$(LDFLAGS)" -o $@ ./cmd/horizon
+
+FORCE:
 
 # Every spec. Database specs need podman for testcontainers.
 test: web-unit

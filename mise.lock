@@ -311,6 +311,53 @@ url = "https://github.com/jdx/hk/releases/download/v2.13.0/hk-x86_64-pc-windows-
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
+[[tools.nfpm]]
+version = "2.49.0"
+backend = "aqua:goreleaser/nfpm"
+specifiers = ["2.49.0"]
+
+[tools.nfpm."platforms.linux-arm64"]
+checksum = "sha256:d4eee71839e92c68cbd3b101640bad32d2856fc551acae0635be9118e48c9d9c"
+url = "https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/goreleaser/nfpm/releases/assets/737715189"
+provenance = "cosign"
+
+[tools.nfpm."platforms.linux-arm64-musl"]
+checksum = "sha256:d4eee71839e92c68cbd3b101640bad32d2856fc551acae0635be9118e48c9d9c"
+url = "https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/goreleaser/nfpm/releases/assets/737715189"
+provenance = "cosign"
+
+[tools.nfpm."platforms.linux-x64"]
+checksum = "sha256:2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7"
+url = "https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/goreleaser/nfpm/releases/assets/737715191"
+provenance = "cosign"
+
+[tools.nfpm."platforms.linux-x64-musl"]
+checksum = "sha256:2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7"
+url = "https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/goreleaser/nfpm/releases/assets/737715191"
+provenance = "cosign"
+
+[tools.nfpm."platforms.macos-arm64"]
+checksum = "sha256:27728af45782962ab59a8ff13ae041c7d955fe51dd94ab7883d9c5966a233f5d"
+url = "https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/goreleaser/nfpm/releases/assets/737715239"
+provenance = "cosign"
+
+[tools.nfpm."platforms.macos-x64"]
+checksum = "sha256:182ba6c5ded85c87bf276dd80c0ecfd8a2f8b25f7db6ac5fb999557c5b4258ce"
+url = "https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Darwin_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/goreleaser/nfpm/releases/assets/737715192"
+provenance = "cosign"
+
+[tools.nfpm."platforms.windows-x64"]
+checksum = "sha256:e410472f50b580c05087acc9a8e62bbe617a9e17226aff274f207c3b1bd31c5f"
+url = "https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Windows_x86_64.zip"
+url_api = "https://api.github.com/repos/goreleaser/nfpm/releases/assets/737715267"
+provenance = "cosign"
+
 [[tools.node]]
 version = "26.13.1"
 backend = "core:node"

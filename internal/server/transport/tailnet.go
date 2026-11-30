@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net"
 	"net/http"
+	"net/netip"
 	"strconv"
 	"strings"
 	"time"
@@ -26,8 +28,14 @@ type TailnetConfig struct {
 	Hostname string
 	// AuthKey enrols the node the first time; tsnet also reads TS_AUTHKEY.
 	AuthKey string
+	// Tags are the ACL tags the node advertises, such as tag:service. An
+	// OAuth client secret enrols only a tagged node.
+	Tags []string
 	// StateDir is where tsnet keeps the node's state between runs.
 	StateDir string
+	// ControlURL is the coordination server, Tailscale's own when empty,
+	// which is the only one serve uses; specs run their own.
+	ControlURL string
 	// Port is the tailnet port to listen on, 80 by default.
 	Port uint16
 	// CORSOrigins are browser origins let through besides the node's own.
@@ -44,12 +52,23 @@ type Tailnet struct {
 	ts    *tsnet.Server
 	lc    *local.Client
 	hosts []string
+	// self is the node's own address and stable ID, once it is up.
+	self   netip.Addr
+	selfID string
 }
 
 // NewTailnet prepares the node; it joins in Listen.
 func NewTailnet(cfg TailnetConfig) (*Tailnet, error) {
 	if cfg.Hostname == "" {
 		return nil, errors.New("transport: tailnet hostname is required")
+	}
+	for _, tag := range cfg.Tags {
+		if !validTag(tag) {
+			return nil, fmt.Errorf("transport: tailnet tag %q is not tag: followed by letters, digits, and hyphens", tag)
+		}
+	}
+	if strings.HasPrefix(cfg.AuthKey, oauthSecretPrefix) && len(cfg.Tags) == 0 {
+		return nil, errors.New("transport: TS_AUTHKEY is an OAuth client secret, which enrols only a tagged node; name the node's tags with --tailnet-tag or HORIZON_TAILNET_TAGS")
 	}
 	if cfg.Port == 0 {
 		cfg.Port = 80
@@ -59,13 +78,35 @@ func NewTailnet(cfg TailnetConfig) (*Tailnet, error) {
 	}
 	log := cfg.Logger.With("transport", "tailnet")
 	return &Tailnet{cfg: cfg, log: log, ts: &tsnet.Server{
-		Hostname: cfg.Hostname,
-		AuthKey:  cfg.AuthKey,
-		Dir:      cfg.StateDir,
-		Logf:     func(format string, args ...any) { log.Debug(fmt.Sprintf(format, args...)) },
-		UserLogf: func(format string, args ...any) { log.Info(fmt.Sprintf(format, args...)) },
+		Hostname:      cfg.Hostname,
+		AuthKey:       cfg.AuthKey,
+		AdvertiseTags: cfg.Tags,
+		Dir:           cfg.StateDir,
+		ControlURL:    cfg.ControlURL,
+		Logf:          func(format string, args ...any) { log.Debug(fmt.Sprintf(format, args...)) },
+		UserLogf:      func(format string, args ...any) { log.Info(fmt.Sprintf(format, args...)) },
 	}}, nil
 }
+
+// oauthSecretPrefix starts a Tailscale OAuth client secret, which tsnet
+// exchanges for an auth key only when the node advertises tags.
+const oauthSecretPrefix = "tskey-client-"
+
+// validTag reports whether tag is an ACL tag as Tailscale spells one.
+func validTag(tag string) bool {
+	name, ok := strings.CutPrefix(tag, "tag:")
+	if !ok || name == "" || !isAlpha(name[0]) {
+		return false
+	}
+	for _, r := range name {
+		if !isAlpha(byte(r)) && (r < '0' || r > '9') && r != '-' {
+			return false
+		}
+	}
+	return true
+}
+
+func isAlpha(b byte) bool { return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') }
 
 // Name implements server.Transport.
 func (t *Tailnet) Name() string { return "tailnet" }
@@ -90,6 +131,12 @@ func (t *Tailnet) Listen() (net.Listener, error) {
 	names := []string{t.cfg.Hostname}
 	if status.Self != nil && status.Self.DNSName != "" {
 		names = append(names, strings.TrimSuffix(status.Self.DNSName, "."))
+	}
+	if len(status.TailscaleIPs) > 0 {
+		t.self = status.TailscaleIPs[0]
+	}
+	if status.Self != nil {
+		t.selfID = string(status.Self.ID)
 	}
 	t.hosts = hostsFor(names, t.cfg.Port)
 	t.log.Info("joined tailnet", "hostname", t.cfg.Hostname, "names", names, "port", t.cfg.Port)
@@ -144,4 +191,72 @@ func (t *Tailnet) WhoIs(ctx context.Context, remoteAddr string) (string, error) 
 // Resolver is the identity resolver for callers on this tailnet.
 func (t *Tailnet) Resolver() interceptor.TailscaleResolver {
 	return interceptor.TailscaleResolver{WhoIs: t}
+}
+
+// Probe is what a caller on the tailnet would see: the node dials its own
+// address on the tailnet, asks the health check as a browser would, by the
+// node's name, and resolves the connection's peer through WhoIs, which must
+// name the node itself. It passes only when a caller could reach the
+// service there and be identified.
+func (t *Tailnet) Probe(ctx context.Context, path string) error {
+	if !t.self.IsValid() || t.lc == nil {
+		return errors.New("transport: tailnet is not up")
+	}
+	client := &http.Client{Transport: &http.Transport{
+		DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
+			return t.ts.Dial(ctx, network, netip.AddrPortFrom(t.self, t.cfg.Port).String())
+		},
+		DisableKeepAlives: true,
+	}}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+t.hosts[0]+path, nil)
+	if err != nil {
+		return err
+	}
+	res, err := client.Do(req)
+	if err != nil {
+		return fmt.Errorf("transport: reach the service over the tailnet: %w", err)
+	}
+	_, _ = io.Copy(io.Discard, res.Body)
+	_ = res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return fmt.Errorf("transport: the health check over the tailnet answered %s", res.Status)
+	}
+	id, err := t.WhoIs(ctx, netip.AddrPortFrom(t.self, 1).String())
+	if err != nil {
+		return fmt.Errorf("transport: identify a caller over the tailnet: %w", err)
+	}
+	if id != t.selfID {
+		return fmt.Errorf("transport: WhoIs named %s for this node's own address, not %s", id, t.selfID)
+	}
+	return nil
+}
+
+// Healthy reports whether the node is still on the tailnet: its backend
+// running, as it must be for any caller to reach it.
+func (t *Tailnet) Healthy(ctx context.Context) error {
+	if t.lc == nil {
+		return errors.New("transport: tailnet is not up")
+	}
+	st, err := t.lc.StatusWithoutPeers(ctx)
+	if err != nil {
+		return fmt.Errorf("transport: tailnet status: %w", err)
+	}
+	if st.BackendState != "Running" {
+		return fmt.Errorf("transport: tailnet backend is %s", st.BackendState)
+	}
+	return nil
+}
+
+// Names are the names the node answers to on the tailnet, once it is up.
+func (t *Tailnet) Names() []string {
+	var names []string
+	for _, h := range t.hosts {
+		if !strings.Contains(h, ":") {
+			names = append(names, h)
+		}
+	}
+	if len(names) == 0 {
+		return t.hosts
+	}
+	return names
 }

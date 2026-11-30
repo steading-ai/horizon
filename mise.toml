@@ -17,6 +17,7 @@ rumdl = "0.3.5"
 docker-compose = "5.8.0"
 node = "26.13.1"
 pnpm = "12.23.0"
+nfpm = "2.49.0"
 
 [settings]
 lockfile = true

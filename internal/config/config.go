@@ -63,6 +63,9 @@ var (
 	TailnetHostname = Key{Name: "tailnet_hostname", Flag: "tailnet-hostname", Env: "HORIZON_TAILNET_HOSTNAME",
 		Usage: "join the tailnet as this node and serve there too; the auth key comes from TS_AUTHKEY",
 		value: stringFlag("")}
+	TailnetTags = Key{Name: "tailnet_tags", Flag: "tailnet-tag", Env: "HORIZON_TAILNET_TAGS",
+		Usage: "ACL tag the tailnet node advertises, such as tag:service; repeatable, or comma-separated in the environment; an OAuth client secret in TS_AUTHKEY needs one",
+		value: stringSliceFlag()}
 	TailnetStateDir = Key{Name: "tailnet_state_dir", Flag: "tailnet-state-dir", Env: "HORIZON_TAILNET_STATE_DIR",
 		Usage: "where the tailnet node keeps its state (default $XDG_STATE_HOME/horizon/tailnet)",
 		value: stringFlag("")}
@@ -75,7 +78,7 @@ var (
 )
 
 // Keys is every setting.
-var Keys = []Key{Address, Socket, Output, DatabaseURL, HTTPAddress, HTTPTrusted, CORSOrigins, TailnetHostname, TailnetStateDir, LogLevel, ShutdownTimeout}
+var Keys = []Key{Address, Socket, Output, DatabaseURL, HTTPAddress, HTTPTrusted, CORSOrigins, TailnetHostname, TailnetTags, TailnetStateDir, LogLevel, ShutdownTimeout}
 
 // The config file's own location is not a key in the file.
 const (
@@ -130,6 +133,7 @@ type Settings struct {
 	HTTPTrusted     bool
 	CORSOrigins     []string
 	TailnetHostname string
+	TailnetTags     []string
 	TailnetStateDir string
 	LogLevel        string
 	ShutdownTimeout time.Duration
@@ -179,6 +183,7 @@ func Load(f *pflag.FlagSet) (Settings, error) {
 	}
 	s.CORSOrigins = splitList(v.GetStringSlice(CORSOrigins.Name))
 	s.TailnetHostname = v.GetString(TailnetHostname.Name)
+	s.TailnetTags = splitList(v.GetStringSlice(TailnetTags.Name))
 	s.TailnetStateDir = v.GetString(TailnetStateDir.Name)
 	s.LogLevel = strings.ToLower(v.GetString(LogLevel.Name))
 	switch s.LogLevel {
