@@ -1,0 +1,101 @@
+// Renovate keeps every dependency this repository pins current: the Go modules
+// in go.mod, the tools in mise.toml with their lockfile mise.lock, the web UI's
+// packages in web/package.json with web/pnpm-lock.yaml, the images in
+// compose.yaml and web/e2e/Containerfile, the PostgreSQL image the database
+// specs start, the Playwright the browser image installs, the hk release hk.pkl
+// names, the GitHub Actions in .github/workflows with their lockfile
+// actions.lock, and the gh-actions-lock release the actions-lock workflow
+// installs. No manager is switched off, so a new kind of manifest is managed
+// from the day it is added. The preset holds a release for three days and then
+// merges its update once the pull request's checks pass, with no exception
+// here; docs/ci.md says which checks those are.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "github>ivy/renovate-config",
+    // An image reference carries its digest, here and wherever one is added.
+    // https://docs.renovatebot.com/presets-docker/#dockerpindigests
+    "docker:pinDigests",
+  ],
+
+  // A major Go module update changes the import path, so the imports are
+  // rewritten with it; otherwise the new path is required but unused.
+  // https://docs.renovatebot.com/configuration-options/#postupdateoptions
+  postUpdateOptions: ["gomodTidy", "gomodUpdateImportPaths"],
+
+  // https://docs.renovatebot.com/modules/manager/regex/
+  customManagers: [
+    {
+      description: "The PostgreSQL image the database specs start, which is the one compose.yaml runs",
+      customType: "regex",
+      managerFilePatterns: ["/^internal/testsupport/postgres\\.go$/"],
+      matchStrings: [
+        'postgresImage = "(?<depName>[^:"]+):(?<currentValue>[^@"]+)@(?<currentDigest>sha256:[0-9a-f]+)"',
+      ],
+      datasourceTemplate: "docker",
+    },
+    {
+      description: "The Playwright the browser image installs, which is the one web/package.json pins",
+      customType: "regex",
+      managerFilePatterns: ["/^web/e2e/Containerfile$/"],
+      matchStrings: ["npm install --global @playwright/test@(?<currentValue>\\S+)"],
+      depNameTemplate: "@playwright/test",
+      datasourceTemplate: "npm",
+    },
+    {
+      description: "The hk release hk.pkl takes its schema from, which is the one mise.toml installs",
+      customType: "regex",
+      managerFilePatterns: ["/^hk\\.pkl$/"],
+      matchStrings: [
+        "package://github\\.com/jdx/hk/releases/download/v(?<currentValue>[^/]+)/",
+        "/hk@(?<currentValue>[^#]+)#/",
+      ],
+      depNameTemplate: "hk",
+      packageNameTemplate: "jdx/hk",
+      datasourceTemplate: "github-releases",
+      extractVersionTemplate: "^v(?<version>.+)$",
+    },
+  ],
+
+  packageRules: [
+    {
+      description: "The Go toolchain is one version: mise.toml installs it, and go.mod's go directive names it. Both move in one pull request, after the cooldown the preset gives GitHub tags.",
+      matchManagers: ["gomod", "mise"],
+      matchDepNames: ["go"],
+      groupName: "Go toolchain",
+      // The go directive is a minimum, which Renovate raises only when told to.
+      // https://docs.renovatebot.com/modules/manager/gomod/
+      rangeStrategy: "bump",
+      // https://docs.renovatebot.com/configuration-options/#minimumreleaseage
+      minimumReleaseAge: "3 days",
+    },
+    {
+      description: "compose.yaml and the database specs run one PostgreSQL image, so both references move in one pull request",
+      matchDepNames: ["docker.io/library/postgres"],
+      groupName: "PostgreSQL image",
+    },
+    {
+      description: "The browser image runs the Node mise installs, so the image and the tool move in one pull request",
+      matchDepNames: ["node", "docker.io/library/node"],
+      groupName: "Node",
+    },
+    {
+      description: "mise.toml installs the pnpm web/package.json's packageManager names, so both move in one pull request",
+      matchDepNames: ["pnpm"],
+      groupName: "pnpm",
+    },
+    {
+      description: "The browser image installs the Playwright web/package.json pins, so both move in one pull request",
+      matchDepNames: ["@playwright/test"],
+      groupName: "Playwright",
+    },
+    {
+      description: "mise.toml writes a version without the v its GitHub tag carries. Go's tags are go1.2.3, which the mise manager reads by itself.",
+      matchManagers: ["mise"],
+      matchDatasources: ["github-releases", "github-tags"],
+      matchDepNames: ["!go"],
+      // https://docs.renovatebot.com/configuration-options/#extractversion
+      extractVersion: "^v?(?<version>.+)$",
+    },
+  ],
+}

@@ -53,6 +53,10 @@ local linters = new Mapping<String, Step> {
             effect = "read"
         }
     }
+    // The workflows: their syntax, expressions and shell, and what makes one
+    // exploitable, such as template injection, persisted credentials and
+    // over-broad permissions.
+    ["jactionlint"] = Builtins.jactionlint
     // .rumdl.toml holds the rule: one paragraph per line.
     ["rumdl"] = Builtins.rumdl
     // squawk lints each migration for statements that lock or fail on a

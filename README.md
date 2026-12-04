@@ -25,6 +25,7 @@ To run it or work in it:
 - [Working in horizon as an agent](docs/agents.md), with the [Claude Code plugin](plugin/horizon/README.md)
 - [The CLI](docs/cli.md) and [its configuration](docs/configuration.md)
 - [Recovery](docs/recovery.md) and the [export format](docs/export-format.md)
+- [CI](docs/ci.md): the workflows, and how dependencies stay current
 
 To look something up:
 

@@ -200,6 +200,32 @@ var _ = Describe("Lint and package boundaries", Serial, func() {
 			ContainSubstring("(forbidigo)"),
 		))
 	})
+
+	It("A workflow may not interpolate untrusted input into a script", func() {
+		By("given a copy of the tree with a workflow whose script expands a pull request's title")
+		dir := checkout()
+		writeFile(dir, ".github/workflows/greet.yml", `name: greet
+on:
+  pull_request:
+permissions: {}
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "${{ github.event.pull_request.title }}"
+`)
+
+		By(`when I run "make lint" for its jactionlint step`)
+		session := makeIn(dir, "lint", "HK_FLAGS=--step jactionlint")
+
+		By("then it fails naming the file and the injection")
+		Expect(session).NotTo(gexec.Exit(0))
+		Expect(string(session.Out.Contents())).To(SatisfyAll(
+			ContainSubstring(".github/workflows/greet.yml"),
+			ContainSubstring("github.event.pull_request.title"),
+		))
+	})
 })
 
 var _ = Describe("The unit specs", func() {

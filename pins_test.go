@@ -29,6 +29,10 @@ var _ = Describe("A version pinned in two files", func() {
 		Expect(pinnedIn("web/e2e/Containerfile", `@playwright/test@(\d+\.\d+\.\d+)`)).To(Equal(pinnedIn("web/package.json", `"@playwright/test": "([^"]+)"`)))
 	})
 
+	It("is one pnpm: the one mise installs is the one web/package.json's packageManager names", func() {
+		Expect(pinnedIn("web/package.json", `"packageManager": "pnpm@([^"]+)"`)).To(Equal(pinnedIn("mise.toml", `(?m)^pnpm = "([^"]+)"$`)))
+	})
+
 	It("is one Node: the browser image runs the version mise installs", func() {
 		Expect(pinnedIn("web/e2e/Containerfile", `(?m)^FROM \S+/node:(\d+\.\d+\.\d+)-`)).To(Equal(pinnedIn("mise.toml", `(?m)^node = "([^"]+)"$`)))
 		Expect(pinnedIn("web/e2e/Containerfile", `(?m)^FROM (\S+)$`)).To(MatchRegexp(`@sha256:[0-9a-f]{64}$`), "the image is pinned by digest")

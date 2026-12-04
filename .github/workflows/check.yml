@@ -1,0 +1,114 @@
+# Checks every pull request and every push to main: the lint the
+# pre-commit hook applies locally, every spec, and the browser specs. It
+# runs on Blacksmith runners, which the workflows that publish deliberately
+# do not. See docs/ci.md.
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# The runner ships podman without its API socket, and Docker with one.
+# testcontainers reads DOCKER_HOST, so the database specs use the runner's
+# Docker; the specs that run pg_dump and Playwright call the podman command,
+# which needs no socket.
+env:
+  DOCKER_HOST: unix:///var/run/docker.sock
+
+# A newer push to a pull request supersedes its last run. Each push to main
+# is checked to the end, so no commit there goes unchecked when merges come
+# in a burst.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: check
+    runs-on: blacksmith-8vcpu-ubuntu-2604
+    timeout-minutes: 45
+    steps:
+      - uses: useblacksmith/checkout@v1.8.3
+        with:
+          # Full history and tags: the Makefile's VERSION reads them, buf
+          # breaking compares against the last release, and the root specs
+          # copy the checkout to lint it.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # What a job would otherwise fetch again each run, kept on disks that
+      # outlive it. The Go build cache is not among them: Blacksmith serves
+      # that itself. https://docs.blacksmith.sh/blacksmith-caching/dependencies-sticky-disks
+      - uses: useblacksmith/stickydisk@v1.8.0
+        with:
+          key: ${{ github.repository }}-mise
+          path: ~/.local/share/mise
+      - uses: useblacksmith/stickydisk@v1.8.0
+        with:
+          key: ${{ github.repository }}-go-mod
+          path: ~/go/pkg/mod
+      - uses: useblacksmith/stickydisk@v1.8.0
+        with:
+          key: ${{ github.repository }}-golangci-lint-check
+          path: ~/.cache/golangci-lint
+      - uses: useblacksmith/stickydisk@v1.8.0
+        with:
+          key: ${{ github.repository }}-pnpm-store
+          path: ~/.local/share/pnpm/store
+      # podman's images: the PostgreSQL image pg_dump runs from, and in the
+      # browser job the Playwright image it builds.
+      - uses: useblacksmith/stickydisk@v1.8.0
+        with:
+          key: ${{ github.repository }}-containers-check
+          path: ~/.local/share/containers
+
+      # Every tool comes from mise.toml, at the version a developer runs.
+      # The tools are on a sticky disk, so the action caches nothing itself.
+      - uses: jdx/mise-action@v5.3.0
+        with:
+          cache: false
+
+      - run: make lint
+
+      # Every spec but the browser's: unit, database through testcontainers
+      # on the runner's Docker, and the acceptance scenarios against the
+      # built binary.
+      - run: make test
+
+  # The browser specs, beside the main job: Playwright in a container built
+  # with podman, against a real server and database.
+  browser:
+    name: browser
+    runs-on: blacksmith-8vcpu-ubuntu-2604
+    timeout-minutes: 45
+    steps:
+      - uses: useblacksmith/checkout@v1.8.3
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: useblacksmith/stickydisk@v1.8.0
+        with:
+          key: ${{ github.repository }}-mise
+          path: ~/.local/share/mise
+      - uses: useblacksmith/stickydisk@v1.8.0
+        with:
+          key: ${{ github.repository }}-go-mod
+          path: ~/go/pkg/mod
+      - uses: useblacksmith/stickydisk@v1.8.0
+        with:
+          key: ${{ github.repository }}-pnpm-store
+          path: ~/.local/share/pnpm/store
+      # podman's images: the PostgreSQL image pg_dump runs from, and in the
+      # browser job the Playwright image it builds.
+      - uses: useblacksmith/stickydisk@v1.8.0
+        with:
+          key: ${{ github.repository }}-containers-browser
+          path: ~/.local/share/containers
+      - uses: jdx/mise-action@v5.3.0
+        with:
+          cache: false
+      - run: make test-web
