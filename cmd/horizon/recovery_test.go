@@ -9,6 +9,7 @@ import (
 	neturl "net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	. "github.com/onsi/ginkgo/v2"
@@ -404,5 +405,42 @@ var _ = Describe("doctor and the schema", Label(testsupport.DBLabel), func() {
 		Expect(schema.Detail).To(Equal("the database does not exist"))
 		Expect(string(out.Out.Contents())).NotTo(ContainSubstring(u.Host))
 		Expect(string(out.Out.Contents())).NotTo(ContainSubstring("no_such_database_for_doctor"))
+	})
+})
+
+// The rpm's pre-install step runs this before an upgrade migrates, and
+// journals what it prints. docs/adrs/012-releases-follow-the-suite.md,
+// "Before an upgrade migrates".
+var _ = Describe("admin snapshot --if-behind", Label(testsupport.DBLabel), func() {
+	It("says whether it took a snapshot, and why not when it did not", func(ctx SpecContext) {
+		in := newInstance(pg.DatabaseURL(ctx))
+		dir := filepath.Join(GinkgoT().TempDir(), "backups")
+		status := jsonOut(in.run("admin", "migrate"))
+		schema := int64(status["version"].(float64))
+
+		skipped := jsonOut(in.run("admin", "snapshot", "--dir", dir, "--if-behind", strconv.FormatInt(schema, 10)))
+		Expect(skipped).To(HaveKeyWithValue("skipped", ContainSubstring("not behind")))
+		Expect(skipped).NotTo(HaveKey("path"))
+		Expect(dir).NotTo(BeADirectory())
+
+		taken := jsonOut(in.run("admin", "snapshot", "--dir", dir, "--if-behind", strconv.FormatInt(schema+1, 10)))
+		Expect(taken).NotTo(HaveKey("skipped"))
+		Expect(taken).To(HaveKeyWithValue("path", HavePrefix(dir+"/horizon-snapshot-")))
+		Expect(taken["path"]).To(BeARegularFile())
+	})
+
+	It("refuses an ambiguous or meaningless request as a usage mistake", func(ctx SpecContext) {
+		in := newInstance(pg.DatabaseURL(ctx))
+		dir := GinkgoT().TempDir()
+		for _, args := range [][]string{
+			{},
+			{"--file", filepath.Join(dir, "a.zip"), "--dir", dir},
+			{"--file", filepath.Join(dir, "a.zip"), "--keep", "2"},
+			{"--dir", dir, "--keep", "0"},
+			{"--dir", dir, "--if-behind", "-1"},
+		} {
+			Expect(in.run(append([]string{"admin", "snapshot"}, args...)...)).To(gexec.Exit(2), "%v", args)
+		}
+		Expect(os.ReadDir(dir)).To(BeEmpty())
 	})
 })

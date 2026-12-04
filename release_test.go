@@ -8,10 +8,12 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
@@ -94,6 +96,23 @@ func archiveName(platform string) string {
 // sbomName is the name of a platform's SBOM in a release.
 func sbomName(platform string) string {
 	return "horizon_" + releaseVersion + "_" + platform + ".cdx.json"
+}
+
+// newestMigration is the greatest version among goose's NNNNN_name.sql
+// files in a tree, which is the schema a binary built from it migrates to.
+func newestMigration(dir string) int64 {
+	GinkgoHelper()
+	files, err := filepath.Glob(filepath.Join(dir, "internal/store/migrations/*_*.sql"))
+	Expect(err).NotTo(HaveOccurred())
+	var newest int64
+	for _, file := range files {
+		prefix, _, _ := strings.Cut(filepath.Base(file), "_")
+		v, err := strconv.ParseInt(prefix, 10, 64)
+		Expect(err).NotTo(HaveOccurred(), file)
+		newest = max(newest, v)
+	}
+	Expect(newest).To(BeNumerically(">", 0))
+	return newest
 }
 
 // rpmName is the name of an architecture's rpm in a release, which
@@ -243,6 +262,27 @@ var _ = Describe("The release", Serial, Ordered, func() {
 				}
 			}
 			Expect(packed).To(Equal(hex.EncodeToString(archived[:])), "the header's digest of /usr/bin/horizon in %s", arch)
+		}
+	})
+
+	// docs/adrs/012-releases-follow-the-suite.md, "Before an upgrade
+	// migrates": the step the installed release runs needs both.
+	It("gives each rpm a pre-install step that names the release's version and its newest migration", func() {
+		for _, arch := range rpmArches {
+			pkg, err := rpm.Open(filepath.Join(release, rpmName(arch)))
+			Expect(err).NotTo(HaveOccurred(), arch)
+			script := pkg.PreInstallScript()
+			Expect(script).To(ContainSubstring("admin snapshot"), arch)
+			Expect(script).To(ContainSubstring("\nversion="+releaseVersion+"\n"), arch)
+			Expect(script).To(ContainSubstring(fmt.Sprintf("\nschema=%d\n", newestMigration(dir))), arch)
+			Expect(script).NotTo(MatchRegexp(`@[A-Z_]+@`), arch)
+
+			By("creating the account before any file lands, as the installed fragment declares it")
+			fragment, err := os.ReadFile(filepath.Join(dir, "packaging/sysusers.d/horizon.conf"))
+			Expect(err).NotTo(HaveOccurred())
+			declared := regexp.MustCompile(`(?m)^u horizon .*$`).Find(fragment)
+			Expect(declared).NotTo(BeNil())
+			Expect(script).To(ContainSubstring("'"+string(declared)+"' |\n  systemd-sysusers --replace=/usr/lib/sysusers.d/horizon.conf -"), arch)
 		}
 	})
 

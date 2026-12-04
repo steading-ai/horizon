@@ -81,7 +81,7 @@ var _ = Describe("The verify-release workflow", func() {
 
 	It("installs the x86_64 rpm on Fedora and checks what it put in place", func() {
 		job := w.Jobs["rpm"]
-		Expect(job.Container.Image).To(MatchRegexp(`^registry\.fedoraproject\.org/fedora:\S+@sha256:[0-9a-f]{64}$`))
+		Expect(job.Container.Image).To(MatchRegexp(`^quay\.io/fedora/fedora:\S+@sha256:[0-9a-f]{64}$`))
 		Expect(job.Steps[0].Run).To(ContainSubstring(`rpm="horizon-$version-1.x86_64.rpm"`))
 		var checks strings.Builder
 		for _, step := range job.Steps {

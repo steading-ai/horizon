@@ -4,7 +4,7 @@ horizon has two ways to get data out of an instance, for different jobs. The ope
 
 ## The operator snapshot
 
-`horizon admin snapshot --file FILE --database-url URL` copies every table of the database into one file, in one consistent transaction, while the service goes on writing. It is the database as it stood at one moment:
+`horizon admin snapshot --file FILE --database-url URL` copies every table of the database into one file, or with `--dir DIR` into a file named for when it was taken and its schema, keeping the `--keep` newest there, in one consistent transaction, while the service goes on writing. It is the database as it stood at one moment:
 
 - every record, area, reference, relation, contribution, decision, assessment, and placement, with every revision of each;
 - every ChangeSet, its writer and client, and the changeset sequence's position;
@@ -31,4 +31,4 @@ It is not a backup. It leaves out the idempotency receipts, which only recovery 
 
 ## Upgrades
 
-A released migration never changes, and an upgrade from every released schema is tested with data in every table. Take a snapshot before upgrading: down migrations are a development convenience, not the way back. A binary refuses to serve a schema whose compatibility floor it does not carry, and `horizon doctor --database-url URL` tells a migration that is pending, which `horizon admin migrate` applies, from a schema this build cannot serve at all, which needs a newer horizon or a restore.
+A released migration never changes, and an upgrade from every released schema is tested with data in every table. Down migrations are a development convenience, not the way back: a snapshot taken before the upgrade is. The rpm takes it: before an upgrade that would migrate, its pre-install step has the installed release run `horizon admin snapshot --if-behind` into `/var/lib/horizon/backups`, and refuses the upgrade if that fails ([ADR-012](adrs/012-releases-follow-the-suite.md#before-an-upgrade-migrates)). To go back, reinstall the older release, stop the service, and restore the newest snapshot there with `--clean`. Where horizon is installed some other way, take the snapshot yourself before upgrading. A binary refuses to serve a schema whose compatibility floor it does not carry, and `horizon doctor --database-url URL` tells a migration that is pending, which `horizon admin migrate` applies, from a schema this build cannot serve at all, which needs a newer horizon or a restore.

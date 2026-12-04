@@ -29,8 +29,15 @@ import (
 // it.
 const SnapshotFormat = 1
 
-// Names inside a snapshot file.
+// DefaultSnapshotKeep is how many snapshots [TakeSnapshot] leaves in a
+// directory when the caller does not say.
+const DefaultSnapshotKeep = 5
+
+// Names inside a snapshot file, and of a file [TakeSnapshot] names itself.
 const (
+	snapshotPrefix   = "horizon-snapshot-"
+	snapshotSuffix   = ".zip"
+	snapshotTimeForm = "20060102T150405.000Z"
 	manifestEntry    = "manifest.json"
 	tableEntryDir    = "tables/"
 	tableEntrySuffix = ".copy"
@@ -104,13 +111,36 @@ type SnapshotSequence struct {
 	IsCalled  bool   `json:"is_called"`
 }
 
+// SnapshotParams is what one [TakeSnapshot] does. Exactly one of File and
+// Dir is set.
+type SnapshotParams struct {
+	// File is the path the snapshot is written to.
+	File string
+	// Dir is a directory the snapshot is written into, created with mode
+	// 0700 when missing, under a name that sorts in the order snapshots
+	// were taken: horizon-snapshot-<UTC time>-schema<version>.zip.
+	Dir string
+	// Keep is how many snapshots, this one included, are left in Dir
+	// afterwards; older ones are removed. At least 1 with Dir, and unused
+	// with File.
+	Keep int
+	// IfBehind, when positive, takes a snapshot only if the database's
+	// schema version is below it.
+	IfBehind int64
+}
+
 // SnapshotResult is what [TakeSnapshot] did.
 type SnapshotResult struct {
-	Path          string           `json:"path"`
-	SchemaVersion int64            `json:"schema_version"`
-	InstanceID    string           `json:"instance_id"`
-	Tables        []RestoredTable  `json:"tables"`
-	Manifest      SnapshotManifest `json:"-"`
+	// Path is the snapshot file written; empty when none was.
+	Path string `json:"path,omitempty"`
+	// Skipped says why no snapshot was taken; empty when one was.
+	Skipped       string          `json:"skipped,omitempty"`
+	SchemaVersion int64           `json:"schema_version"`
+	InstanceID    string          `json:"instance_id,omitempty"`
+	Tables        []RestoredTable `json:"tables,omitempty"`
+	// Removed lists the older snapshots removed from Dir to keep Keep.
+	Removed  []string         `json:"removed,omitempty"`
+	Manifest SnapshotManifest `json:"-"`
 }
 
 // RestoredTable is one table and its rows, in a result.
@@ -119,22 +149,65 @@ type RestoredTable struct {
 	Rows int64  `json:"rows"`
 }
 
-// TakeSnapshot writes a snapshot of the database at databaseURL to path:
-// every table, the revisions, ChangeSets, external keys, idempotency
-// receipts, and the instance among them, copied in one transaction while the
-// service goes on writing. See [SnapshotManifest] for the file.
+// TakeSnapshot writes a snapshot of the database at databaseURL to
+// params.File, or into params.Dir and then prunes that directory down to
+// params.Keep snapshots: every table, the revisions, ChangeSets, external
+// keys, idempotency receipts, and the instance among them, copied in one
+// transaction while the service goes on writing. See [SnapshotManifest]
+// for the file.
 //
-// The file is written under a temporary name beside path, synced, and
-// renamed onto path only once complete, so a snapshot that fails leaves no
-// file there. A database horizon has never migrated fails with
-// [store.ErrNoSchema].
-func TakeSnapshot(ctx context.Context, databaseURL, path string) (SnapshotResult, error) {
+// It neither checks the schema against this build nor needs it current: a
+// snapshot is of whatever schema the database is at, labelled with it.
+// With params.IfBehind it first reads only the schema version, and when
+// that is already at or above IfBehind, or is 0 because horizon has never
+// migrated the database, returns with Skipped set, having written and
+// removed nothing. Without IfBehind, a database horizon has never migrated
+// fails with [store.ErrNoSchema].
+//
+// The file is written under a temporary name beside where it goes, synced,
+// and renamed into place only once complete, so a snapshot that fails
+// leaves no file under a snapshot's name and removes no older one. A
+// failure to remove an older snapshot once the new one is in place is not
+// an error: it is left for the next run, and Removed lists only what went.
+func TakeSnapshot(ctx context.Context, databaseURL string, params SnapshotParams) (SnapshotResult, error) {
+	switch {
+	case (params.File == "") == (params.Dir == ""):
+		return SnapshotResult{}, errors.New("name exactly one of a snapshot file and a snapshot directory")
+	case params.Dir != "" && params.Keep < 1:
+		return SnapshotResult{}, fmt.Errorf("keep must be at least 1, not %d", params.Keep)
+	case params.IfBehind < 0:
+		return SnapshotResult{}, fmt.Errorf("a schema version is positive, not %d", params.IfBehind)
+	}
 	db, err := store.Open(ctx, databaseURL)
 	if err != nil {
 		return SnapshotResult{}, fmt.Errorf("open database: %w", err)
 	}
 	defer db.Close()
-	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".*.tmp")
+
+	if params.IfBehind > 0 {
+		current, err := db.SchemaVersion(ctx)
+		if err != nil {
+			return SnapshotResult{}, err
+		}
+		if current == 0 {
+			return SnapshotResult{Skipped: "the database has no horizon schema yet, so there is nothing to lose"}, nil
+		}
+		if current >= params.IfBehind {
+			return SnapshotResult{
+				SchemaVersion: current,
+				Skipped:       fmt.Sprintf("the database is at schema %d, not behind %d", current, params.IfBehind),
+			}, nil
+		}
+	}
+
+	dir := filepath.Dir(params.File)
+	if params.Dir != "" {
+		dir = params.Dir
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			return SnapshotResult{}, fmt.Errorf("create snapshot directory: %w", err)
+		}
+	}
+	tmp, err := os.CreateTemp(dir, "."+snapshotPrefix+"*.tmp")
 	if err != nil {
 		return SnapshotResult{}, fmt.Errorf("create snapshot file: %w", err)
 	}
@@ -143,17 +216,59 @@ func TakeSnapshot(ctx context.Context, databaseURL, path string) (SnapshotResult
 		_ = tmp.Close()
 		return SnapshotResult{}, errors.Join(err, removeTemp(tmp.Name()))
 	}
+	path := params.File
+	if params.Dir != "" {
+		path = filepath.Join(dir, snapshotName(manifest))
+	}
 	if err := os.Rename(tmp.Name(), path); err != nil {
 		return SnapshotResult{}, errors.Join(fmt.Errorf("name snapshot file: %w", err), removeTemp(tmp.Name()))
 	}
-	if err := syncDir(filepath.Dir(path)); err != nil {
+	if err := syncDir(dir); err != nil {
 		return SnapshotResult{}, errors.Join(fmt.Errorf("sync snapshot directory: %w", err), os.Remove(path))
 	}
 	res := SnapshotResult{Path: path, SchemaVersion: manifest.SchemaVersion, InstanceID: manifest.InstanceID, Manifest: manifest}
 	for _, t := range manifest.Tables {
 		res.Tables = append(res.Tables, RestoredTable{Name: t.Name, Rows: t.Rows})
 	}
+	if params.Dir != "" {
+		res.Removed = pruneSnapshots(dir, filepath.Base(path), params.Keep)
+	}
 	return res, nil
+}
+
+// snapshotName is the name a snapshot taken into a directory gets, which
+// sorts in the order snapshots were taken.
+func snapshotName(m SnapshotManifest) string {
+	return fmt.Sprintf("%s%s-schema%d%s", snapshotPrefix, m.TakenAt.UTC().Format(snapshotTimeForm), m.SchemaVersion, snapshotSuffix)
+}
+
+// pruneSnapshots removes all but the keep newest snapshots in dir, newest
+// by name, and returns the paths it removed. Only files named as
+// [snapshotName] names them count, so nothing else in dir is touched. The
+// snapshot named latest, the one just taken, is always kept, even if a
+// clock set back has put a later name beside it.
+func pruneSnapshots(dir, latest string, keep int) []string {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil
+	}
+	var names []string
+	for _, e := range entries {
+		name := e.Name()
+		if e.Type().IsRegular() && name != latest && strings.HasPrefix(name, snapshotPrefix) && strings.HasSuffix(name, snapshotSuffix) {
+			names = append(names, name)
+		}
+	}
+	slices.Sort(names)
+	slices.Reverse(names)
+	var removed []string
+	for _, name := range names[min(keep-1, len(names)):] {
+		path := filepath.Join(dir, name)
+		if os.Remove(path) == nil {
+			removed = append(removed, path)
+		}
+	}
+	return removed
 }
 
 // writeSnapshot copies the database into f as a snapshot archive, then

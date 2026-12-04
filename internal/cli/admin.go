@@ -3,6 +3,7 @@ package cli
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -160,23 +161,51 @@ ends in _demo, and refuses any other, so real data is never at risk.`,
 }
 
 func newAdminSnapshotCommand() *cobra.Command {
-	var file string
+	var (
+		file, dir string
+		keep      int
+		ifBehind  int64
+	)
 	cmd := &cobra.Command{
 		Use:   "snapshot",
 		Short: "Copy every table to a snapshot file, for a restore",
-		Long: `Copy every table of the database to --file in one consistent transaction,
-while the service goes on writing: the records and every revision, the
-ChangeSets, external keys, idempotency receipts, and the instance. The file
-is a zip of each table's rows in COPY format with a manifest naming the
-schema version and the instance; it is written under a temporary name and
-renamed into place only when whole. Print what was copied as JSON.
+		Long: `Copy every table of the database to a snapshot file in one consistent
+transaction, while the service goes on writing: the records and every
+revision, the ChangeSets, external keys, idempotency receipts, and the
+instance. The file is a zip of each table's rows in COPY format with a
+manifest naming the schema version and the instance; it is written under a
+temporary name and renamed into place only when whole, so a snapshot that
+fails leaves none. Print what was done as JSON.
 
-This is the operator's backup. horizon admin restore brings a database back
-to exactly it. The logical export, horizon export, is not a backup.`,
+--file names the file. --dir writes it into a directory instead, named
+horizon-snapshot-<UTC time>-schema<version>.zip, and then removes all but
+the --keep newest snapshots there; a failed snapshot removes nothing.
+
+With --if-behind VERSION it first reads the database's schema version and,
+when that is already VERSION or later, takes no snapshot, prints why under
+"skipped", and exits 0. The rpm's pre-install step runs it this way with
+the schema the incoming release migrates to, so an upgrade that migrates
+nothing takes no snapshot. A database horizon has never migrated has
+nothing to lose, so --if-behind skips it too; without --if-behind, a
+snapshot of it fails.
+
+The database's schema need not be this build's: the snapshot records
+whatever version it holds. This is the operator's backup. horizon admin
+restore brings a database back to exactly it. The logical export, horizon
+export, is not a backup.`,
 		Args: noArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			if file == "" {
-				return usageError{errors.New("--file is required: the snapshot file to write")}
+			switch {
+			case file == "" && dir == "":
+				return usageError{errors.New("--file or --dir is required: where to write the snapshot")}
+			case file != "" && dir != "":
+				return usageError{errors.New("--file and --dir name two places; give one")}
+			case keep < 1:
+				return usageError{fmt.Errorf("--keep must be at least 1, not %d", keep)}
+			case cmd.Flags().Changed("keep") && dir == "":
+				return usageError{errors.New("--keep prunes the snapshots in --dir; without --dir there is nothing to prune")}
+			case ifBehind < 0:
+				return usageError{fmt.Errorf("--if-behind must be a schema version, not %d", ifBehind)}
 			}
 			databaseURL, err := requireDatabaseURL(cmd)
 			if err != nil {
@@ -185,7 +214,7 @@ to exactly it. The logical export, horizon export, is not a backup.`,
 			// An interrupted snapshot removes its partial file.
 			ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
 			defer stop()
-			res, err := admin.TakeSnapshot(ctx, databaseURL, file)
+			res, err := admin.TakeSnapshot(ctx, databaseURL, admin.SnapshotParams{File: file, Dir: dir, Keep: keep, IfBehind: ifBehind})
 			if err != nil {
 				return err
 			}
@@ -193,6 +222,9 @@ to exactly it. The logical export, horizon export, is not a backup.`,
 		},
 	}
 	cmd.Flags().StringVarP(&file, "file", "f", "", "the snapshot file to write")
+	cmd.Flags().StringVar(&dir, "dir", "", "a directory to write the snapshot into, under a name of its own")
+	cmd.Flags().IntVar(&keep, "keep", admin.DefaultSnapshotKeep, "how many snapshots to leave in --dir, this one included")
+	cmd.Flags().Int64Var(&ifBehind, "if-behind", 0, "take a snapshot only if the database's schema version is below this one")
 	config.AddFlags(cmd.Flags(), config.DatabaseURL)
 	return cmd
 }

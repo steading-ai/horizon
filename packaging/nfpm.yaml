@@ -56,6 +56,9 @@ contents:
     file_info:
       mode: 0644
 scripts:
+  # packaging/scripts/preinstall.sh with this package's version and schema
+  # written in, which the Makefile renders before it runs nfpm.
+  preinstall: dist/packaging/preinstall.sh
   postinstall: packaging/scripts/postinstall.sh
   preremove: packaging/scripts/preremove.sh
   postremove: packaging/scripts/postremove.sh

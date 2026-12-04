@@ -196,7 +196,7 @@ That leaves `horizon-<version>-1.x86_64.rpm` there (`aarch64` for arm64), where 
 
 - `/usr/bin/horizon`, and the unit `horizon.service`, which runs `horizon admin migrate` and then `horizon serve` as the system user `horizon`.
 - The socket at `/run/horizon/horizon.sock`, in a directory of group `horizon`: add a caller to that group, which takes effect at its next login, and map its uid with `horizon admin bootstrap`. Its CLI dials this socket by itself unless the caller runs a service of its own.
-- `/var/lib/horizon`, the unit's state: the tailnet node's keys in `tailnet/`, and `backups/` for the snapshots you take before an upgrade.
+- `/var/lib/horizon`, the unit's state: the tailnet node's keys in `tailnet/`, and `backups/`, where the package snapshots the database before an upgrade migrates it.
 - `/etc/horizon/env`, the settings file, written on the first install, mode 0600 and owned by root, since the database URL carries a password. The package never touches it again; `/usr/share/doc/horizon/env.example` is a commented template.
 
 A first install enables and starts nothing. Create the database and a role that owns it, set `HORIZON_DATABASE_URL` in `/etc/horizon/env`, and the tailnet settings if the node should join one, then:
@@ -213,17 +213,17 @@ The `admin` commands read the same settings, so run them as the unit would:
 
 ```sh
 systemd-run --uid=horizon -p EnvironmentFile=/etc/horizon/env --wait --pipe \
-  horizon admin snapshot --file /var/lib/horizon/backups/before-upgrade.zip
+  horizon admin snapshot --dir /var/lib/horizon/backups
 ```
 
-An upgrade or a downgrade through dnf restarts a running service onto the new binary, whose start migrates the schema; take the snapshot before it. Removing the package stops and disables the unit, and leaves `/etc/horizon/env` and `/var/lib/horizon` in place.
+An upgrade or a downgrade through dnf restarts a running service onto the new binary, whose start migrates the schema. Before an upgrade that would migrate, the package takes a snapshot itself: its pre-install step has the installed release run `horizon admin snapshot --if-behind` into `/var/lib/horizon/backups`, keeping the five newest there, and if the snapshot fails the upgrade stops and the installed release goes on running. What it did is in dnf's output and in the journal, under `journalctl --identifier horizon-upgrade`. It takes none on a first install, when the database is already at the incoming schema, or when `/etc/horizon/env` names no database ([ADR-012](adrs/012-releases-follow-the-suite.md#before-an-upgrade-migrates)). Removing the package stops and disables the unit, and leaves `/etc/horizon/env` and `/var/lib/horizon` in place.
 
 ## Upgrade
 
-Take a snapshot first: a migration is not undone by migrating down, and the snapshot is the way back. Then install the new binary, stop the service, migrate, and start it again. A migration that removes or changes something raises the schema's compatibility floor, and `doctor` says when a schema is newer than a binary can serve:
+An rpm takes its own snapshot before it migrates, as [the package](#install-the-package) describes. Installed any other way, take a snapshot first: a migration is not undone by migrating down, and the snapshot is the way back. Then install the new binary, stop the service, migrate, and start it again. A migration that removes or changes something raises the schema's compatibility floor, and `doctor` says when a schema is newer than a binary can serve:
 
 ```sh
-horizon admin snapshot --file before-upgrade.zip
+horizon admin snapshot --dir backups
 horizon admin migrate
 horizon doctor
 horizon serve

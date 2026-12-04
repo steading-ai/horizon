@@ -62,6 +62,15 @@ After publication the workflow starts pkgs.stead.ing's publish, which verifies e
 
 Every action is pinned by commit in `actions.lock`, jactionlint lints the workflows, and Renovate keeps every pin current. [CI](../ci.md) describes each workflow.
 
+### Before an upgrade migrates
+
+Once a host follows pkgs.stead.ing, dnf-automatic upgrades horizon with nobody watching, and the upgraded unit migrates the database as it starts. So, as the wiki's [snapshots](https://github.com/steading-ai/wiki/blob/main/pages/releases.md#snapshots) rule and skift's [ADR-018](https://github.com/steading-ai/skift/blob/main/docs/adrs/018-unattended-upgrades.md) have it, the rpm's pre-install step has the installed, older binary take a snapshot first, and a failed snapshot fails the transaction, so the older release goes on running and the next run of dnf-automatic tries again.
+
+- **The step.** It creates the `horizon` account before any file lands, with the line `packaging/sysusers.d/horizon.conf` declares. On an upgrade it reads `HORIZON_DATABASE_URL` from `/etc/horizon/env` as text, never running the file, and runs `horizon admin snapshot --dir /var/lib/horizon/backups --if-behind <schema>` as the `horizon` user, handing it the URL on stdin so the password never appears in a process's arguments or environment. `<schema>` is the newest migration the incoming binary carries, which the Makefile writes in with the version when it renders the step.
+- **When it takes none.** A first install takes no snapshot. An upgrade goes ahead without one, and says so to dnf and to the journal as `horizon-upgrade`, when the settings name no database, or when the installed binary's snapshot command has no `--if-behind`, as 0.1.0's has not. `--if-behind` itself skips, saying why, when the database is already at that schema, so an upgrade that migrates nothing writes nothing, and when horizon has never migrated the database.
+- **Retention.** `admin snapshot --dir` names each file `horizon-snapshot-<UTC time>-schema<version>.zip`, mode 0600 in a 0700 directory, and once the new one is in place removes all but the `--keep` newest, five by default; a failed snapshot removes nothing. horizon prunes in the command rather than in the service, as skift does, because the command is what writes them and horizon has no background jobs to run it.
+- **The way back** is `horizon admin restore` from that directory with the older release reinstalled, as [recovery](../recovery.md#upgrades) describes. Nothing restores on its own.
+
 ### Where horizon differs from skift
 
 - **No image and no compose file.** horizon runs as an rpm's system unit or as a binary; nothing deploys it as a container. Its entry in pkgs.stead.ing names no image, so promotion moves no image tags.
