@@ -118,8 +118,12 @@ var _ = Describe("Snapshots in a directory", Label(testsupport.DBLabel), func() 
 	It("keep the newest few, this one included, and leave every other file alone", func(ctx SpecContext) {
 		url, _ := migrated(ctx)
 		dir := GinkgoT().TempDir()
-		other := filepath.Join(dir, "notes.txt")
-		Expect(os.WriteFile(other, []byte("the operator's\n"), 0o600)).To(Succeed())
+		// What an operator named by hand, and a temporary file a killed
+		// snapshot left, are not snapshots this keeps count of.
+		others := []string{"notes.txt", "horizon-snapshot-before.zip", ".horizon-snapshot-123.tmp"}
+		for _, name := range others {
+			Expect(os.WriteFile(filepath.Join(dir, name), []byte("the operator's\n"), 0o600)).To(Succeed())
+		}
 
 		var paths []string
 		var removed []string
@@ -130,7 +134,7 @@ var _ = Describe("Snapshots in a directory", Label(testsupport.DBLabel), func() 
 			removed = append(removed, res.Removed...)
 		}
 		Expect(removed).To(ConsistOf(paths[0]))
-		Expect(snapshotsIn(dir)).To(ConsistOf(filepath.Base(paths[1]), filepath.Base(paths[2]), "notes.txt"))
+		Expect(snapshotsIn(dir)).To(ConsistOf(append([]string{filepath.Base(paths[1]), filepath.Base(paths[2])}, others...)))
 	})
 
 	It("need exactly one of a file and a directory, and keep at least one", func(ctx SpecContext) {

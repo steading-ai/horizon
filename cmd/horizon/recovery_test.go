@@ -438,6 +438,7 @@ var _ = Describe("admin snapshot --if-behind", Label(testsupport.DBLabel), func(
 			{"--file", filepath.Join(dir, "a.zip"), "--keep", "2"},
 			{"--dir", dir, "--keep", "0"},
 			{"--dir", dir, "--if-behind", "-1"},
+			{"--dir", dir, "--if-behind", "0"},
 		} {
 			Expect(in.run(append([]string{"admin", "snapshot"}, args...)...)).To(gexec.Exit(2), "%v", args)
 		}

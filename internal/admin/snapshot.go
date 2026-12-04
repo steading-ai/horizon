@@ -14,6 +14,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -236,6 +237,10 @@ func TakeSnapshot(ctx context.Context, databaseURL string, params SnapshotParams
 	return res, nil
 }
 
+// snapshotNamed matches the names [snapshotName] gives, and nothing else:
+// a file an operator named by hand is not one pruning counts or removes.
+var snapshotNamed = regexp.MustCompile(`^horizon-snapshot-\d{8}T\d{6}\.\d{3}Z-schema\d+\.zip$`)
+
 // snapshotName is the name a snapshot taken into a directory gets, which
 // sorts in the order snapshots were taken.
 func snapshotName(m SnapshotManifest) string {
@@ -244,7 +249,8 @@ func snapshotName(m SnapshotManifest) string {
 
 // pruneSnapshots removes all but the keep newest snapshots in dir, newest
 // by name, and returns the paths it removed. Only files named as
-// [snapshotName] names them count, so nothing else in dir is touched. The
+// [snapshotName] names them count, so nothing else in dir is touched, a
+// temporary file or one an operator named included. The
 // snapshot named latest, the one just taken, is always kept, even if a
 // clock set back has put a later name beside it.
 func pruneSnapshots(dir, latest string, keep int) []string {
@@ -255,7 +261,7 @@ func pruneSnapshots(dir, latest string, keep int) []string {
 	var names []string
 	for _, e := range entries {
 		name := e.Name()
-		if e.Type().IsRegular() && name != latest && strings.HasPrefix(name, snapshotPrefix) && strings.HasSuffix(name, snapshotSuffix) {
+		if e.Type().IsRegular() && name != latest && snapshotNamed.MatchString(name) {
 			names = append(names, name)
 		}
 	}

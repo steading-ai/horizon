@@ -7,10 +7,10 @@
 # packaging/sysusers.d/horizon.conf is not installed yet at this point;
 # --replace= makes systemd-sysusers treat the two as one.
 #
-# On an upgrade it then has the installed, older binary snapshot the
-# database before this release's binary can migrate it, and fails when the
-# snapshot fails, so that nothing of this release is installed and the older
-# one keeps running. See docs/adrs/012-releases-follow-the-suite.md,
+# On an upgrade or a downgrade it then has the installed binary snapshot
+# the database before this package's binary can migrate it, and fails when
+# the snapshot fails, so that nothing of this package is installed and the
+# installed release keeps running. See docs/adrs/012-releases-follow-the-suite.md,
 # "Before an upgrade migrates".
 #
 # The build renders this file into dist/packaging/ with the two values below
@@ -44,7 +44,7 @@ say() {
 
 # A release whose snapshot command cannot skip has nothing to take one with.
 if ! "$horizon" admin snapshot --help 2>/dev/null | grep -q -e '--if-behind'; then
-  say notice "no snapshot taken before upgrading to $version: the installed horizon has no admin snapshot --if-behind"
+  say notice "no snapshot taken before installing $version: the installed horizon has no admin snapshot --if-behind"
   exit 0
 fi
 
@@ -67,7 +67,7 @@ case $url in
     ;;
 esac
 if [ -z "$url" ]; then
-  say notice "no snapshot taken before upgrading to $version: $settings sets no HORIZON_DATABASE_URL"
+  say notice "no snapshot taken before installing $version: $settings sets no HORIZON_DATABASE_URL"
   exit 0
 fi
 
@@ -88,8 +88,18 @@ if out=$(printf '%s\n' "$url" |
   setpriv --reuid=horizon --regid=horizon --init-groups -- env -i PATH=/usr/sbin:/usr/bin \
     sh -c 'IFS= read -r HORIZON_DATABASE_URL && export HORIZON_DATABASE_URL && exec "$0" admin snapshot --dir "$1" --if-behind "$2"' \
     "$horizon" "$backups" "$schema" 2>&1); then
-  say info "before upgrading to $version: $out"
+  # The command prints one JSON object: the file it wrote as "path", or
+  # why it wrote none as "skipped". One line of it is what is said.
+  path=$(printf '%s\n' "$out" | sed -n 's/.*"path":"\([^"]*\)".*/\1/p')
+  skipped=$(printf '%s\n' "$out" | sed -n 's/.*"skipped":"\([^"]*\)".*/\1/p')
+  if [ -n "$path" ]; then
+    say info "snapshot taken before installing $version: $path"
+  elif [ -n "$skipped" ]; then
+    say info "no snapshot taken before installing $version: $skipped"
+  else
+    say info "before installing $version, the snapshot said: $out"
+  fi
   exit 0
 fi
-say err "the database snapshot before upgrading to $version failed, so the upgrade stops here and $installed is still running. The next upgrade tries again. The snapshot said: $out"
+say err "the database snapshot before installing $version failed, so the transaction stops here and $installed is still installed. The next upgrade tries again. The snapshot said: $out"
 exit 1

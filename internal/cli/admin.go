@@ -204,8 +204,8 @@ export, is not a backup.`,
 				return usageError{fmt.Errorf("--keep must be at least 1, not %d", keep)}
 			case cmd.Flags().Changed("keep") && dir == "":
 				return usageError{errors.New("--keep prunes the snapshots in --dir; without --dir there is nothing to prune")}
-			case ifBehind < 0:
-				return usageError{fmt.Errorf("--if-behind must be a schema version, not %d", ifBehind)}
+			case cmd.Flags().Changed("if-behind") && ifBehind < 1:
+				return usageError{fmt.Errorf("--if-behind must be a schema version, 1 or more, not %d", ifBehind)}
 			}
 			databaseURL, err := requireDatabaseURL(cmd)
 			if err != nil {

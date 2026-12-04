@@ -113,10 +113,10 @@ var _ = Describe("Upgrading the rpm", Label("db"), Serial, Ordered, func() {
 		fedora := pinnedIn(".github/workflows/verify-release.yml", `(?m)^\s+image: (quay\.io/fedora/fedora:\S+)$`)
 		base = specName("fedora")
 		builder := specName("fedora-build")
+		DeferCleanup(runIn, dir, time.Minute, "podman", "rm", "--force", "--ignore", builder)
 		runIn(dir, 10*time.Minute, "podman", "run", "--name", builder, fedora, "dnf", "-y", "-q", "install", "systemd", "util-linux")
-		DeferCleanup(runIn, dir, time.Minute, "podman", "rm", "--force", builder)
 		runIn(dir, time.Minute, "podman", "commit", "--quiet", builder, base)
-		DeferCleanup(runIn, dir, time.Minute, "podman", "rmi", "--force", base)
+		DeferCleanup(runIn, dir, time.Minute, "podman", "rmi", "--force", "--ignore", base)
 	})
 
 	// sh runs a script in a container and returns its stdout, exactly.
@@ -240,7 +240,7 @@ var _ = Describe("Upgrading the rpm", Label("db"), Serial, Ordered, func() {
 		Expect(json.NewDecoder(f).Decode(&manifest)).To(Succeed())
 		Expect(manifest.SchemaVersion).To(Equal(schema))
 		Expect(manifest.HorizonVersion).To(Equal("9.9.7"), "the installed binary took it, before the new one ran")
-		Expect(journal(fedora)).To(ContainSubstring("before upgrading to 9.9.9"))
+		Expect(journal(fedora)).To(ContainSubstring("snapshot taken before installing 9.9.9: " + path))
 
 		By("and the new release serves the migrated database")
 		Expect(sh(fedora, "systemctl is-active horizon.service")).To(Equal("active\n"))
@@ -261,9 +261,10 @@ var _ = Describe("Upgrading the rpm", Label("db"), Serial, Ordered, func() {
 
 		By("then the install fails, saying so to dnf and to the journal")
 		Expect(session).NotTo(gexec.Exit(0))
-		Expect(said(session)).To(ContainSubstring("snapshot before upgrading to 9.9.9 failed"))
-		Expect(said(session)).To(ContainSubstring("9.9.7 is still running"))
-		Expect(journal(fedora)).To(ContainSubstring("9.9.7 is still running"), "dnf5-automatic's report leaves scriptlet output out")
+		Expect(said(session)).To(ContainSubstring("snapshot before installing 9.9.9 failed"))
+		Expect(said(session)).To(ContainSubstring("9.9.7 is still installed"))
+		Expect(said(session)).To(MatchRegexp(`The snapshot said: .*connect to database: .*connection refused`), "the cause is the database, not the step")
+		Expect(journal(fedora)).To(ContainSubstring("9.9.7 is still installed"), "dnf5-automatic's report leaves scriptlet output out")
 
 		By("and the installed version is unchanged")
 		Expect(sh(fedora, "rpm -q horizon")).To(HavePrefix("horizon-9.9.7-1."))
@@ -302,10 +303,25 @@ var _ = Describe("Upgrading the rpm", Label("db"), Serial, Ordered, func() {
 		session := dnf(fedora, "install", migrating)
 		Expect(session).To(gexec.Exit(0), said(session))
 
-		By("then no snapshot is written, and the account exists before the files")
+		By("then no snapshot is written")
 		Expect(backups(fedora)).To(BeEmpty())
 		Expect(said(session)).NotTo(ContainSubstring("snapshot"))
-		Expect(sh(fedora, "getent passwd horizon")).To(HavePrefix("horizon:"))
+	})
+
+	It("The pre-install step alone creates the account on a host that never had one", func() {
+		By("given a host with no horizon account and no horizon package")
+		fedora, _ := host()
+		Expect(podmanIn(dir, time.Minute, "exec", fedora, "getent", "passwd", "horizon")).NotTo(gexec.Exit(0))
+
+		By("when the package's own pre-install step runs as rpm runs it on a first install, before any file lands")
+		runIn(dir, time.Minute, "podman", "cp", migrating, fedora+":/tmp/")
+		sh(fedora, "rpm -qp --queryformat '%{PREIN}' /tmp/"+filepath.Base(migrating)+" >/tmp/preinstall.sh")
+		Expect(sh(fedora, "sh /tmp/preinstall.sh 1")).To(BeEmpty(), "a first install takes no snapshot and says nothing")
+
+		By("then the account exists, as packaging/sysusers.d/horizon.conf declares it, and nothing was installed")
+		Expect(sh(fedora, "getent passwd horizon | cut -d: -f1,6,7")).To(Equal("horizon:/var/lib/horizon:/usr/sbin/nologin\n"))
+		Expect(podmanIn(dir, time.Minute, "exec", fedora, "rpm", "-q", "horizon")).NotTo(gexec.Exit(0))
+		Expect(podmanIn(dir, time.Minute, "exec", fedora, "test", "-e", "/usr/bin/horizon")).NotTo(gexec.Exit(0))
 	})
 
 	It("An upgrade from a release without admin snapshot --if-behind goes ahead and says no snapshot was taken", func() {
@@ -321,8 +337,8 @@ var _ = Describe("Upgrading the rpm", Label("db"), Serial, Ordered, func() {
 		By("then it is installed, and says why there is no snapshot")
 		Expect(session).To(gexec.Exit(0), said(session))
 		Expect(sh(fedora, "rpm -q horizon")).To(HavePrefix("horizon-9.9.9-1."))
-		Expect(said(session)).To(ContainSubstring("no snapshot taken before upgrading to 9.9.9: the installed horizon has no admin snapshot --if-behind"))
-		Expect(journal(fedora)).To(ContainSubstring("no snapshot taken before upgrading to 9.9.9"))
+		Expect(said(session)).To(ContainSubstring("no snapshot taken before installing 9.9.9: the installed horizon has no admin snapshot --if-behind"))
+		Expect(journal(fedora)).To(ContainSubstring("no snapshot taken before installing 9.9.9"))
 		Expect(backups(fedora)).To(BeEmpty())
 	})
 
@@ -337,7 +353,7 @@ var _ = Describe("Upgrading the rpm", Label("db"), Serial, Ordered, func() {
 		By("then it is installed, and says why there is no snapshot")
 		Expect(session).To(gexec.Exit(0), said(session))
 		Expect(sh(fedora, "rpm -q horizon")).To(HavePrefix("horizon-9.9.9-1."))
-		Expect(said(session)).To(ContainSubstring("no snapshot taken before upgrading to 9.9.9: /etc/horizon/env sets no HORIZON_DATABASE_URL"))
+		Expect(said(session)).To(ContainSubstring("no snapshot taken before installing 9.9.9: /etc/horizon/env sets no HORIZON_DATABASE_URL"))
 		Expect(journal(fedora)).To(ContainSubstring("sets no HORIZON_DATABASE_URL"))
 		Expect(backups(fedora)).To(BeEmpty())
 	})
