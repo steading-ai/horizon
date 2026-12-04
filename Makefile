@@ -33,7 +33,7 @@ COMPOSE := podman compose
 # Silence podman's "executing external compose provider" banner.
 export PODMAN_COMPOSE_WARNING_LOGS = false
 
-.PHONY: all build web-build version package FORCE test test-unit test-db test-acceptance test-web screenshots web-unit lint check-generated generate web-deps clean db-up db-down
+.PHONY: all build web-build version package release FORCE test test-unit test-db test-acceptance test-web screenshots web-unit lint check-generated generate web-deps clean db-up db-down
 
 all: build
 
@@ -69,12 +69,19 @@ PACKAGE_ARCHES ?= amd64 arm64
 # staging stays under dist/ regardless.
 DESTDIR ?= dist
 
+# rpms runs nfpm over packaging/nfpm.yaml for each GOARCH in $(1) and
+# writes the packages into $(2). Each packs dist/horizon-linux-<arch>,
+# whichever target put it there.
+define rpms
+mkdir -p $(2)
+for arch in $(1); do \
+  GOARCH=$$arch VERSION='$(RPM_VERSION)' $(if $(COMMIT_EPOCH),SOURCE_DATE_EPOCH=$(COMMIT_EPOCH)) \
+    nfpm package --config packaging/nfpm.yaml --packager rpm --target $(2)/ || exit 1; \
+done
+endef
+
 package: $(foreach arch,$(PACKAGE_ARCHES),dist/horizon-linux-$(arch))
-	mkdir -p $(DESTDIR)
-	for arch in $(PACKAGE_ARCHES); do \
-	  GOARCH=$$arch VERSION='$(RPM_VERSION)' $(if $(COMMIT_EPOCH),SOURCE_DATE_EPOCH=$(COMMIT_EPOCH)) \
-	    nfpm package --config packaging/nfpm.yaml --packager rpm --target $(DESTDIR)/ || exit 1; \
-	done
+	$(call rpms,$(PACKAGE_ARCHES),$(DESTDIR))
 
 # The binary for one linux architecture, static, with the web UI built
 # once for all of them.
@@ -82,6 +89,36 @@ dist/horizon-linux-%: web-build FORCE
 	CGO_ENABLED=0 GOOS=linux GOARCH=$* go build -trimpath -ldflags "$(LDFLAGS)" -o $@ ./cmd/horizon
 
 FORCE:
+
+# What a release uploads, in dist/release/: for each platform an archive
+# and its SBOM, an rpm for each linux architecture, and SHA256SUMS over
+# them all. goreleaser builds the archives from .goreleaser.yaml, always
+# as a snapshot: it publishes nothing and takes its version from here, so
+# a rehearsal and a release are the same build. The web UI is built once,
+# before it, into the directory every binary embeds. The linux binaries
+# are then lifted out of their archives to where packaging/nfpm.yaml reads
+# them, so the rpms hold the very bytes the release's archives do.
+#
+# Every timestamp in an archive and an rpm is the commit's, passed in each
+# spelling goreleaser's templates and nfpm take, so one commit always
+# builds the same bytes.
+RELEASE_DIR := dist/release
+# sha256sum's output, from whichever of the two tools this machine has.
+SHA256SUM := $(shell command -v sha256sum >/dev/null 2>&1 && echo sha256sum || echo shasum -a 256)
+
+release: web-build
+	rm -rf $(RELEASE_DIR)
+	test -n '$(COMMIT_EPOCH)' || { echo "release: no commit to take the time from" >&2; exit 1; }
+	date=$$(TZ=UTC0 git log -1 --date=format-local:%Y-%m-%dT%H:%M:%SZ --format=%cd) && \
+	VERSION='$(VERSION)' SOURCE_DATE_EPOCH=$(COMMIT_EPOCH) COMMIT_DATE=$$date goreleaser release --snapshot --clean
+	mkdir -p $(RELEASE_DIR)
+	cp dist/goreleaser/horizon_$(VERSION)_*.tar.gz dist/goreleaser/horizon_$(VERSION)_*.cdx.json dist/goreleaser/SHA256SUMS $(RELEASE_DIR)/
+	for arch in amd64 arm64; do \
+	  tar -xzOf $(RELEASE_DIR)/horizon_$(VERSION)_linux_$$arch.tar.gz horizon > dist/horizon-linux-$$arch && \
+	  chmod 0755 dist/horizon-linux-$$arch || exit 1; \
+	done
+	$(call rpms,amd64 arm64,$(RELEASE_DIR))
+	cd $(RELEASE_DIR) && $(SHA256SUM) horizon-*.rpm >> SHA256SUMS
 
 # Every spec. Database specs need podman for testcontainers.
 test: web-unit

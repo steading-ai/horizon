@@ -73,6 +73,7 @@ make test-acceptance # the acceptance scenarios against the built binary, throug
 make test-web      # the browser specs: Playwright in a podman container, against a real server
 make screenshots   # the principal views from the demo, desktop and narrow, into docs/screenshots
 make package       # an unsigned rpm per PACKAGE_ARCHES into DESTDIR, for a local dnf channel
+make release       # what a release uploads, into dist/release: archives, SBOMs, rpms, SHA256SUMS
 make lint          # hk check --all
 make db-up         # a local PostgreSQL for interactive work, on DB_PORT from .env
 ```
