@@ -148,19 +148,26 @@ func serve(ctx context.Context, s config.Settings, logOut interface{ Write([]byt
 		}
 		go watchdog(ctx, interval, checks, notifier, &status, log)
 	}
+	// The stopping notice is sent once shutdown begins, and serve returns
+	// only after it has been, so systemd hears it before the process exits
+	// even when nothing in flight delays the shutdown.
+	stopping := make(chan struct{})
 	go func() {
+		defer close(stopping)
 		<-ctx.Done()
 		_ = notifier.Notify(sdnotify.Stopping, sdnotify.Status("stopping: finishing requests in flight"))
 	}()
 	served := make(chan error, 1)
 	go func() { served <- srv.Serve(ctx) }()
 	select {
-	case err := <-refused:
+	case err = <-refused:
 		stop()
-		return errors.Join(err, <-served)
-	case err := <-served:
-		return err
+		err = errors.Join(err, <-served)
+	case err = <-served:
+		stop()
 	}
+	<-stopping
+	return err
 }
 
 // probePoll is how often a server whose tailnet probe failed tries again.

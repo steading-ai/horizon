@@ -53,6 +53,12 @@ const (
 // development database from `make db-up` instead of starting a container.
 const EnvServer = "HORIZON_TEST_POSTGRES_URL"
 
+// EnvUnitOnly marks a run that selects no spec labelled [DBLabel], as
+// `make test-unit` is. [Start] refuses to run under it, so a spec that
+// needs PostgreSQL without the label fails there wherever it runs, even on
+// a host whose container runtime answers at its default socket.
+const EnvUnitOnly = "HORIZON_TEST_UNIT_ONLY"
+
 // Migrate brings an empty database up to a schema. It runs once, against the
 // template every spec database is cloned from, and receives a connection URL
 // so any migration tool can be plugged in.
@@ -87,6 +93,9 @@ type Postgres struct {
 // suite that calls Start holds only specs labelled [DBLabel]; specs that
 // need no database live in a suite of their own.
 func Start(ctx context.Context, migrate Migrate) (*Postgres, error) {
+	if os.Getenv(EnvUnitOnly) != "" {
+		return nil, fmt.Errorf("%s is set, so this run starts no PostgreSQL: label the specs that need it %q, in a suite of their own", EnvUnitOnly, DBLabel)
+	}
 	ctx, cancel := context.WithTimeout(ctx, startTimeout)
 	defer cancel()
 

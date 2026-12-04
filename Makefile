@@ -124,12 +124,14 @@ release: web-build
 test: web-unit
 	$(GINKGO) --label-filter='!browser' $(PKGS)
 
-# Specs that run without external services. DOCKER_HOST names a socket
-# nobody listens on, and no shared server is named, so a unit spec that
-# starts PostgreSQL fails here rather than passing on a machine where podman
-# happens to be running.
+# Specs that run without external services. HORIZON_TEST_UNIT_ONLY makes
+# the harness refuse to start PostgreSQL, and no shared server is named,
+# so a unit spec that needs it fails here rather than passing on a machine
+# whose container runtime answers: testcontainers falls back to the default
+# Docker socket whatever DOCKER_HOST says, so pointing that nowhere alone
+# does not hide one; it stays as a second layer for any other client.
 test-unit:
-	env -u HORIZON_TEST_POSTGRES_URL \
+	env -u HORIZON_TEST_POSTGRES_URL HORIZON_TEST_UNIT_ONLY=1 \
 	  DOCKER_HOST=unix:///nonexistent/podman.sock TESTCONTAINERS_RYUK_DISABLED=true \
 	  $(GINKGO) --label-filter='!db && !browser' $(PKGS)
 	$(MAKE) --no-print-directory web-unit

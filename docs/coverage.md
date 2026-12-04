@@ -10,7 +10,7 @@ Each of these was run on Linux, with podman, at the commit that adds this report
 | --- | --- |
 | `make lint` | Passed: hk's checks, golangci-lint with the package boundaries, ESLint with type-checked rules, TypeScript, and the Markdown, link, and documented-command checks. |
 | `make test` | Passed. Vitest: 66 tests in 13 files. Ginkgo: 531 specs in 24 suites, among them domain 182, development environment (the repository's hygiene) 52, CLI 31, transport 30, horizon binary 29, surface generator 26, store 25, codec 23, configuration 23, contract 22, server 12, interceptor 12, surface runtime 11, MCP tools 10, acceptance 6, demo fixtures 6, and systemd notification 3. |
-| `make test-unit` | Passed: the specs that need no database, with Docker pointed nowhere. |
+| `make test-unit` | Passed: the specs that need no database, with the harness refusing to start one. |
 | `make test-acceptance` | Passed: 6 of 6 scenarios against the built binary, through the CLI and MCP. |
 | `make test-web` | Passed: 92 Playwright tests against a real server, 1 skipped (the screenshots spec, which runs only for `make screenshots`). |
 

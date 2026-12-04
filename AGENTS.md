@@ -67,7 +67,7 @@ mise install       # every tool
 make generate      # buf, sqlc, and the schema dump (needs podman); commit the output
 make build         # the binary, ./horizon, with the web UI built into it
 make test          # every spec
-make test-unit     # specs that need no database; DOCKER_HOST points nowhere
+make test-unit     # specs that need no database; the harness refuses to start one
 make test-db       # specs labelled db, through testcontainers and podman
 make test-acceptance # the acceptance scenarios against the built binary, through the CLI and MCP
 make test-web      # the browser specs: Playwright in a podman container, against a real server
