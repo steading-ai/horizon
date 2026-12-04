@@ -8,7 +8,7 @@ One Connect-RPC contract serves a web UI built into the binary, a CLI, and MCP t
 
 ## Status
 
-horizon's first version is complete against its [design](docs/): the service, the web UI built into it, the CLI, and the MCP tools. Every requirement and acceptance scenario has its evidence in [the coverage report](docs/coverage.md), which also lists the checks this environment could not run, such as macOS, and the limitations that remain. Version 0.1.0 is tagged in this repository and published nowhere yet. From it on, a schema change migrates from every release tag, and `buf breaking` holds the contract to it.
+horizon's first version is complete against its [design](docs/): the service, the web UI built into it, the CLI, and the MCP tools. Every requirement and acceptance scenario has its evidence in [the coverage report](docs/coverage.md), which also lists the checks this environment could not run, such as macOS, and the limitations that remain. Releases are published on [GitHub](https://github.com/steading-ai/horizon/releases), attested and signed, for Linux and macOS, with rpms through [pkgs.stead.ing](https://pkgs.stead.ing). A schema change migrates from every release tag, and `buf breaking` holds the contract to the last one.
 
 ## Documentation
 
@@ -20,12 +20,14 @@ To understand what it is:
 
 To run it or work in it:
 
+- [How to install horizon](docs/install.md): a server, the CLI on Linux or macOS over a tailnet, and your agent
 - [Operating horizon](docs/operating.md): from a clean checkout to a running instance, and its backups
 - [Coverage](docs/coverage.md): what is implemented, the evidence for it, and what remains, with [screenshots](docs/screenshots/README.md)
 - [Working in horizon as an agent](docs/agents.md), with the [Claude Code plugin](plugin/horizon/README.md)
 - [The CLI](docs/cli.md) and [its configuration](docs/configuration.md)
 - [Recovery](docs/recovery.md) and the [export format](docs/export-format.md)
 - [CI](docs/ci.md): the workflows, and how dependencies stay current
+- [How to cut a release](docs/releasing.md), and [how to verify one](docs/verifying-a-release.md)
 
 To look something up:
 

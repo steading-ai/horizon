@@ -7,7 +7,7 @@ horizon is Steading's component for exploration, strategic direction, and ambiti
 - **The design is authoritative.** `docs/` settles the behavior, and code follows it. When they disagree, correct whichever is wrong on purpose and say why in the commit.
 - **The backlog lives in skift,** in the `horizon` project. Each node is a work order.
 - **The repository will be public.** It is published under the ISC license, so nothing in it (code, tests, fixtures, docs, commit messages, screenshots) may describe anyone's personal projects or name a hostname, machine, or home directory. Demo content is invented, and labeled as such.
-- **It is local.** The repository has no remote. Nothing is pushed, and there are no pull requests.
+- **It is public at [github.com/steading-ai/horizon](https://github.com/steading-ai/horizon).** Work reaches `main` by a fast-forward from your own branch, as below, and [CI](docs/ci.md) checks every push to `main` and every pull request. Pushing `main` and tagging a release are the maintainer's calls; [docs/releasing.md](docs/releasing.md) says how a release is cut, and an agent never pushes a tag unasked.
 
 ## If you are working a node
 

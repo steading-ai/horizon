@@ -186,7 +186,7 @@ The restored instance keeps every ID, its instance identity, its history, and it
 
 ## Install the package
 
-On a Linux host with systemd, horizon runs as a system unit from an rpm that `make package` builds from the checkout, into a directory you serve as a local dnf channel. The package is unsigned, for your own channel, until horizon is published:
+On a Linux host with systemd, horizon runs as a system unit from an rpm. Each release's rpm is signed and served by [pkgs.stead.ing](https://pkgs.stead.ing), and [How to install horizon](install.md#run-the-server) adds that repository. To package a checkout instead, `make package` builds an unsigned rpm into a directory you serve as a local dnf channel:
 
 ```sh
 make package PACKAGE_ARCHES=amd64 DESTDIR=/path/to/channel

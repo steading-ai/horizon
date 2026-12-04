@@ -41,7 +41,8 @@ horizon copies skift unchanged in these places, renaming only what carries skift
 - the PostgreSQL test harness: one testcontainers PostgreSQL per suite, a migrated template database, a database per spec, a `db` label, and resource names unique to each run;
 - peer-credential and tailnet identity ([ADR-003](003-identity-and-local-trust.md)) and the short-enum JSON codec ([ADR-004](004-wire-formats-and-error-details.md));
 - the hk steps, rumdl's one-paragraph-per-line rule, squawk over new migrations, depguard's package boundaries, and the repository-hygiene specs for links, the licence, and pins;
-- `doctor` as a list of checks, each with a status, a detail, and a fix.
+- `doctor` as a list of checks, each with a status, a detail, and a fix;
+- the release: plain version tags, attested and immutable GitHub releases, a signed packslip manifest, rpms through pkgs.stead.ing, and notes written by workload identity, less the image ([ADR-012](012-releases-follow-the-suite.md)).
 
 ### Consequences
 
