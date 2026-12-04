@@ -5,6 +5,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -46,7 +47,15 @@ type workflowJob struct {
 	Permissions    map[string]string `yaml:"permissions"`
 	Outputs        map[string]string `yaml:"outputs"`
 	TimeoutMinutes int               `yaml:"timeout-minutes"`
-	Steps          []workflowStep    `yaml:"steps"`
+	Container      struct {
+		Image string `yaml:"image"`
+	} `yaml:"container"`
+	Strategy struct {
+		Matrix struct {
+			Include []map[string]string `yaml:"include"`
+		} `yaml:"matrix"`
+	} `yaml:"strategy"`
+	Steps []workflowStep `yaml:"steps"`
 }
 
 type workflowStep struct {
@@ -102,6 +111,43 @@ func loadWorkflow(name string) workflow {
 	Expect(yaml.Unmarshal(raw, &w)).To(Succeed(), name)
 	w.source = string(raw)
 	return w
+}
+
+// defaultPermissions is what the workflow grants every job that states
+// none of its own, when it is written as a mapping: empty for
+// `permissions: {}`, and nil when it is absent or a scalar.
+func (w workflow) defaultPermissions() map[string]string {
+	GinkgoHelper()
+	if w.Permissions.Kind != yaml.MappingNode {
+		return nil
+	}
+	granted := map[string]string{}
+	Expect(w.Permissions.Decode(&granted)).To(Succeed())
+	return granted
+}
+
+// triggers names the events that start a workflow.
+func (w workflow) triggers() []string {
+	names := make([]string, 0, len(w.On))
+	for name := range w.On {
+		names = append(names, name)
+	}
+	return names
+}
+
+// secretsContext matches each use of the secrets context, capturing the
+// secret's name where the use names one.
+var secretsContext = regexp.MustCompile(`\bsecrets\b(?:\.(\w+))?`)
+
+// secrets names the secret read at each place the workflow uses the
+// secrets context, anywhere in the file. A use that names no single
+// secret, such as passing every secret on, is an empty name.
+func (w workflow) secrets() []string {
+	var names []string
+	for _, use := range secretsContext.FindAllStringSubmatch(w.source, -1) {
+		names = append(names, use[1])
+	}
+	return names
 }
 
 // scripts returns every step's run script, in no particular order.

@@ -22,6 +22,7 @@ jactionlint = "2.6.0"
 shellcheck = "0.11.0"
 goreleaser = "2.20.3"
 syft = "1.57.2"
+communique = "1.8.0"
 
 [settings]
 lockfile = true
