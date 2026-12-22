@@ -18,6 +18,10 @@ linters:
     - unconvert
     - unparam
   settings:
+    misspell:
+      # arbitre is the workflow linter, not a misspelled arbiter.
+      ignore-rules:
+        - arbitre
     # The package boundaries in AGENTS.md "Rules with teeth" and
     # docs/architecture.md §3. If one fires, the fix is the code, not this
     # file.

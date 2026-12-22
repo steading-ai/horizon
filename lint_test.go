@@ -216,8 +216,8 @@ jobs:
       - run: echo "${{ github.event.pull_request.title }}"
 `)
 
-		By(`when I run "make lint" for its jactionlint step`)
-		session := makeIn(dir, "lint", "HK_FLAGS=--step jactionlint")
+		By(`when I run "make lint" for its arbitre step`)
+		session := makeIn(dir, "lint", "HK_FLAGS=--step arbitre")
 
 		By("then it fails naming the file and the injection")
 		Expect(session).NotTo(gexec.Exit(0))

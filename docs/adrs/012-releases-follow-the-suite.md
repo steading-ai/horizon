@@ -60,7 +60,7 @@ The release workflow attests each archive's provenance and SBOM and each rpm's p
 
 After publication the workflow starts pkgs.stead.ing's publish, which verifies each rpm's attestation against this repository's release workflow, signs it with the Steading key, and puts it in `edge`; promotion to `stable` and yanking are pkgs.stead.ing's. [communiqué](https://communique.jdx.dev) then writes the notes with Claude, authenticating by [workload identity federation](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation), so the repository stores no model credential; a failure there leaves the notes GitHub generated. Last, a workflow verifies the published release from outside and installs it with mise on every platform and with dnf on Fedora.
 
-Every action is pinned by commit in `actions.lock`, jactionlint lints the workflows, and Renovate keeps every pin current. [CI](../ci.md) describes each workflow.
+Every action is pinned by commit in `actions.lock`, arbitre lints the workflows, and Renovate keeps every pin current. [CI](../ci.md) describes each workflow.
 
 ### Before an upgrade migrates
 
