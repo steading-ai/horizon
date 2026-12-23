@@ -122,6 +122,8 @@ var _ = Describe("Configuration precedence", func() {
 		Entry("tailnet_state_dir", keyCase{key: config.TailnetStateDir, def: func(dir string) any { return filepath.Join(dir, "state", "horizon", "tailnet") },
 			file: "/file/state", env: "/env/state", envText: "/env/state", flagArg: "/flag/state", flagResult: "/flag/state",
 			read: func(s config.Settings) any { return s.TailnetStateDir }}),
+		Entry("tailnet_wireguard_port", keyCase{key: config.TailnetWireGuardPort, def: uint16(0), file: 41670, env: uint16(41671), envText: "41671", flagArg: "41672", flagResult: uint16(41672),
+			read: func(s config.Settings) any { return s.TailnetWireGuardPort }}),
 		Entry("log_level", keyCase{key: config.LogLevel, def: "info", file: "warn", env: "error", envText: "error", flagArg: "debug", flagResult: "debug",
 			read: func(s config.Settings) any { return s.LogLevel }}),
 		Entry("shutdown_timeout", keyCase{key: config.ShutdownTimeout, def: 30 * time.Second, file: "10s", env: 20 * time.Second, envText: "20s", flagArg: "5s", flagResult: 5 * time.Second,
@@ -129,7 +131,7 @@ var _ = Describe("Configuration precedence", func() {
 	)
 
 	It("covers every key", func() {
-		Expect(config.Keys).To(HaveLen(12), "a key added to config.Keys needs an entry in the precedence table above")
+		Expect(config.Keys).To(HaveLen(13), "a key added to config.Keys needs an entry in the precedence table above")
 	})
 
 	It("reads the config file --config names over HORIZON_CONFIG, over the default location", func() {
@@ -179,6 +181,7 @@ var _ = Describe("Configuration precedence", func() {
 		Entry("a boolean that is not one", config.HTTPTrusted.Env, "yes", "not true or false"),
 		Entry("a log level that is not one", config.LogLevel.Env, "loud", "not debug, info, warn, or error"),
 		Entry("a shutdown timeout that is not positive", config.ShutdownTimeout.Env, "-5s", "not a positive duration"),
+		Entry("a WireGuard port that is not a port", config.TailnetWireGuardPort.Env, "70000", "not a port from 0 to 65535"),
 	)
 
 	It("refuses a number for a duration in the config file", func() {
@@ -229,6 +232,9 @@ var _ = Describe("Configuration precedence", func() {
 // fileResult is what the settings read after the file sets c's key, which
 // for a duration is the parsed value.
 func fileResult(c keyCase) any {
+	if n, ok := c.file.(int); ok && c.key.Name == config.TailnetWireGuardPort.Name {
+		return uint16(n)
+	}
 	if s, ok := c.file.(string); ok && c.key.Name == config.ShutdownTimeout.Name {
 		d, err := time.ParseDuration(s)
 		Expect(err).NotTo(HaveOccurred())
