@@ -34,6 +34,11 @@ type TailnetConfig struct {
 	Tags []string
 	// StateDir is where tsnet keeps the node's state between runs.
 	StateDir string
+	// WireGuardPort is the UDP port the node's WireGuard listens on, on the
+	// host's network. Zero picks a free port at every start; a fixed one is
+	// what a router can forward, so peers behind a NAT that defeats hole
+	// punching reach the node directly instead of through a relay.
+	WireGuardPort uint16
 	// ControlURL is the coordination server, Tailscale's own when empty,
 	// which is the only one serve uses; specs run their own.
 	ControlURL string
@@ -88,6 +93,7 @@ func NewTailnet(cfg TailnetConfig) (*Tailnet, error) {
 		AdvertiseTags: cfg.Tags,
 		Dir:           cfg.StateDir,
 		ControlURL:    cfg.ControlURL,
+		Port:          cfg.WireGuardPort,
 		Logf:          func(format string, args ...any) { log.Debug(fmt.Sprintf(format, args...)) },
 		UserLogf:      func(format string, args ...any) { log.Info(fmt.Sprintf(format, args...)) },
 	}}, nil

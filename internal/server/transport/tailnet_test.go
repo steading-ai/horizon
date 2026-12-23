@@ -107,6 +107,16 @@ var _ = Describe("The tailnet listener", func() {
 		Expect(err).NotTo(HaveOccurred())
 	})
 
+	It("listens for WireGuard on the port it is given, and leaves zero to tsnet", func() {
+		fixed, err := transport.NewTailnet(transport.TailnetConfig{Hostname: "horizon", WireGuardPort: 41670})
+		Expect(err).NotTo(HaveOccurred())
+		Expect(transport.WireGuardPortOf(fixed)).To(Equal(uint16(41670)))
+
+		chosen, err := transport.NewTailnet(transport.TailnetConfig{Hostname: "horizon"})
+		Expect(err).NotTo(HaveOccurred())
+		Expect(transport.WireGuardPortOf(chosen)).To(BeZero())
+	})
+
 	It("refuses a tag Tailscale would not accept", func() {
 		for _, tag := range []string{"service", "tag:", "tag:9lives", "tag:has space"} {
 			_, err := transport.NewTailnet(transport.TailnetConfig{Hostname: "horizon", Tags: []string{tag}})

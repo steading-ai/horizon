@@ -69,6 +69,9 @@ var (
 	TailnetStateDir = Key{Name: "tailnet_state_dir", Flag: "tailnet-state-dir", Env: "HORIZON_TAILNET_STATE_DIR",
 		Usage: "where the tailnet node keeps its state (default $XDG_STATE_HOME/horizon/tailnet)",
 		value: stringFlag("")}
+	TailnetWireGuardPort = Key{Name: "tailnet_wireguard_port", Flag: "tailnet-wireguard-port", Env: "HORIZON_TAILNET_WIREGUARD_PORT",
+		Usage: "UDP port the tailnet node's WireGuard listens on; 0 picks one at every start, and a fixed one is what a router can forward",
+		value: uint16Flag(0)}
 	LogLevel = Key{Name: "log_level", Flag: "log-level", Env: "HORIZON_LOG_LEVEL",
 		Usage: "least severe log level written: debug, info, warn, or error",
 		value: stringFlag("info")}
@@ -78,7 +81,7 @@ var (
 )
 
 // Keys is every setting.
-var Keys = []Key{Address, Socket, Output, DatabaseURL, HTTPAddress, HTTPTrusted, CORSOrigins, TailnetHostname, TailnetTags, TailnetStateDir, LogLevel, ShutdownTimeout}
+var Keys = []Key{Address, Socket, Output, DatabaseURL, HTTPAddress, HTTPTrusted, CORSOrigins, TailnetHostname, TailnetTags, TailnetStateDir, TailnetWireGuardPort, LogLevel, ShutdownTimeout}
 
 // The config file's own location is not a key in the file.
 const (
@@ -98,6 +101,10 @@ func boolFlag(def bool) func(*pflag.FlagSet, Key) {
 
 func stringSliceFlag() func(*pflag.FlagSet, Key) {
 	return func(f *pflag.FlagSet, k Key) { f.StringSliceP(k.Flag, k.Shorthand, nil, k.Usage) }
+}
+
+func uint16Flag(def uint16) func(*pflag.FlagSet, Key) {
+	return func(f *pflag.FlagSet, k Key) { f.Uint16P(k.Flag, k.Shorthand, def, k.Usage) }
 }
 
 func durationFlag(def time.Duration) func(*pflag.FlagSet, Key) {
@@ -138,8 +145,11 @@ type Settings struct {
 	TailnetHostname string
 	TailnetTags     []string
 	TailnetStateDir string
-	LogLevel        string
-	ShutdownTimeout time.Duration
+	// TailnetWireGuardPort is the UDP port the node's WireGuard listens
+	// on; zero leaves it to tsnet.
+	TailnetWireGuardPort uint16
+	LogLevel             string
+	ShutdownTimeout      time.Duration
 }
 
 // Load resolves every key from the flags in f, the environment, the config
@@ -188,6 +198,9 @@ func Load(f *pflag.FlagSet) (Settings, error) {
 	s.TailnetHostname = v.GetString(TailnetHostname.Name)
 	s.TailnetTags = splitList(v.GetStringSlice(TailnetTags.Name))
 	s.TailnetStateDir = v.GetString(TailnetStateDir.Name)
+	if s.TailnetWireGuardPort, err = parsePort(v.Get(TailnetWireGuardPort.Name), TailnetWireGuardPort); err != nil {
+		return Settings{}, err
+	}
 	s.LogLevel = strings.ToLower(v.GetString(LogLevel.Name))
 	switch s.LogLevel {
 	case "debug", "info", "warn", "error":
@@ -265,6 +278,35 @@ func parseDuration(raw any, k Key) (time.Duration, error) {
 		return d, nil
 	}
 	return 0, fmt.Errorf("config: %s %v is not a duration with a unit, such as 30s", k.Name, raw)
+}
+
+// parsePort reads a UDP port setting, 0 to 65535, refusing anything else
+// rather than reading it as 0. A flag and the environment give a string, the
+// config file a number.
+func parsePort(raw any, k Key) (uint16, error) {
+	switch v := raw.(type) {
+	case nil:
+		return 0, nil
+	case string:
+		port, err := strconv.ParseUint(strings.TrimSpace(v), 10, 16)
+		if err != nil {
+			return 0, fmt.Errorf("config: %s %q is not a port from 0 to 65535", k.Name, v)
+		}
+		return uint16(port), nil
+	case float64:
+		if v < 0 || v > 65535 || v != float64(uint16(v)) {
+			return 0, fmt.Errorf("config: %s %v is not a port from 0 to 65535", k.Name, v)
+		}
+		return uint16(v), nil
+	case int:
+		if v < 0 || v > 65535 {
+			return 0, fmt.Errorf("config: %s %v is not a port from 0 to 65535", k.Name, v)
+		}
+		return uint16(v), nil
+	case uint16:
+		return v, nil
+	}
+	return 0, fmt.Errorf("config: %s %v is not a port from 0 to 65535", k.Name, raw)
 }
 
 // splitList splits comma-separated entries, as an environment variable

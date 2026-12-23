@@ -44,3 +44,6 @@ func NodeTags(ctx context.Context, t *Tailnet) ([]string, error) {
 	}
 	return res.Node.Tags, nil
 }
+
+// WireGuardPortOf is the UDP port the node's tsnet server was given.
+func WireGuardPortOf(t *Tailnet) uint16 { return t.ts.Port }

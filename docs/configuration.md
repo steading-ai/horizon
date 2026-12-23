@@ -34,6 +34,7 @@ The config file is JSON, with the keys in the table below. horizon reads the fil
 | `tailnet_hostname` | `--tailnet-hostname` | `HORIZON_TAILNET_HOSTNAME` | empty | Join the tailnet as this node and serve there too. Empty stays off the tailnet. |
 | `tailnet_tags` | `--tailnet-tag`, repeatable | `HORIZON_TAILNET_TAGS`, comma-separated | none | ACL tags the tailnet node advertises, such as `tag:service`. An OAuth client secret in `TS_AUTHKEY` enrols only a tagged node. |
 | `tailnet_state_dir` | `--tailnet-state-dir` | `HORIZON_TAILNET_STATE_DIR` | `$XDG_STATE_HOME/horizon/tailnet` | Where the tailnet node keeps its state between runs. |
+| `tailnet_wireguard_port` | `--tailnet-wireguard-port` | `HORIZON_TAILNET_WIREGUARD_PORT` | `0` | UDP port the tailnet node's WireGuard listens on. `0` lets tsnet pick one at every start; a fixed port is one a router can forward, so a peer behind a NAT that defeats hole punching connects directly instead of through a relay. |
 | `log_level` | `--log-level` | `HORIZON_LOG_LEVEL` | `info` | Least severe log level `serve` writes: `debug`, `info`, `warn`, or `error`. |
 | `shutdown_timeout` | `--shutdown-timeout` | `HORIZON_SHUTDOWN_TIMEOUT` | `30s` | How long a stopping server waits for requests in flight. |
 

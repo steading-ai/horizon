@@ -117,7 +117,7 @@ Every command derived from a procedure also takes `-f`, `--file PATH` with the w
 
 ## Environment variables
 
-Every setting has a variable: `HORIZON_ADDRESS`, `HORIZON_SOCKET`, `HORIZON_CONFIG`, `HORIZON_OUTPUT`, `HORIZON_DATABASE_URL`, and the service's own `HORIZON_HTTP_ADDRESS`, `HORIZON_HTTP_TRUSTED`, `HORIZON_CORS_ORIGINS`, `HORIZON_TAILNET_HOSTNAME`, `HORIZON_TAILNET_STATE_DIR`, `HORIZON_SHUTDOWN_TIMEOUT`, and `HORIZON_LOG_LEVEL`. A flag wins over its variable, which wins over the config file, which wins over the default. [configuration.md](configuration.md) lists each with its meaning.
+Every setting has a variable: `HORIZON_ADDRESS`, `HORIZON_SOCKET`, `HORIZON_CONFIG`, `HORIZON_OUTPUT`, `HORIZON_DATABASE_URL`, and the service's own `HORIZON_HTTP_ADDRESS`, `HORIZON_HTTP_TRUSTED`, `HORIZON_CORS_ORIGINS`, `HORIZON_TAILNET_HOSTNAME`, `HORIZON_TAILNET_STATE_DIR`, `HORIZON_TAILNET_WIREGUARD_PORT`, `HORIZON_SHUTDOWN_TIMEOUT`, and `HORIZON_LOG_LEVEL`. A flag wins over its variable, which wins over the config file, which wins over the default. [configuration.md](configuration.md) lists each with its meaning.
 
 ## Output
 

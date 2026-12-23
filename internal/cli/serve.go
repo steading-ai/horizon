@@ -57,7 +57,7 @@ drains in-flight requests and exits.`,
 		},
 	}
 	config.AddFlags(cmd.Flags(), config.DatabaseURL, config.HTTPAddress, config.HTTPTrusted, config.CORSOrigins,
-		config.TailnetHostname, config.TailnetTags, config.TailnetStateDir, config.LogLevel, config.ShutdownTimeout)
+		config.TailnetHostname, config.TailnetTags, config.TailnetStateDir, config.TailnetWireGuardPort, config.LogLevel, config.ShutdownTimeout)
 	return cmd
 }
 
@@ -106,7 +106,8 @@ func serve(ctx context.Context, s config.Settings, logOut interface{ Write([]byt
 	if s.TailnetHostname != "" {
 		tn, err := transport.NewTailnet(transport.TailnetConfig{
 			Hostname: s.TailnetHostname, AuthKey: os.Getenv("TS_AUTHKEY"), Tags: s.TailnetTags, StateDir: s.TailnetStateDir,
-			CORSOrigins: s.CORSOrigins, Logger: log,
+			WireGuardPort: s.TailnetWireGuardPort,
+			CORSOrigins:   s.CORSOrigins, Logger: log,
 		})
 		if err != nil {
 			return usageError{err}
