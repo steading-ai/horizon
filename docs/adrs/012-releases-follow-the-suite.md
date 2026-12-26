@@ -28,7 +28,7 @@ Chosen option: **release as skift does, leaving out what horizon does not ship**
 
 ### The version
 
-A pushed tag `vX.Y.Z` is the only event that makes a release; its version is the tag without the `v`, and the Makefile computes it. Every release is a plain version with no pre-release part, and is never a GitHub prerelease: a candidate is a release in the `edge` channel. A person chooses the version.
+A pushed tag `vX.Y.Z` is the only event that makes a release; its version is the tag without the `v`, and the Makefile computes it. Every release is a plain version with no pre-release part, and is never a GitHub prerelease: a candidate is a release in the `edge` channel. A person chooses the version. They push the tag, or they merge the release pull request that names it, and a workflow pushes the tag ([How to cut a release](../releasing.md#release-from-a-pull-request)).
 
 The version covers horizon's public API, as the wiki defines it:
 
